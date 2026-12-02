@@ -3,7 +3,7 @@ import { ko } from '../../../shared/i18n/ko'
 import type { ActionChoice } from '../model/actionChoices'
 import type { HandChoices } from '../model/useHandChoices'
 import styles from './ActionBar.module.css'
-import buttons from './buttons.module.css'
+import buttons from '../../../shared/ui/buttons.module.css'
 
 interface ActionBarProps {
   choices: readonly ActionChoice[]

@@ -1,21 +1,18 @@
-import { useState } from 'react'
-import { STANDARD_RULES } from '../engine/rules/ruleset'
-import type { MatchOptions } from '../features/home'
+import { HomeScreen } from '../features/home'
+import { MatchEndScreen } from '../features/result'
 import { TableScreen } from '../features/table'
-
-const SEED_RANGE = 2 ** 32
-
-/** 홈 화면이 생기기 전까지는 동풍전·표준 규칙으로 바로 대국을 연다. 시드는 엔진 밖이라 Math.random 을 쓴다. */
-function defaultOptions(): MatchOptions {
-  return {
-    length: 'east',
-    redFives: STANDARD_RULES.redFives,
-    kuitan: STANDARD_RULES.kuitan,
-    seed: Math.floor(Math.random() * SEED_RANGE),
-  }
-}
+import { useRouter } from './router'
 
 export function App() {
-  const [options] = useState(defaultOptions)
-  return <TableScreen options={options} />
+  const { route, go } = useRouter()
+  switch (route.name) {
+    case 'home':
+      return <HomeScreen onStart={(options) => go({ name: 'table', options })} />
+    case 'table':
+      return (
+        <TableScreen options={route.options} onMatchEnd={(standings) => go({ name: 'matchEnd', standings })} />
+      )
+    case 'matchEnd':
+      return <MatchEndScreen standings={route.standings} onHome={() => go({ name: 'home' })} />
+  }
 }

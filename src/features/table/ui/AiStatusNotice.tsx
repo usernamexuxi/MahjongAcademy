@@ -1,7 +1,7 @@
 import { ko } from '../../../shared/i18n/ko'
 import type { AiStatus } from '../model/useAiTurns'
 import styles from './AiStatusNotice.module.css'
-import buttons from './buttons.module.css'
+import buttons from '../../../shared/ui/buttons.module.css'
 
 interface AiStatusNoticeProps {
   status: AiStatus

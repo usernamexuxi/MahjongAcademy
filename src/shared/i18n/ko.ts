@@ -1,4 +1,6 @@
-import type { RoundAction } from '../../engine/game/types'
+import type { AbortiveReason, RoundAction } from '../../engine/game/types'
+import type { FuLabel } from '../../engine/scoring/fu'
+import type { LimitName } from '../../engine/scoring/points'
 import type { TileKind } from '../../engine/tiles/tile'
 import type { YakuId } from '../../engine/yaku/types'
 import { HANJA_NUMERALS, HONOR_HANJA, SUIT_HANJA } from './hanja'
@@ -111,22 +113,113 @@ const table = {
   aiThinking: '상대가 생각하는 중…',
   aiError: '상대의 차례를 진행하지 못했습니다.',
   retry: '다시 시도',
+}
+
+const limit: Record<LimitName, string> = {
+  mangan: '만관(満貫)',
+  haneman: '하네만(跳満)',
+  baiman: '배만(倍満)',
+  sanbaiman: '삼배만(三倍満)',
+  yakuman: '역만(役満)',
+}
+
+const fuLabel: Record<FuLabel, string> = {
+  base: '부저(副底)',
+  menzenRon: '멘젠론(門前栄和)',
+  tsumo: '쯔모(自摸)',
+  openKoutsuSimple: '밍커 중장패(明刻)',
+  openKoutsuYaochu: '밍커 요구패(明刻)',
+  closedKoutsuSimple: '안커 중장패(暗刻)',
+  closedKoutsuYaochu: '안커 요구패(暗刻)',
+  openKanSimple: '밍깡 중장패(明槓)',
+  openKanYaochu: '밍깡 요구패(明槓)',
+  closedKanSimple: '안깡 중장패(暗槓)',
+  closedKanYaochu: '안깡 요구패(暗槓)',
+  pairYakuhai: '역패 머리(雀頭)',
+  waitKanchan: '간짱 대기(嵌張)',
+  waitPenchan: '변짱 대기(辺張)',
+  waitTanki: '단기 대기(単騎)',
+  chiitoi: '치또이쯔(七対子)',
+  openPinfuMin: '울음 핑후형 보정',
+  roundUp: '올림(切り上げ)',
+}
+
+const abortive: Record<AbortiveReason, string> = {
+  kyuushu: '구종구패(九種九牌)',
+  suufon: '사풍연타(四風連打)',
+  suukan: '사깡유국(四槓散了)',
+  suucha: '사가리치(四家立直)',
+  tripleRon: '삼가화(三家和)',
+}
+
+const han = (count: number) => `${count}판(飜)`
+
+const result = {
   outcome: {
     win: '화료(和了)',
     exhaustive: '황패유국(荒牌流局)',
     abortive: '도중유국(途中流局)',
   },
+  abortive,
   winBy: { tsumo: '쯔모(自摸)', ron: '론(栄和)' },
+  ronFrom: (seat: string) => `${seat}의 타패`,
+  liable: (seat: string) => `책임지불(包): ${seat}`,
+  winTile: '화료패',
+  yakuHeading: '역(役)',
+  fuHeading: '부(符) 계산',
+  fuTotal: '합계',
+  han,
+  fu: (count: number) => `${count}부(符)`,
+  dora: '도라(ドラ)',
+  uraDora: '뒷도라(裏ドラ)',
+  redDora: '빨간 5(赤ドラ)',
+  uraIndicators: '뒷도라 표시패',
+  yakuman: limit.yakuman,
+  yakumanTimes: (count: number) => (count > 1 ? `${limit.yakuman} ×${count}` : limit.yakuman),
+  limit,
+  fuLabel,
+  pointsLine: (parts: string, points: number) => `${parts} → ${points}점`,
+  bonusLine: (hand: number, extra: number) => `화료 점수 ${hand}점 + 본장·공탁 ${extra}점`,
+  scoreChanges: '점수 변화',
+  tenpai: '텐파이(聴牌)',
+  noten: '노텐(不聴)',
+  nagashi: '유국만관(流し満貫)',
   nextRound: '다음 국',
-  agariyameQuestion: '1위 친입니다. 여기서 대국을 끝낼까요?',
+  agariyameQuestion: '화료중지(和了止め): 1위 친이라 여기서 대국을 끝낼 수 있습니다. 끝낼까요?',
   agariyameEnd: '여기서 끝내기',
   agariyameContinue: '계속',
   matchFinished: '대국이 끝났습니다.',
+  showStandings: '최종 결과 보기',
+}
+
+const matchEnd = {
+  title: '대국 종료',
+  rank: '순위',
+  seat: '자리',
+  points: '점수',
+  result: '결과(우마·오카 포함)',
+  rankLabel: (rank: number) => `${rank}위`,
+  signedResult: (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.toFixed(1)),
+  home: '홈으로',
+}
+
+const home = {
+  heading: '대국 설정',
+  length: '대국 길이',
+  lengths: { single: '1국만', east: '동풍전(東風戦)', south: '반장전(半荘戦)' },
+  redFives: '빨간 5(赤ドラ)',
+  kuitan: '쿠이탕(喰い断)',
+  on: '있음',
+  off: '없음',
+  start: '시작',
 }
 
 export const ko = {
   app: { title: '리치 마작(立直麻雀)' },
   table,
+  result,
+  matchEnd,
+  home,
   yaku,
   tile,
   tileBack: '뒷면',

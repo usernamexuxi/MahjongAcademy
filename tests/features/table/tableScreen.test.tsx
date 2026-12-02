@@ -25,7 +25,7 @@ function count(html: string, needle: string): number {
 
 describe('TableScreen 첫 화면', () => {
   // 서버 렌더는 effect 를 돌리지 않으므로 워커 없이 첫 화면만 본다.
-  const html = renderToStaticMarkup(<TableScreen options={OPTIONS} />)
+  const html = renderToStaticMarkup(<TableScreen options={OPTIONS} onMatchEnd={() => undefined} />)
   const match = startMatch(toRuleSet(OPTIONS), OPTIONS.seed)
 
   test('대국 단계와 AI 상태를 속성으로 드러낸다', () => {

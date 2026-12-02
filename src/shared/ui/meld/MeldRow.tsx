@@ -1,6 +1,6 @@
 import type { Meld } from '../../../engine/game/types'
 import type { Tile } from '../../../engine/tiles/tile'
-import { TileFace, type TileSize } from '../../../shared/ui/tile/TileFace'
+import { TileFace, type TileSize } from '../tile/TileFace'
 import styles from './MeldRow.module.css'
 
 interface MeldRowProps {

@@ -56,15 +56,6 @@
   grid-area: center;
 }
 
-/* 국 결과는 판 위에 띄워 손패를 밀어내지 않는다. */
-.overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
 .myHand {
   grid-area: hand;
   display: flex;

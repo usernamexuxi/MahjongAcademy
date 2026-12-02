@@ -1,7 +1,7 @@
 import type { PlayerView } from '../../../engine/game/view'
 import { ko } from '../../../shared/i18n/ko'
 import { TileFace } from '../../../shared/ui/tile/TileFace'
-import { MeldRow } from './MeldRow'
+import { MeldRow } from '../../../shared/ui/meld/MeldRow'
 import styles from './OpponentSeat.module.css'
 
 export type OpponentSeatNumber = 1 | 2 | 3

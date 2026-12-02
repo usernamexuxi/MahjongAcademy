@@ -1,0 +1,155 @@
+/* 판 전체를 덮어 손패·버튼을 밀어내지 않는다. 창이 길면 창 안에서만 스크롤하고 페이지는 움직이지 않는다. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: var(--space-3);
+  background: var(--color-backdrop);
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  max-width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-1);
+  background: var(--color-panel);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-4);
+}
+
+.subheading {
+  margin: 0;
+  font-size: var(--font-size-3);
+}
+
+.minorHeading {
+  margin: 0;
+  font-size: var(--font-size-2);
+  color: var(--color-accent);
+}
+
+.win {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-panel-border);
+}
+
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  margin: 0;
+  font-size: var(--font-size-2);
+}
+
+.row {
+  display: contents;
+}
+
+.row dd {
+  margin: 0;
+  text-align: end;
+}
+
+.total {
+  font-weight: 700;
+}
+
+.indicators {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-1);
+}
+
+.points {
+  margin: 0;
+  font-size: var(--font-size-3);
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.notice {
+  margin: 0;
+  font-size: var(--font-size-2);
+}
+
+.deltas {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+  margin: 0;
+  font-size: var(--font-size-2);
+}
+
+.deltaRow {
+  display: contents;
+}
+
+.deltaRow dd {
+  margin: 0;
+  text-align: end;
+}
+
+.gain {
+  color: var(--color-gain);
+}
+
+.loss {
+  color: var(--color-loss);
+}
+
+.seats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seatRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.seatName {
+  font-size: var(--font-size-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}

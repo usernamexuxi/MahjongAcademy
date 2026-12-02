@@ -41,6 +41,9 @@
   --color-button-text: #1b1b1b;
   --color-button-accent: #d9a441;
   --color-error: #ffb4a9;
+  --color-backdrop: rgb(0 0 0 / 55%);
+  --color-gain: #a8e6b4;
+  --color-loss: #ffb4a9;
   --opacity-muted: 0.45;
   --radius-1: 6px;
   --touch-target: 44px;
