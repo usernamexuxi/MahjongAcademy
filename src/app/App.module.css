@@ -1,0 +1,6 @@
+.title {
+  margin: 0;
+  padding: var(--space-3);
+  font-size: var(--font-size-3);
+  color: var(--color-text);
+}

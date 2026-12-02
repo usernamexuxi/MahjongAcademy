@@ -1,0 +1,6 @@
+body {
+  margin: 0;
+  background: var(--color-table);
+  color: var(--color-text);
+  font-family: system-ui, sans-serif;
+}
