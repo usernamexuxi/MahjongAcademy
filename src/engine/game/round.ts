@@ -1,11 +1,17 @@
-import { drawFromLive } from './draw'
-import { furitenAfterOwnDiscard, furitenAfterPassedTile } from './furiten'
-import { callOptionsAfterDiscard, isFirstTurn, legalActions, ronWin, tsumoWin } from './legal'
-import { SEATS, setupRound } from './roundSetup'
-import { settleExhaustive, settleWin, type Settlement } from './settle'
-import type { LastDiscard, PlayerState, RoundAction, RoundConfig, RoundState, Seat, WinRecord } from './types'
+import { abortiveAfterPass, settleAbortive } from './abortive'
+import { applyCall, callOptionsAfterDiscard, chankanOptions, resolveCalls } from './calls'
+import { drawFor, endRound, establishRiichi, isFirstTurn, markPassedTile, nextSeat, withPlayer } from './flow'
+import { furitenAfterOwnDiscard } from './furiten'
+import { completeKan, declareAnkan, declareKakan } from './kan'
+import { legalActions, ronWin, tsumoWin } from './legal'
+import { setupRound } from './roundSetup'
+import { settleExhaustive, settleWins } from './settle'
+import type { TileKind } from '../tiles/tile'
+import type { LastDiscard, PendingCalls, RoundAction, RoundConfig, RoundState, Seat, WinRecord } from './types'
 
 export { legalActions } from './legal'
+
+const TRIPLE_RON = 3
 
 /** 합법 행동 목록에 없는 행동. 엔진 계약 위반이므로 조용히 무시하지 않고 던진다. */
 export class IllegalActionError extends Error {
@@ -28,58 +34,25 @@ function actionKey(action: RoundAction): string {
   return JSON.stringify(Object.entries(action).sort(([a], [b]) => (a < b ? -1 : 1)))
 }
 
-function nextSeat(seat: Seat): Seat {
-  return ((seat + 1) % SEATS.length) as Seat
+/** 선언할 수 있는 자리가 있으면 응답을 기다리고, 없으면 바로 다음으로 넘어간다. */
+function openCallWindow(
+  state: RoundState,
+  options: PendingCalls['options'],
+  onEmpty: (state: RoundState) => RoundState,
+): RoundState {
+  if (Object.keys(options).length === 0) return onEmpty(state)
+  return { ...state, phase: 'awaitCall', pendingCalls: { options, responses: {} } }
 }
 
-function withPlayer(state: RoundState, seat: Seat, player: PlayerState): RoundState {
-  return { ...state, players: { ...state.players, [seat]: player } }
-}
-
-function endRound(state: RoundState, settlement: Settlement): RoundState {
-  return {
-    ...state,
-    phase: 'ended',
-    pendingCalls: null,
-    drawn: null,
-    result: settlement.result,
-    scores: settlement.scores,
-    riichiSticks: settlement.riichiSticks,
-  }
-}
-
-function drawFor(state: RoundState, seat: Seat): RoundState {
-  const { tile, wall } = drawFromLive(state.wall)
-  const player = state.players[seat]
-  const next = withPlayer(state, seat, { ...player, hand: [...player.hand, tile] })
-  return { ...next, wall, drawn: tile, turn: seat, phase: 'awaitDiscard' }
-}
-
-/** 리치 선언패가 론당하지 않고 지나간 순간 리치가 성립하고 리치봉을 낸다. */
-function establishRiichi(state: RoundState, last: LastDiscard): RoundState {
-  if (last.riichi === 'none') return state
-  const player = state.players[last.seat]
-  const next = withPlayer(state, last.seat, { ...player, riichi: last.riichi, ippatsu: true })
-  const stick = state.rules.riichiStick
-  return {
-    ...next,
-    scores: { ...next.scores, [last.seat]: next.scores[last.seat] - stick },
-    riichiSticks: next.riichiSticks + 1,
-  }
-}
-
-function markPassedTile(state: RoundState, last: LastDiscard): RoundState {
-  let next = state
-  for (const seat of SEATS) {
-    if (seat === last.seat) continue
-    next = withPlayer(next, seat, furitenAfterPassedTile(next.players[seat], last.tile.kind))
-  }
-  return next
-}
-
-/** 아무도 론하지 않은 타패: 리치 성립 → 후리텐 표시 → 패산이 비었으면 황패유국, 아니면 다음 자리 쯔모. */
+/**
+ * 아무도 론·울음을 하지 않은 타패: 리치 성립 → 후리텐 표시 → 도중유국(사가리치·사풍연타·사깡유국)
+ * → 패산이 비었으면 황패유국 → 아니면 다음 자리 쯔모.
+ */
 function resolvePassedDiscard(state: RoundState, last: LastDiscard): RoundState {
-  const next = { ...markPassedTile(establishRiichi(state, last), last), pendingCalls: null }
+  const passed = markPassedTile(establishRiichi(state, last), last.seat, last.tile.kind)
+  const next: RoundState = { ...passed, pendingCalls: null }
+  const reason = abortiveAfterPass(next)
+  if (reason !== null) return endRound(next, settleAbortive(next, reason))
   if (next.wall.live.length === 0) return endRound(next, settleExhaustive(next))
   return drawFor(next, nextSeat(last.seat))
 }
@@ -97,37 +70,60 @@ function applyDiscard(state: RoundState, seat: Seat, tileId: number, riichi: boo
     ippatsu: false,
   })
   const last: LastDiscard = { seat, tile, riichi: declared }
-  const next: RoundState = { ...withPlayer(state, seat, discarded), drawn: null, lastDiscard: last }
-  const options = callOptionsAfterDiscard(next)
-  if (Object.keys(options).length === 0) return resolvePassedDiscard(next, last)
-  return { ...next, phase: 'awaitCall', pendingCalls: { options, responses: {} } }
-}
-
-function finishWin(state: RoundState, win: WinRecord | null): RoundState {
-  if (win === null) throw new Error('합법으로 판정된 화료의 점수를 다시 구하지 못했습니다')
-  return endRound(state, settleWin(state, win))
-}
-
-/** 방총자 다음 자리부터 순서대로 첫 론. 여러 명 론(더블론)은 Task 8 에서 처리한다. */
-function firstRonSeat(state: RoundState, discarder: Seat): Seat | null {
-  for (let offset = 1; offset < SEATS.length; offset++) {
-    const seat = ((discarder + offset) % SEATS.length) as Seat
-    if (state.pendingCalls?.responses[seat]?.type === 'ron') return seat
+  const next: RoundState = {
+    ...withPlayer(state, seat, discarded),
+    drawn: null,
+    lastDiscard: last,
+    kuikae: [],
+    rinshan: false,
   }
-  return null
+  return openCallWindow(next, callOptionsAfterDiscard(next), (s) => resolvePassedDiscard(s, last))
+}
+
+/** 안깡·가깡 선언. 창깡할 수 있는 사람이 있으면 응답을 기다리고, 없으면 깡이 확정된다. */
+function applyKan(state: RoundState, seat: Seat, kind: TileKind, type: 'ankan' | 'kakan'): RoundState {
+  const declared = type === 'ankan' ? declareAnkan(state, seat, kind) : declareKakan(state, seat, kind)
+  return openCallWindow(declared, chankanOptions(declared), (s) => completeKan(s, seat))
+}
+
+function finishWins(state: RoundState, wins: (WinRecord | null)[]): RoundState {
+  const valid = wins.filter((win): win is WinRecord => win !== null)
+  if (valid.length !== wins.length) throw new Error('합법으로 판정된 화료의 점수를 다시 구하지 못했습니다')
+  return endRound(state, settleWins(state, valid))
+}
+
+function finishRons(state: RoundState, rons: RoundAction[]): RoundState {
+  if (rons.length >= TRIPLE_RON && state.rules.tripleRonAbort) {
+    return endRound(state, settleAbortive(state, 'tripleRon'))
+  }
+  return finishWins(
+    state,
+    rons.map((ron) => ronWin(state, ron.seat)),
+  )
+}
+
+/** 아무도 선언하지 않았다. 창깡을 기다리던 깡이면 깡을 확정하고, 타패면 다음으로 넘긴다. */
+function resolveUnclaimed(state: RoundState, last: LastDiscard | null): RoundState {
+  const claim = state.kanClaim
+  if (claim !== null) return completeKan(markPassedTile(state, claim.seat, claim.tile.kind), claim.seat)
+  if (last === null) throw new Error('응답할 타패가 없습니다')
+  return resolvePassedDiscard(state, last)
 }
 
 function applyResponse(state: RoundState, action: RoundAction): RoundState {
   const pending = state.pendingCalls
-  const last = state.lastDiscard
-  if (pending === null || last === null) throw new IllegalActionError(action, '응답할 타패가 없음')
+  const claimSeat = state.kanClaim?.seat ?? state.lastDiscard?.seat
+  if (pending === null || claimSeat === undefined) throw new IllegalActionError(action, '응답할 타패가 없음')
   const responses = { ...pending.responses, [action.seat]: action }
   const next: RoundState = { ...state, pendingCalls: { ...pending, responses } }
-  const waiting = SEATS.some((seat) => pending.options[seat] !== undefined && responses[seat] === undefined)
+  const waiting = Object.keys(pending.options).some((seat) => responses[Number(seat) as Seat] === undefined)
   if (waiting) return next
-  const ronSeat = firstRonSeat(next, last.seat)
-  if (ronSeat === null) return resolvePassedDiscard(next, last)
-  return finishWin(next, ronWin(next, ronSeat))
+  const chosen = resolveCalls(responses, claimSeat)
+  const first = chosen[0]
+  if (first === undefined) return resolveUnclaimed(next, state.lastDiscard)
+  if (first.type === 'ron') return finishRons(next, chosen)
+  if (first.type === 'chi' || first.type === 'pon' || first.type === 'daiminkan') return applyCall(next, first)
+  throw new IllegalActionError(first, '응답으로 처리할 수 없는 선언')
 }
 
 /**
@@ -144,11 +140,17 @@ export function applyAction(state: RoundState, action: RoundAction): RoundState 
     case 'discard':
       return applyDiscard(logged, action.seat, action.tileId, action.riichi)
     case 'tsumo':
-      return finishWin(logged, tsumoWin(logged, action.seat))
+      return finishWins(logged, [tsumoWin(logged, action.seat)])
+    case 'ankan':
+    case 'kakan':
+      return applyKan(logged, action.seat, action.kind, action.type)
+    case 'kyuushu':
+      return endRound(logged, settleAbortive(logged, 'kyuushu'))
     case 'ron':
     case 'pass':
+    case 'chi':
+    case 'pon':
+    case 'daiminkan':
       return applyResponse(logged, action)
-    default:
-      throw new IllegalActionError(action, '아직 지원하지 않는 행동')
   }
 }

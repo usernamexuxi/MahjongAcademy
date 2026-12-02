@@ -193,8 +193,8 @@ describe('Review Focus 3: 역 없는 텐파이', () => {
       draws: '2s',
     }
     const state = discardKind(startRound(spec), '2s')
-    expect(state.phase).toBe('awaitDiscard')
-    expect(state.turn).toBe(1)
+    // 13s 로 치는 할 수 있지만 론 선택지는 없어야 한다.
+    expect(legalActions(state, 1).some((action) => action.type === 'chi')).toBe(true)
     expect(legalActions(state, 1).some((action) => action.type === 'ron')).toBe(false)
   })
 

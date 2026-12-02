@@ -99,7 +99,7 @@ function freshPlayer(hand: Tile[]): PlayerState {
     riichi: 'none',
     ippatsu: false,
     furiten: { permanent: false, temporary: false, riichi: false },
-    waits: waitKindsOf(hand, 0),
+    waits: waitKindsOf(hand, []),
   }
 }
 
@@ -133,5 +133,8 @@ export function setupRound(config: RoundConfig): RoundState {
     riichiSticks: config.riichiSticks,
     scores: { ...config.scores },
     callMade: false,
+    kuikae: [],
+    rinshan: false,
+    kanClaim: null,
   }
 }

@@ -32,9 +32,10 @@ describe('Review Focus 1: 후리텐', () => {
     state = step(state)
     expect(state.players[1].furiten.permanent).toBe(true)
     state = tsumogiri(state)
+    expect(canRon(state)).toBe(false)
+    state = passAll(state)
     expect(state.phase).toBe('awaitDiscard')
     expect(state.turn).toBe(3)
-    expect(canRon(state)).toBe(false)
     expect(isFuriten(state, 1)).toBe(true)
     state = stepTimes(state, 2)
     expect(state.turn).toBe(1)
@@ -49,10 +50,10 @@ describe('Review Focus 1: 후리텐', () => {
     state = act(state, { seat: 1, type: 'pass' })
     expect(state.players[1].furiten.temporary).toBe(true)
     state = tsumogiri(state)
-    expect(state.phase).toBe('awaitDiscard')
     expect(canRon(state)).toBe(false)
+    state = passAll(state)
     expect(isFuriten(state, 1)).toBe(true)
-    state = tsumogiri(state)
+    state = passAll(tsumogiri(state))
     expect(state.players[1].furiten.temporary).toBe(false)
     expect(isFuriten(state, 1)).toBe(false)
     state = tsumogiri(state)
@@ -79,9 +80,9 @@ describe('Review Focus 1: 후리텐', () => {
   })
 
   test('역이 없어 론할 수 없는 대기패를 넘겨도 동순 후리텐이 된다', () => {
-    const state = discardKind(
-      startRound({ hands: { 0: NOTEN_B, 1: '123m456p789s55m13s', 2: NOTEN_C, 3: NOTEN_A }, draws: '2s' }),
-      '2s',
+    // 1번은 13s 로 2s 를 치할 수 있어 응답 대기가 생기므로, 모두 넘긴 뒤에 본다.
+    const state = passAll(
+      discardKind(startRound({ hands: { 0: NOTEN_B, 1: '123m456p789s55m13s', 2: NOTEN_C, 3: NOTEN_A }, draws: '2s' }), '2s'),
     )
     expect(state.players[1].furiten.temporary).toBe(true)
   })

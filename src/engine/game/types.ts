@@ -10,8 +10,13 @@ export type MeldType = 'chi' | 'pon' | 'minkan' | 'ankan' | 'kakan'
 export interface Meld {
   type: MeldType
   tiles: Tile[]
-  /** 안깡은 남에게서 가져온 패가 없으므로 null 이다. */
+  /** 안깡은 남에게서 가져온 패가 없으므로 null 이다. 가깡은 원래 퐁을 준 자리 그대로다. */
   calledFrom: Seat | null
+  /**
+   * 깡이 확정된 순서(국 전체 1~4). 깡이 아니면 없다. 가깡은 퐁 자리에 그대로 있어 배열 순서로는
+   * 넷째 깡을 알 수 없으므로 따로 둔다(스깡쯔 책임지불).
+   */
+  kanOrder?: number
 }
 
 export type RiichiState = 'none' | 'riichi' | 'double'
@@ -56,7 +61,9 @@ export interface PlayerState {
   ippatsu: boolean
   furiten: FuritenState
   /**
-   * 마지막으로 13(− 3×울음)장이 되었을 때의 대기 kind. 손이 바뀌는 곳(배패·타패)에서만 다시 구한다.
+   * 마지막으로 13(− 3×울음)장이 되었을 때의 대기 kind(자기 울음이 넉 장을 다 쓴 kind 제외).
+   * 손이 바뀌는 곳(배패·타패)에서만 다시 구한다. 치·퐁·깡 뒤에는 반드시 자기 타패가 이어지고
+   * 그 사이 손은 14(− 3×울음)장이라 대기를 읽는 곳이 없다.
    * 남의 타패마다 세 자리의 대기를 새로 구하면 한 국에 수천 번의 샹텐 계산이 들어서 담아 둔다.
    */
   waits: TileKind[]
@@ -82,14 +89,18 @@ export interface WinRecord {
   score: ScoreResult
   /** 리치한 화료자만 뒷도라를 본다. 리치가 아니면 빈 배열. */
   uraIndicators: TileKind[]
+  /** 대삼원·대사희·스깡쯔를 확정시킨 울음을 준 자리(책임지불). 없으면 null. */
+  liable: Seat | null
 }
+
+export type AbortiveReason = 'kyuushu' | 'suufon' | 'suukan' | 'suucha' | 'tripleRon'
 
 export type RoundResult =
   | { type: 'win'; wins: WinRecord[]; deltas: Record<Seat, number> }
   | { type: 'exhaustive'; tenpai: Seat[]; nagashi: Seat[]; deltas: Record<Seat, number> }
   | {
       type: 'abortive'
-      reason: 'kyuushu' | 'suufon' | 'suukan' | 'suucha' | 'tripleRon'
+      reason: AbortiveReason
       deltas: Record<Seat, 0>
     }
 
@@ -104,6 +115,13 @@ export interface LastDiscard {
   tile: Tile
   /** 이 타패로 리치를 선언했다. 론당하지 않고 지나가야 성립한다. */
   riichi: RiichiState
+}
+
+/** 가깡·안깡 선언 뒤 창깡 응답을 기다리는 동안의 깡 패. */
+export interface KanClaim {
+  seat: Seat
+  tile: Tile
+  type: 'ankan' | 'kakan'
 }
 
 export interface RoundState {
@@ -126,6 +144,12 @@ export interface RoundState {
   riichiSticks: number
   /** 지금 점수. 리치봉 지불과 국 종료 정산이 반영된다. */
   scores: Record<Seat, number>
-  /** 이 국에서 누군가 울었다. 더블 리치·첫 순 쯔모(천화·지화) 판정에 쓴다. */
+  /** 이 국에서 누군가 울었다(본인 안깡 포함). 더블 리치·천화·지화·구종구패·사풍연타 판정에 쓴다. */
   callMade: boolean
+  /** 치·퐁 직후 이번 타패에서 버릴 수 없는 kind(쿠이카에). 타패하면 비운다. */
+  kuikae: TileKind[]
+  /** 차례인 사람이 방금 쯔모한 패가 린샹패다(영상개화 판정). */
+  rinshan: boolean
+  /** 창깡 응답을 기다리는 깡. 창깡 론으로 끝났으면 어느 패를 빼앗겼는지 남긴다. */
+  kanClaim: KanClaim | null
 }

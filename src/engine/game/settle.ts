@@ -1,3 +1,4 @@
+import type { ScoreResult } from '../scoring/evaluate'
 import { MANGAN_BASE, payments } from '../scoring/points'
 import { isYaochu } from '../tiles/tile'
 import { isTenpai } from './furiten'
@@ -22,23 +23,49 @@ function addDeltas(base: Record<Seat, number>, deltas: Record<Seat, number>): Re
   return out
 }
 
+/** 정산에 필요한 화료 한 건. WinRecord 도 이 모양을 만족한다. */
+export interface SettledWin {
+  seat: Seat
+  /** 쯔모면 null. */
+  from: Seat | null
+  score: ScoreResult
+  liable: Seat | null
+}
+
+function distanceFrom(win: SettledWin): number {
+  return win.from === null ? 0 : (win.seat - win.from + SEATS.length) % SEATS.length
+}
+
 /**
- * 화료 한 건의 정산: 점수 지불(본장 포함) + 탁자 위 공탁 전부를 화료자에게.
- * 여러 명 화료(더블론)와 책임지불은 Task 8 에서 더한다.
+ * 화료(더블론이면 둘)의 점수 이동: 각자 자기 점수를 받고(책임지불 포함), 본장과 탁자 위 공탁 전부는
+ * 방총자에서 순서상 가장 가까운 화료자만 받는다(아타마하네). 화료가 없으면 예외를 던진다.
  */
-export function settleWin(state: RoundState, win: WinRecord): Settlement {
-  const deltas = payments({
-    base: win.score.base,
-    isDealer: win.seat === state.dealer,
-    isTsumo: win.from === null,
-    winner: win.seat,
-    dealer: state.dealer,
-    discarder: win.from,
-    honba: state.honba,
-    liable: null,
-  })
-  deltas[win.seat] += state.riichiSticks * state.rules.riichiStick
-  return { result: { type: 'win', wins: [win], deltas }, scores: addDeltas(state.scores, deltas), riichiSticks: 0 }
+export function settle(state: RoundState, wins: readonly SettledWin[]): Record<Seat, number> {
+  const ordered = [...wins].sort((a, b) => distanceFrom(a) - distanceFrom(b))
+  const first = ordered[0]
+  if (first === undefined) throw new Error('정산할 화료가 없습니다')
+  let deltas = zeroDeltas()
+  for (const win of ordered) {
+    const paid = payments({
+      base: win.score.base,
+      isDealer: win.seat === state.dealer,
+      isTsumo: win.from === null,
+      winner: win.seat,
+      dealer: state.dealer,
+      discarder: win.from,
+      honba: win === first ? state.honba : 0,
+      liable: win.liable,
+    })
+    deltas = addDeltas(deltas, paid)
+  }
+  deltas[first.seat] += state.riichiSticks * state.rules.riichiStick
+  return deltas
+}
+
+/** 화료로 끝난 국의 정산. 공탁은 모두 화료자에게 가서 탁자는 0 이 된다. */
+export function settleWins(state: RoundState, wins: WinRecord[]): Settlement {
+  const deltas = settle(state, wins)
+  return { result: { type: 'win', wins, deltas }, scores: addDeltas(state.scores, deltas), riichiSticks: 0 }
 }
 
 /** 버림패가 전부 요구패이고 하나도 울림당하지 않았다. */
