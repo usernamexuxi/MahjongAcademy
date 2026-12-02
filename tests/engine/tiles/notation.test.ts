@@ -38,6 +38,16 @@ describe('parseTiles', () => {
 
   test('0m과 5m을 합쳐 4장까지는 허용한다', () => {
     expect(parseTiles('0555m')).toHaveLength(4)
+  })
+
+  test('일반 5 네 장은 모두 red:false이고 id가 서로 다르다', () => {
+    const tiles = parseTiles('5555m')
+    expect(tiles).toHaveLength(4)
+    expect(tiles.every((t) => !t.red)).toBe(true)
+    expect(new Set(tiles.map((t) => t.id)).size).toBe(4)
+  })
+
+  test('0과 일반 5 네 장을 함께 쓰면 예외를 던진다', () => {
     expect(() => parseTiles('05555m')).toThrow(Error)
   })
 

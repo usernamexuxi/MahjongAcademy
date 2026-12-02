@@ -65,13 +65,19 @@ export function parseTiles(notation: string): Tile[] {
 }
 
 function pickId(kind: TileKind, red: boolean, used: Set<number>, notation: string): number {
-  const first = red ? RED_COPY_INDEX : RED_COPY_INDEX + (isRedCapable(kind) ? 1 : 0)
-  const last = red ? RED_COPY_INDEX : COPIES_PER_KIND - 1
-  for (let copy = first; copy <= last; copy++) {
+  // 빨간 복사본(copy 0)은 일반 5의 마지막 선택지다: 빨간 5를 끄는 규칙에서는 일반 5가 4장일 수 있고,
+  // 어느 규칙인지는 여기서 알 수 없어 검증은 규칙을 아는 쪽에 맡긴다.
+  const order = red ? [RED_COPY_INDEX] : plainCopyOrder(kind)
+  for (const copy of order) {
     const id = kind * COPIES_PER_KIND + copy
     if (!used.has(id)) return id
   }
   throw new Error(`같은 패를 ${COPIES_PER_KIND}장보다 많이 썼거나 빨간 5가 중복됩니다: ${notation}`)
+}
+
+function plainCopyOrder(kind: TileKind): number[] {
+  const copies = [1, 2, 3]
+  return isRedCapable(kind) ? [...copies, RED_COPY_INDEX] : [RED_COPY_INDEX, ...copies]
 }
 
 function isRedCapable(kind: TileKind): boolean {
