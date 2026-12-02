@@ -31,10 +31,10 @@ export function standardDistance(counts: Counts, maxBlocks: number): number {
   let total = identityTable(maxBlocks)
   for (const first of SUIT_FIRSTS) {
     const suit = counts.slice(first, first + KINDS_PER_SUIT)
-    total = combine(total, suitTable(suit, maxBlocks), maxBlocks)
+    total = combine(total, cachedSuitTable(suit, maxBlocks), maxBlocks)
   }
   for (let kind = FIRST_HONOR; kind < KIND_COUNT; kind++) {
-    total = combine(total, honorTable(countAt(counts, kind), maxBlocks), maxBlocks)
+    total = combine(total, cachedHonorTable(countAt(counts, kind), maxBlocks), maxBlocks)
   }
   return cell(total, maxBlocks, 1)
 }
@@ -61,27 +61,69 @@ function setMin(table: CostTable, blocks: number, pairs: number, cost: number): 
   row[pairs] = Math.min(cell(table, blocks, pairs), cost)
 }
 
-function entriesOf(table: CostTable): [number, number, number][] {
-  return table.flatMap((row, blocks) =>
-    row.flatMap((cost, pairs): [number, number, number][] => (cost < Infinity ? [[blocks, pairs, cost]] : [])),
-  )
-}
-
 function combine(left: CostTable, right: CostTable, maxBlocks: number): CostTable {
+  // AI 가 결정마다 수백 번 부르므로 칸 목록 배열을 만들지 않고 표를 바로 훑는다.
   const result = emptyTable(maxBlocks)
-  const rightEntries = entriesOf(right)
-  for (const [lb, lp, lc] of entriesOf(left)) {
-    for (const [rb, rp, rc] of rightEntries) {
-      if (lb + rb <= maxBlocks && lp + rp <= 1) setMin(result, lb + rb, lp + rp, lc + rc)
+  for (let lb = 0; lb <= maxBlocks; lb++) {
+    for (let lp = 0; lp <= 1; lp++) {
+      const lc = cell(left, lb, lp)
+      if (lc === Infinity) continue
+      combineInto(result, right, { blocks: lb, pairs: lp, cost: lc, maxBlocks })
     }
   }
   return result
+}
+
+interface LeftCell {
+  blocks: number
+  pairs: number
+  cost: number
+  maxBlocks: number
+}
+
+function combineInto(result: CostTable, right: CostTable, left: LeftCell): void {
+  for (let rb = 0; rb + left.blocks <= left.maxBlocks; rb++) {
+    for (let rp = 0; rp + left.pairs <= 1; rp++) {
+      const rc = cell(right, rb, rp)
+      if (rc < Infinity) setMin(result, left.blocks + rb, left.pairs + rp, left.cost + rc)
+    }
+  }
+}
+
+/** 자패 표는 (장수 0~4) × (maxBlocks 0~4) 25가지뿐이라 상한 없이 담아 둔다. */
+const honorTableCache = new Map<string, CostTable>()
+
+function cachedHonorTable(have: number, maxBlocks: number): CostTable {
+  const key = `${have}/${maxBlocks}`
+  const cached = honorTableCache.get(key)
+  if (cached !== undefined) return cached
+  const table = honorTable(have, maxBlocks)
+  honorTableCache.set(key, table)
+  return table
 }
 
 function honorTable(have: number, maxBlocks: number): CostTable {
   const table = identityTable(maxBlocks)
   if (maxBlocks >= 1) setMin(table, 1, 0, Math.max(0, 3 - have))
   setMin(table, 0, 1, Math.max(0, 2 - have))
+  return table
+}
+
+/**
+ * 무늬 하나의 DP 결과는 그 무늬 9칸의 장수와 maxBlocks 로만 정해지는데, AI 가 타패마다 후보 × 34 kind 의
+ * 샹텐을 구하면 같은 무늬 꼴이 수없이 되풀이된다. 캐시 없이는 보통 AI 반장전 한 판이 약 19초였다.
+ * 표는 combine 이 읽기만 하므로 같은 객체를 나눠 써도 된다. 메모리가 끝없이 늘지 않도록 상한에서 비운다.
+ */
+const SUIT_CACHE_LIMIT = 200_000
+const suitTableCache = new Map<string, CostTable>()
+
+function cachedSuitTable(suit: readonly number[], maxBlocks: number): CostTable {
+  const key = `${suit.join('')}/${maxBlocks}`
+  const cached = suitTableCache.get(key)
+  if (cached !== undefined) return cached
+  if (suitTableCache.size >= SUIT_CACHE_LIMIT) suitTableCache.clear()
+  const table = suitTable(suit, maxBlocks)
+  suitTableCache.set(key, table)
   return table
 }
 
