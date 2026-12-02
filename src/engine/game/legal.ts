@@ -1,3 +1,5 @@
+import { toCounts } from '../hand/counts'
+import { shanten } from '../hand/shanten'
 import { evaluateWin, type WinInput } from '../scoring/evaluate'
 import type { Tile, TileKind } from '../tiles/tile'
 import { canKyuushu } from './abortive'
@@ -109,6 +111,9 @@ function leavesTenpai(player: PlayerState, discard: Tile): boolean {
 
 function riichiKindsOf(player: PlayerState): Set<TileKind> {
   const kinds = new Set<TileKind>()
+  // 패를 더해도 샹텐은 늘지 않으므로 14장이 1샹텐 이상이면 무엇을 버려도 텐파이가 아니다.
+  // 멘젠 타패마다 후보 kind 수만큼 샹텐을 구하던 것이 무작위 대국 시험 시간의 대부분이었다.
+  if (shanten(toCounts(player.hand.map((tile) => tile.kind)), player.melds.length).min > 0) return kinds
   for (const tile of player.hand) {
     if (!kinds.has(tile.kind) && leavesTenpai(player, tile)) kinds.add(tile.kind)
   }
