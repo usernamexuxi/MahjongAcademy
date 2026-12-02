@@ -1,5 +1,5 @@
 import { countAt, KIND_COUNT } from '../hand/counts'
-import { numberOf, suitOf } from '../tiles/tile'
+import { isHonor, numberOf, suitOf } from '../tiles/tile'
 import { setBlocks, type SetBlock } from './blocks'
 import { isMenzen, type WinContext } from './context'
 import type { YakuDef } from './types'
@@ -16,7 +16,8 @@ function blocksOfType(ctx: WinContext, type: SetBlock['type']): SetBlock[] {
 
 function suitsByNumber(blocks: SetBlock[]): Map<number, Set<string>> {
   const suits = new Map<number, Set<string>>()
-  for (const block of blocks) {
+  // 자패는 무늬 z 와 번호 1~7 을 갖지만 수패 숫자와 짝을 이룰 수 없다.
+  for (const block of blocks.filter((b) => !isHonor(b.first))) {
     const number = numberOf(block.first)
     suits.set(number, (suits.get(number) ?? new Set<string>()).add(suitOf(block.first)))
   }

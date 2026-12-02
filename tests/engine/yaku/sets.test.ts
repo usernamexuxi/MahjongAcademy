@@ -34,6 +34,11 @@ describe('삼색동각', () => {
   test('두 무늬뿐이면 성립하지 않는다', () => {
     expect(idsOf(standardCtx('222m222p333s456m99p', '6m'))).not.toContain('sanshokuDoukou')
   })
+
+  test('자패 커쯔는 세 번째 무늬로 세지 않는다', () => {
+    expect(idsOf(standardCtx('111m111p111z456m99p', '6m'))).not.toContain('sanshokuDoukou')
+    expect(idsOf(standardCtx('222m222p222z456m99p', '6m'))).not.toContain('sanshokuDoukou')
+  })
 })
 
 describe('일기통관', () => {
