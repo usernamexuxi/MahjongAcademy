@@ -94,8 +94,39 @@ const action: Record<ActionLabelKey, string> = {
   riichi: '리치(立直)',
 }
 
+/** 아래 나부터 반시계 방향(하가·대면·상가) 순서. 자리 번호 0~3 과 같다. */
+const seatNames = ['나', '하가(下家)', '대면(対面)', '상가(上家)'] as const
+
+const table = {
+  seatNames,
+  round: (windKind: TileKind, number: number) => `${tile(windKind)} ${number}국(局)`,
+  honba: '본장(本場)',
+  riichiSticks: '공탁(供託)',
+  wallRemaining: '남은 패',
+  doraIndicators: '도라 표시패(ドラ表示牌)',
+  riichiMark: '리치 중',
+  red: '빨강',
+  chooseRiichiDiscard: '리치하고 버릴 패를 고르세요',
+  cancel: '취소',
+  aiThinking: '상대가 생각하는 중…',
+  aiError: '상대의 차례를 진행하지 못했습니다.',
+  retry: '다시 시도',
+  outcome: {
+    win: '화료(和了)',
+    exhaustive: '황패유국(荒牌流局)',
+    abortive: '도중유국(途中流局)',
+  },
+  winBy: { tsumo: '쯔모(自摸)', ron: '론(栄和)' },
+  nextRound: '다음 국',
+  agariyameQuestion: '1위 친입니다. 여기서 대국을 끝낼까요?',
+  agariyameEnd: '여기서 끝내기',
+  agariyameContinue: '계속',
+  matchFinished: '대국이 끝났습니다.',
+}
+
 export const ko = {
   app: { title: '리치 마작(立直麻雀)' },
+  table,
   yaku,
   tile,
   tileBack: '뒷면',

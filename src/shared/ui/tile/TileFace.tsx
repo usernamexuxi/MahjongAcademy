@@ -42,6 +42,7 @@ export function TileFace({
 
   return (
     <svg role="img" aria-label={label} viewBox={viewBox} className={className}>
+      <title>{label}</title>
       <g transform={rotated ? ROTATE_TRANSFORM : undefined}>
         <rect
           x={1}

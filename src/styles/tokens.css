@@ -35,5 +35,16 @@
   --color-tile-ink-hatsu: #2e7d4f;
   --color-tile-ink-chun: #c62828;
 
+  --color-panel: #17482d;
+  --color-panel-border: #2f7a50;
+  --color-button: #f2f2ee;
+  --color-button-text: #1b1b1b;
+  --color-button-accent: #d9a441;
+  --color-error: #ffb4a9;
+  --opacity-muted: 0.45;
+  --radius-1: 6px;
+  --touch-target: 44px;
+  --gap-drawn-tile: 12px;
+
   --font-tile: 'Noto Serif CJK KR', 'Noto Serif KR', 'Batang', 'SimSun', serif;
 }
