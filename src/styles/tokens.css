@@ -17,4 +17,23 @@
 
   --tile-width: 32px;
   --tile-height: 44px;
+  --tile-scale-sm: 0.75;
+  --tile-scale-md: 1;
+  --tile-scale-lg: 1.5;
+
+  --color-tile-back: #2f6f9f;
+  --color-tile-highlight: #f0c419;
+  --color-tile-ink-numeral: #1b1b1b;
+  --color-tile-ink-man: #b3261e;
+  --color-tile-ink-pin: #1f4e8c;
+  --color-tile-ink-pin-center: #2e7d4f;
+  --color-tile-ink-sou: #2e7d4f;
+  --color-tile-ink-sou-accent: #b3261e;
+  --color-tile-ink-red-five: #e0301e;
+  --color-tile-ink-wind: #1b1b1b;
+  --color-tile-ink-haku: #1f4e8c;
+  --color-tile-ink-hatsu: #2e7d4f;
+  --color-tile-ink-chun: #c62828;
+
+  --font-tile: 'Noto Serif CJK KR', 'Noto Serif KR', 'Batang', 'SimSun', serif;
 }

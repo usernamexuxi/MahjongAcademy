@@ -1,0 +1,95 @@
+.tile {
+  --tile-scale: var(--tile-scale-md);
+  display: inline-block;
+  flex-shrink: 0;
+  width: calc(var(--tile-width) * var(--tile-scale));
+  height: calc(var(--tile-height) * var(--tile-scale));
+}
+
+.sm {
+  --tile-scale: var(--tile-scale-sm);
+}
+
+.md {
+  --tile-scale: var(--tile-scale-md);
+}
+
+.lg {
+  --tile-scale: var(--tile-scale-lg);
+}
+
+.rotated {
+  width: calc(var(--tile-height) * var(--tile-scale));
+  height: calc(var(--tile-width) * var(--tile-scale));
+}
+
+.face {
+  fill: var(--color-tile-face);
+  stroke: var(--color-tile-border);
+  stroke-width: 2;
+}
+
+.back {
+  fill: var(--color-tile-back);
+  stroke: var(--color-tile-border);
+  stroke-width: 2;
+}
+
+.highlight .face,
+.highlight .back {
+  stroke: var(--color-tile-highlight);
+  stroke-width: 5;
+}
+
+.glyphText {
+  font-family: var(--font-tile);
+  font-weight: 700;
+}
+
+.stickNode {
+  fill: var(--color-tile-face);
+}
+
+.inkNumeral {
+  color: var(--color-tile-ink-numeral);
+}
+
+.inkMan {
+  color: var(--color-tile-ink-man);
+}
+
+.inkPin {
+  color: var(--color-tile-ink-pin);
+}
+
+.inkPinCenter {
+  color: var(--color-tile-ink-pin-center);
+}
+
+.inkSou {
+  color: var(--color-tile-ink-sou);
+}
+
+.inkSouAccent {
+  color: var(--color-tile-ink-sou-accent);
+}
+
+.inkRedFive {
+  color: var(--color-tile-ink-red-five);
+}
+
+.inkWind {
+  color: var(--color-tile-ink-wind);
+}
+
+.inkHaku {
+  color: var(--color-tile-ink-haku);
+}
+
+.inkHatsu {
+  color: var(--color-tile-ink-hatsu);
+}
+
+.inkChun {
+  color: var(--color-tile-ink-chun);
+}
