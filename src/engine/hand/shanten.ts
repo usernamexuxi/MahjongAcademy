@@ -1,5 +1,4 @@
-import { isYaochu } from '../tiles/tile'
-import { countAt, MAX_BLOCKS, totalOf, type Counts } from './counts'
+import { CHIITOI_PAIRS, countAt, MAX_BLOCKS, totalOf, YAOCHU_KINDS, type Counts } from './counts'
 import { standardDistance } from './standardDistance'
 
 export interface Shanten {
@@ -9,7 +8,6 @@ export interface Shanten {
   min: number
 }
 
-const CHIITOI_PAIRS = 7
 const KOKUSHI_KINDS = 13
 
 /**
@@ -45,7 +43,7 @@ function chiitoiShanten(counts: Counts): number {
 }
 
 function kokushiShanten(counts: Counts): number {
-  const yaochuCounts = counts.map((_, kind) => kind).filter(isYaochu).map((kind) => countAt(counts, kind))
+  const yaochuCounts = YAOCHU_KINDS.map((kind) => countAt(counts, kind))
   const kinds = yaochuCounts.filter((c) => c >= 1).length
   const hasPair = yaochuCounts.some((c) => c >= 2)
   return KOKUSHI_KINDS - kinds - (hasPair ? 1 : 0)

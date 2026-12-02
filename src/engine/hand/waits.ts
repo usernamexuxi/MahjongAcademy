@@ -1,5 +1,5 @@
 import type { TileKind } from '../tiles/tile'
-import { COPIES_PER_KIND, countAt, KIND_COUNT, type Counts } from './counts'
+import { COPIES_PER_KIND, countAt, KIND_COUNT, totalOf, type Counts } from './counts'
 import { assertHandSize, shanten } from './shanten'
 
 export interface UkeireEntry {
@@ -31,7 +31,7 @@ export function ukeire(counts: Counts, meldCount: number, visible: Counts): Ukei
 
 function assertWaitingSize(counts: Counts, meldCount: number): void {
   assertHandSize(counts, meldCount)
-  const total = counts.reduce((sum, c) => sum + c, 0)
+  const total = totalOf(counts)
   if (total % 3 !== 1) throw new Error(`대기·유효패는 한 장 들어오기 전의 손(3n+1장)으로 구합니다: ${total}장`)
 }
 

@@ -1,4 +1,4 @@
-import type { TileKind } from '../tiles/tile'
+import { isYaochu, type TileKind } from '../tiles/tile'
 
 /** kind 별 장수. 길이는 항상 KIND_COUNT 다. */
 export type Counts = number[]
@@ -9,6 +9,8 @@ export const FIRST_HONOR = 27
 export const KINDS_PER_SUIT = 9
 export const SUIT_FIRSTS: readonly TileKind[] = [0, 9, 18]
 export const MAX_BLOCKS = 4
+export const CHIITOI_PAIRS = 7
+export const YAOCHU_KINDS: readonly TileKind[] = Array.from({ length: KIND_COUNT }, (_, k) => k).filter(isYaochu)
 
 export function toCounts(kinds: readonly TileKind[]): Counts {
   const counts: Counts = new Array<number>(KIND_COUNT).fill(0)

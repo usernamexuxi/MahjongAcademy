@@ -1,5 +1,5 @@
-import { isYaochu, type TileKind } from '../tiles/tile'
-import { canStartShuntsu, countAt, KIND_COUNT, totalOf, type Counts } from './counts'
+import type { TileKind } from '../tiles/tile'
+import { canStartShuntsu, CHIITOI_PAIRS, countAt, KIND_COUNT, totalOf, YAOCHU_KINDS, type Counts } from './counts'
 
 export type Block = { type: 'shuntsu' | 'koutsu'; first: TileKind }
 
@@ -9,9 +9,14 @@ export interface Decomposition {
   blocks: Block[]
 }
 
+/** 한 kind 에서 한꺼번에 떼어 내는 커쯔·슌쯔 개수. */
+interface BlocksAt {
+  kind: TileKind
+  koutsu: number
+  shuntsu: number
+}
+
 const CLOSED_HAND_SIZE = 14
-const CHIITOI_PAIRS = 7
-const YAOCHU_KINDS: readonly TileKind[] = Array.from({ length: KIND_COUNT }, (_, k) => k).filter(isYaochu)
 
 /**
  * 머리 + 몸통으로 나누는 모든 방법을 중복 없이 돌려준다.
@@ -45,10 +50,11 @@ function extractBlocks(work: number[], from: TileKind): Block[][] {
   for (const koutsu of count >= 3 ? [1, 0] : [0]) {
     const shuntsu = count - 3 * koutsu
     if (!canTakeShuntsu(work, kind, shuntsu)) continue
-    applyAt(work, kind, koutsu, shuntsu, -1)
-    const prefix = blocksAt(kind, koutsu, shuntsu)
+    const take: BlocksAt = { kind, koutsu, shuntsu }
+    applyAt(work, take, -1)
+    const prefix = blocksAt(take)
     for (const rest of extractBlocks(work, kind + 1)) results.push([...prefix, ...rest])
-    applyAt(work, kind, koutsu, shuntsu, 1)
+    applyAt(work, take, 1)
   }
   return results
 }
@@ -65,14 +71,14 @@ function canTakeShuntsu(work: readonly number[], kind: TileKind, shuntsu: number
   return canStartShuntsu(kind) && countAt(work, kind + 1) >= shuntsu && countAt(work, kind + 2) >= shuntsu
 }
 
-function applyAt(work: number[], kind: TileKind, koutsu: number, shuntsu: number, sign: number): void {
+function applyAt(work: number[], { kind, koutsu, shuntsu }: BlocksAt, sign: number): void {
   work[kind] = countAt(work, kind) + sign * (3 * koutsu + shuntsu)
   if (shuntsu === 0) return
   work[kind + 1] = countAt(work, kind + 1) + sign * shuntsu
   work[kind + 2] = countAt(work, kind + 2) + sign * shuntsu
 }
 
-function blocksAt(kind: TileKind, koutsu: number, shuntsu: number): Block[] {
+function blocksAt({ kind, koutsu, shuntsu }: BlocksAt): Block[] {
   const koutsuBlocks: Block[] = Array.from({ length: koutsu }, () => ({ type: 'koutsu', first: kind }))
   const shuntsuBlocks: Block[] = Array.from({ length: shuntsu }, () => ({ type: 'shuntsu', first: kind }))
   return [...koutsuBlocks, ...shuntsuBlocks]
