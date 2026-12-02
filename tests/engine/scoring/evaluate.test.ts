@@ -85,6 +85,22 @@ describe('evaluateWin — 최고 해석', () => {
   })
 })
 
+describe('evaluateWin — 연풍패 머리', () => {
+  it('동장 동가(친)의 동 머리 멘젠 리치 론 → 20+10+4 = 34 → 40부, 1판 40부', () => {
+    const result = evaluateWin(
+      input({
+        closed: '234m456p678s345s11z',
+        win: '3s',
+        situation: { riichi: 'riichi', seatWind: EAST, roundWind: EAST, isDealer: true },
+      }),
+    )
+    expect(result?.han).toBe(1)
+    expect(result?.fu).toBe(40)
+    expect(result?.fuItems).toContainEqual({ label: 'pairYakuhai', fu: 4 })
+    expect(result?.base).toBe(320)
+  })
+})
+
 describe('evaluateWin — 역 없음', () => {
   it('역 없는 완성형(도라 3장만) → null', () => {
     const result = evaluateWin(

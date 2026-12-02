@@ -15,7 +15,7 @@ export interface RuleSet {
   nagashiMangan: true
   tobi: true
   agariyame: true
-  doubleWindPairFu: 2
+  doubleWindPairFu: 4
 }
 
 export const STANDARD_RULES: RuleSet = {
@@ -35,5 +35,5 @@ export const STANDARD_RULES: RuleSet = {
   nagashiMangan: true,
   tobi: true,
   agariyame: true,
-  doubleWindPairFu: 2,
+  doubleWindPairFu: 4,
 }

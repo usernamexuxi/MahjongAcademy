@@ -72,10 +72,10 @@ describe('calcFu — 추가 값', () => {
     expect(result.total).toBe(30)
   })
 
-  it('연풍패 머리는 4부가 아니라 2부 → 20+10+2 = 32 → 40', () => {
+  it('연풍패 머리는 KML 기준 4부 → 20+10+4 = 34 → 40', () => {
     const ctx = standardCtx('234m456p678s345s11z', '3s', { seatWind: EAST, roundWind: EAST })
     const result = fuOf(ctx)
-    expect(result.items).toContainEqual({ label: 'pairYakuhai', fu: 2 })
+    expect(result.items).toContainEqual({ label: 'pairYakuhai', fu: 4 })
     expect(result.total).toBe(40)
   })
 
