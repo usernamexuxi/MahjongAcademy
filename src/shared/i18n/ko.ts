@@ -1,6 +1,7 @@
 import type { RoundAction } from '../../engine/game/types'
 import type { TileKind } from '../../engine/tiles/tile'
 import type { YakuId } from '../../engine/yaku/types'
+import { HANJA_NUMERALS, HONOR_HANJA, SUIT_HANJA } from './hanja'
 
 const yaku: Record<YakuId, string> = {
   riichi: '리치(立直)',
@@ -47,28 +48,32 @@ const yaku: Record<YakuId, string> = {
   chiihou: '지화(地和)',
 }
 
-const HANJA_NUMERALS = ['一', '二', '三', '四', '五', '六', '七', '八', '九'] as const
-const SUIT_NAMES = [
-  { ko: '만', hanja: '萬' },
-  { ko: '통', hanja: '筒' },
-  { ko: '삭', hanja: '索' },
-] as const
-const HONOR_NAMES = ['동(東)', '남(南)', '서(西)', '북(北)', '백(白)', '발(發)', '중(中)'] as const
+const SUIT_KO = ['만', '통', '삭'] as const
+const HONOR_KO = ['동', '남', '서', '북', '백', '발', '중'] as const
 const KINDS_PER_SUIT = 9
 const FIRST_HONOR = 27
 
 /** 패 이름. 범위 밖 kind 는 엔진 버그이므로 이름을 지어내지 않고 예외를 던진다. */
 function tile(kind: TileKind): string {
-  const name = kind >= FIRST_HONOR ? HONOR_NAMES[kind - FIRST_HONOR] : suitedTileName(kind)
+  const name = kind >= FIRST_HONOR ? honorTileName(kind) : suitedTileName(kind)
   if (name === undefined) throw new Error(`패 종류 번호가 범위를 벗어났습니다: ${kind}`)
   return name
 }
 
+function honorTileName(kind: TileKind): string | undefined {
+  const name = HONOR_KO[kind - FIRST_HONOR]
+  const hanja = HONOR_HANJA[kind - FIRST_HONOR]
+  if (name === undefined || hanja === undefined) return undefined
+  return `${name}(${hanja})`
+}
+
 function suitedTileName(kind: TileKind): string | undefined {
-  const suit = SUIT_NAMES[Math.floor(kind / KINDS_PER_SUIT)]
+  const suitIndex = Math.floor(kind / KINDS_PER_SUIT)
+  const suitKo = SUIT_KO[suitIndex]
+  const suitHanja = SUIT_HANJA[suitIndex]
   const numeral = HANJA_NUMERALS[kind % KINDS_PER_SUIT]
-  if (suit === undefined || numeral === undefined) return undefined
-  return `${(kind % KINDS_PER_SUIT) + 1}${suit.ko}(${numeral}${suit.hanja})`
+  if (suitKo === undefined || suitHanja === undefined || numeral === undefined) return undefined
+  return `${(kind % KINDS_PER_SUIT) + 1}${suitKo}(${numeral}${suitHanja})`
 }
 
 // 깡·리치는 엔진 행동 종류가 아니라 버튼 묶음 이름이다(깡 3종을 한 버튼으로, 리치는 버리기의 선언).

@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import { numberOf, suitOf, type TileKind } from '../../../engine/tiles/tile'
+import { HANJA_NUMERALS, HONOR_HANJA, SUIT_HANJA } from '../../i18n/hanja'
 import styles from './TileFace.module.css'
 
 /** 패 그림 좌표계. 32:44 토큰 비율과 같아 크기를 바꿔도 여백이 생기지 않는다. */
@@ -50,15 +51,16 @@ const SOU_LAYOUTS: readonly (readonly Stick[])[] = [
 const STICK_WIDTH = 8
 const STICK_HEIGHT = 22
 
-const MAN_NUMERALS = ['一', '二', '三', '四', '五', '六', '七', '八', '九'] as const
-const HONOR_GLYPHS = [
-  { char: '東', ink: styles.inkWind },
-  { char: '南', ink: styles.inkWind },
-  { char: '西', ink: styles.inkWind },
-  { char: '北', ink: styles.inkWind },
-  { char: '白', ink: styles.inkHaku },
-  { char: '發', ink: styles.inkHatsu },
-  { char: '中', ink: styles.inkChun },
+const MAN_HANJA = SUIT_HANJA[0]
+// 잉크는 HONOR_HANJA 와 같은 순서(동남서북백발중)다.
+const HONOR_INKS = [
+  styles.inkWind,
+  styles.inkWind,
+  styles.inkWind,
+  styles.inkWind,
+  styles.inkHaku,
+  styles.inkHatsu,
+  styles.inkChun,
 ] as const
 const HAKU_INDEX = 4
 
@@ -72,10 +74,10 @@ function ManGlyph({ n, red }: { n: number; red: boolean }) {
   return (
     <g className={styles.glyphText} textAnchor="middle" fill="currentColor">
       <text x={CX} y={38} fontSize={28} className={red ? styles.inkRedFive : styles.inkNumeral}>
-        {layoutAt(MAN_NUMERALS, n)}
+        {layoutAt(HANJA_NUMERALS, n)}
       </text>
       <text x={CX} y={76} fontSize={30} className={red ? styles.inkRedFive : styles.inkMan}>
-        萬
+        {MAN_HANJA}
       </text>
     </g>
   )
@@ -144,10 +146,11 @@ function HakuGlyph() {
 
 function HonorGlyph({ n }: { n: number }) {
   if (n - 1 === HAKU_INDEX) return <HakuGlyph />
-  const glyph = layoutAt(HONOR_GLYPHS, n)
+  const char = layoutAt(HONOR_HANJA, n)
+  const ink = layoutAt(HONOR_INKS, n)
   return (
-    <text x={CX} y={58} fontSize={40} textAnchor="middle" fill="currentColor" className={`${styles.glyphText} ${glyph.ink}`}>
-      {glyph.char}
+    <text x={CX} y={58} fontSize={40} textAnchor="middle" fill="currentColor" className={`${styles.glyphText} ${ink}`}>
+      {char}
     </text>
   )
 }
