@@ -8,7 +8,7 @@ export interface BasePoints {
   limit: LimitName | null
 }
 
-const MANGAN_BASE = 2000
+export const MANGAN_BASE = 2000
 export const YAKUMAN_BASE = 8000
 const KAZOE_HAN = 13
 const KIRIAGE_BASE = 1920

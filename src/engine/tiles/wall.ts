@@ -13,7 +13,8 @@ const COPIES_PER_KIND = 4
 const DEAD_WALL_SIZE = 14
 const RED_FIVE_KINDS: readonly number[] = [4, 13, 22]
 
-function orderedTiles(rules: RuleSet): Tile[] {
+/** id 순서로 늘어놓은 136장. 빨간 5 여부는 규칙을 따른다. */
+export function orderedTiles(rules: RuleSet): Tile[] {
   const tiles: Tile[] = []
   for (let kind = 0; kind < KIND_COUNT; kind++) {
     for (let copy = 0; copy < COPIES_PER_KIND; copy++) {

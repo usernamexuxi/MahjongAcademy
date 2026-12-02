@@ -1,0 +1,51 @@
+import { toCounts } from '../hand/counts'
+import { shanten } from '../hand/shanten'
+import { waits } from '../hand/waits'
+import type { Tile, TileKind } from '../tiles/tile'
+import type { PlayerState, RoundState, Seat } from './types'
+
+/**
+ * 한 장 기다리는 손(13 − 3×울음 장)의 대기 kind. 넉 장을 모두 쥔 kind 는 나올 수 없어 빠진다.
+ * 후리텐 판정은 역 유무와 상관없이 이 목록을 쓴다.
+ */
+export function waitKindsOf(hand: readonly Tile[], meldCount: number): TileKind[] {
+  const counts = toCounts(hand.map((tile) => tile.kind))
+  // 대기 계산은 샹텐을 34번 돌려 무겁다. 매 타패마다 세 자리를 보므로 노텐 손은 샹텐 한 번으로 거른다.
+  if (shanten(counts, meldCount).min !== 0) return []
+  return waits(counts, meldCount)
+}
+
+/** 실제로 나올 수 있는 대기패가 하나라도 있어야 텐파이다(형식 텐파이 제외). 13(− 3×울음)장일 때만 뜻이 있다. */
+export function isTenpai(player: PlayerState): boolean {
+  return player.waits.length > 0
+}
+
+/** 울림당한 버림패도 자기가 버린 패이므로 센다. */
+function hasDiscardedWait(player: PlayerState, waitKinds: readonly TileKind[]): boolean {
+  return player.pond.some((entry) => waitKinds.includes(entry.tile.kind))
+}
+
+/** 자기 타패 직후: 손이 바뀌었으니 대기와 영구 후리텐을 다시 구하고, 동순 후리텐은 풀린다. */
+export function furitenAfterOwnDiscard(player: PlayerState): PlayerState {
+  const waitKinds = waitKindsOf(player.hand, player.melds.length)
+  return {
+    ...player,
+    waits: waitKinds,
+    furiten: { ...player.furiten, permanent: hasDiscardedWait(player, waitKinds), temporary: false },
+  }
+}
+
+/** 남의 타패가 론되지 않고 지나갔을 때. 대기패였다면 역이 없어 론을 못 했어도 후리텐이 된다. */
+export function furitenAfterPassedTile(player: PlayerState, kind: TileKind): PlayerState {
+  if (!player.waits.includes(kind)) return player
+  return {
+    ...player,
+    furiten: { ...player.furiten, temporary: true, riichi: player.furiten.riichi || player.riichi !== 'none' },
+  }
+}
+
+/** 후리텐은 론만 막는다. 쯔모 화료는 후리텐이어도 된다. */
+export function isFuriten(state: RoundState, seat: Seat): boolean {
+  const { permanent, temporary, riichi } = state.players[seat].furiten
+  return permanent || temporary || riichi
+}
