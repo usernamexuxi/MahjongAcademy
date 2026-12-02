@@ -191,9 +191,9 @@ describe('detectYaku', () => {
     expect(detectYaku(standardCtx('123m567p345s678s99p', '7s'))).toEqual([])
   })
 
-  test('국사 모양에서도 예외 없이 빈 배열을 돌려준다', () => {
+  test('국사 모양에서도 예외 없이 국사무쌍만 돌려준다', () => {
     const ctx = { ...chiitoiCtx('19m19p19s12345677z', '7z'), shape: { kind: 'kokushi' as const } }
-    expect(detectYaku(ctx)).toEqual([])
+    expect(detectYaku(ctx).map((yaku) => yaku.id)).toEqual(['kokushi'])
   })
 
   test('역만이 하나라도 있으면 역만만 돌려준다', () => {

@@ -83,3 +83,17 @@ function baseCtx(parts: RequiredCtxParts & Partial<WinContext>): WinContext {
     ...parts,
   }
 }
+
+/** 국사무쌍 모양. closed 는 화료패를 포함한 14장 표기다. */
+export function kokushiCtx(closed: string, win: string, overrides: CtxOverrides = {}): WinContext {
+  const { melds = [], ...rest } = overrides
+  const winTile = parseKinds(win)[0]
+  if (winTile === undefined) throw new Error(`화료패 표기가 비었습니다: ${win}`)
+  return baseCtx({
+    shape: { kind: 'kokushi' },
+    closedCounts: toCounts(parseKinds(closed)),
+    melds: melds.map(toMeld),
+    winTile,
+    ...rest,
+  })
+}

@@ -1,13 +1,30 @@
 import { COMMON_YAKU } from './common'
 import { isMenzen, type WinContext } from './context'
+import { FLUSH_YAKU } from './flush'
+import { SET_YAKU } from './sets'
 import { SITUATIONAL_YAKU } from './situational'
+import { TERMINAL_YAKU } from './terminals'
 import type { DetectedYaku, YakuDef, YakuId } from './types'
 import { YAKUHAI } from './yakuhai'
+import { YAKUMAN_YAKU } from './yakuman'
 
-export const YAKU_REGISTRY: readonly YakuDef[] = [...COMMON_YAKU, ...YAKUHAI, ...SITUATIONAL_YAKU]
+export const YAKU_REGISTRY: readonly YakuDef[] = [
+  ...COMMON_YAKU,
+  ...YAKUHAI,
+  ...SITUATIONAL_YAKU,
+  ...SET_YAKU,
+  ...FLUSH_YAKU,
+  ...TERMINAL_YAKU,
+  ...YAKUMAN_YAKU,
+]
 
 /** 키 역이 성립하면 값에 적힌 역은 함께 세지 않는다. */
-const SUPERSEDES: Partial<Record<YakuId, readonly YakuId[]>> = {}
+const SUPERSEDES: Partial<Record<YakuId, readonly YakuId[]>> = {
+  chinitsu: ['honitsu'],
+  junchan: ['chanta'],
+  ryanpeikou: ['iipeikou'],
+  honroutou: ['chanta'],
+}
 
 function detectOne(def: YakuDef, ctx: WinContext, menzen: boolean): DetectedYaku | null {
   const han = menzen ? def.han : def.openHan
