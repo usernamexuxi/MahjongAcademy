@@ -45,6 +45,8 @@
   --radius-1: 6px;
   --touch-target: 44px;
   --gap-drawn-tile: 12px;
+  --pond-columns: 6;
+  --pond-rows: 4;
 
   --font-tile: 'Noto Serif CJK KR', 'Noto Serif KR', 'Batang', 'SimSun', serif;
 }

@@ -1,5 +1,4 @@
 .bar {
-  grid-area: actions;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;

@@ -1,4 +1,5 @@
 import type { MatchState } from '../../../engine/game/match'
+import type { Seat } from '../../../engine/game/types'
 import { ko } from '../../../shared/i18n/ko'
 import type { MatchOptions } from '../../home'
 import { actionChoices } from '../model/actionChoices'
@@ -15,6 +16,14 @@ import { RoundEndPanel } from './RoundEndPanel'
 import styles from './TableScreen.module.css'
 
 const OPPONENTS: readonly OpponentSeatNumber[] = [1, 2, 3]
+
+/** 가운데 판의 3×3 칸에 네 자리 버림패를 둔다. 각 자리 앞쪽 칸이다. */
+const BOARD_PONDS: readonly { seat: Seat; area: string | undefined }[] = [
+  { seat: 2, area: styles.topPond },
+  { seat: 3, area: styles.leftPond },
+  { seat: 1, area: styles.rightPond },
+  { seat: 0, area: styles.myPond },
+]
 
 /** 화면 시험 스크립트가 기다릴 수 있게 대국 단계를 속성으로 드러낸다. */
 function matchStatus(match: MatchState): 'playing' | 'agariyame' | 'finished' {
@@ -39,19 +48,29 @@ export function TableScreen({ options }: { options: MatchOptions }) {
       {OPPONENTS.map((seat) => (
         <OpponentSeat key={seat} seat={seat} view={view} handIds={round.players[seat].hand.map((tile) => tile.id)} />
       ))}
-      <section className={styles.center}>
-        <CenterPanel match={match} view={view} />
-        {round.phase === 'ended' && <RoundEndPanel match={match} onProceed={proceed} onChooseStop={chooseStop} />}
-        <AiStatusNotice status={aiStatus} onRetry={retryAi} />
-      </section>
-      <section className={styles.myPond}>
-        <Pond entries={view.ponds[view.seat]} highlightId={highlightId} />
+      <section className={styles.board}>
+        {BOARD_PONDS.map(({ seat, area }) => (
+          <div key={seat} className={area}>
+            <Pond entries={view.ponds[seat]} highlightId={highlightId} />
+          </div>
+        ))}
+        <div className={styles.center}>
+          <CenterPanel match={match} view={view} />
+        </div>
+        {round.phase === 'ended' && (
+          <div className={styles.overlay}>
+            <RoundEndPanel match={match} onProceed={proceed} onChooseStop={chooseStop} />
+          </div>
+        )}
       </section>
       <section className={styles.myHand}>
         <HandView hand={view.hand} drawn={view.drawn} enabledIds={hand.enabledIds} onDiscard={hand.discard} />
         <MeldRow melds={view.melds[view.seat]} size="md" />
       </section>
-      <ActionBar choices={actionChoices(view)} hand={hand} onAct={act} />
+      <footer className={styles.footer}>
+        <ActionBar choices={actionChoices(view)} hand={hand} onAct={act} />
+        <AiStatusNotice status={aiStatus} onRetry={retryAi} />
+      </footer>
     </main>
   )
 }

@@ -6,6 +6,8 @@ import styles from './MeldRow.module.css'
 interface MeldRowProps {
   melds: readonly Meld[]
   size: TileSize
+  /** 좌우 자리처럼 세로로 쌓는다. 패도 눕혀 그린다. */
+  vertical?: boolean
 }
 
 const ANKAN_SHOWN_FROM = 1
@@ -20,13 +22,13 @@ function meldTiles(meld: Meld): { tile: Tile; hidden: boolean }[] {
   return meld.tiles.map((tile, index) => ({ tile, hidden: isHidden(meld, index) }))
 }
 
-export function MeldRow({ melds, size }: MeldRowProps) {
+export function MeldRow({ melds, size, vertical = false }: MeldRowProps) {
   return (
-    <ul className={styles.melds}>
+    <ul className={vertical ? `${styles.melds} ${styles.vertical}` : styles.melds}>
       {melds.map((meld) => (
         <li key={meld.tiles.map((tile) => tile.id).join('-')} className={styles.meld}>
           {meldTiles(meld).map(({ tile, hidden }) => (
-            <TileFace key={tile.id} kind={tile.kind} red={tile.red} size={size} facedown={hidden} />
+            <TileFace key={tile.id} kind={tile.kind} red={tile.red} size={size} facedown={hidden} rotated={vertical} />
           ))}
         </li>
       ))}

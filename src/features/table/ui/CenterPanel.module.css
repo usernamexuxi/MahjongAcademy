@@ -1,12 +1,20 @@
+/* 정보(왼쪽)와 네 자리 점수(오른쪽)를 나란히 두어 판 가운데 높이를 줄인다. */
 .panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-panel-border);
   border-radius: var(--radius-1);
   background: var(--color-panel);
   font-size: var(--font-size-2);
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
 .round {
@@ -17,8 +25,9 @@
 
 .counters {
   display: grid;
-  grid-template-columns: repeat(3, auto auto);
-  gap: var(--space-1) var(--space-2);
+  grid-template-columns: auto auto;
+  justify-content: start;
+  gap: 0 var(--space-2);
   margin: 0;
 }
 
@@ -29,8 +38,8 @@
 
 .dora {
   display: flex;
-  align-items: center;
   gap: var(--space-1);
+  min-height: calc(var(--tile-height) * var(--tile-scale-sm));
 }
 
 .scores {
@@ -43,7 +52,7 @@
 
 .scores li {
   display: grid;
-  grid-template-columns: 5em 4em 4em auto;
+  grid-template-columns: 5.5em 3.5em 3.5em 3.5em;
   gap: var(--space-2);
 }
 

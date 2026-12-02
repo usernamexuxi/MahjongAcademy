@@ -3,7 +3,6 @@ import { ko } from '../../../shared/i18n/ko'
 import { TileFace } from '../../../shared/ui/tile/TileFace'
 import { MeldRow } from './MeldRow'
 import styles from './OpponentSeat.module.css'
-import { Pond } from './Pond'
 
 export type OpponentSeatNumber = 1 | 2 | 3
 
@@ -14,7 +13,7 @@ interface OpponentSeatProps {
   handIds: readonly number[]
 }
 
-// 나(0)의 하가는 오른쪽, 대면은 위, 상가는 왼쪽이다.
+// 나(0)의 하가는 오른쪽, 대면은 위, 상가는 왼쪽이다. 버림패는 TableScreen 이 가운데 판에 따로 놓는다.
 const POSITION_CLASS: Record<OpponentSeatNumber, string | undefined> = {
   1: styles.right,
   2: styles.top,
@@ -24,17 +23,16 @@ const POSITION_CLASS: Record<OpponentSeatNumber, string | undefined> = {
 const FACEDOWN_KIND = 0
 
 export function OpponentSeat({ seat, view, handIds }: OpponentSeatProps) {
+  // 좌우 자리는 세로 한 줄로 세워 가로 폭을 패 한 장 높이만큼만 쓴다(1024 폭에서 가운데 판 자리를 지킨다).
+  const side = seat !== 2
   return (
     <section className={`${styles.seat} ${POSITION_CLASS[seat]}`} aria-label={ko.table.seatNames[seat]}>
-      <div className={styles.handRow}>
-        <div className={styles.hidden}>
-          {handIds.map((id) => (
-            <TileFace key={id} kind={FACEDOWN_KIND} size="sm" facedown />
-          ))}
-        </div>
-        <MeldRow melds={view.melds[seat]} size="sm" />
+      <div className={styles.hidden}>
+        {handIds.map((id) => (
+          <TileFace key={id} kind={FACEDOWN_KIND} size="sm" facedown rotated={side} />
+        ))}
       </div>
-      <Pond entries={view.ponds[seat]} highlightId={view.callTarget?.tile.id ?? null} />
+      <MeldRow melds={view.melds[seat]} size="sm" vertical={side} />
     </section>
   )
 }

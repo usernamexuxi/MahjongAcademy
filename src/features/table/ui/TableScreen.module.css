@@ -1,30 +1,68 @@
+/*
+ * 판 전체가 한 화면에 들어와야 한다(1280×800 · 1024×768). 높이를 화면에 고정해야 가운데 줄의
+ * minmax(0, 1fr) 이 실제로 남은 높이로 묶이고, 내 손패가 아래로 밀려 스크롤이 생기지 않는다.
+ */
 .table {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
   grid-template-areas:
     'top top top'
-    'left center right'
-    '. bottom .'
+    'lseat board rseat'
     'hand hand hand'
-    'actions actions actions';
+    'footer footer footer';
   gap: var(--space-2);
   box-sizing: border-box;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   padding: var(--space-2) var(--space-3);
+}
+
+/* 버림패 넷을 가운데 정보판 둘레에 둔다. 버림패 칸은 4줄을 미리 잡아 두어 국 후반에도 판 크기가 변하지 않는다. */
+.board {
+  grid-area: board;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto auto;
+  grid-template-rows: auto auto auto;
+  grid-template-areas:
+    '. tpond .'
+    'lpond center rpond'
+    '. mpond .';
+  gap: var(--space-2);
+  align-self: center;
+  align-items: center;
+  justify-items: center;
+}
+
+.topPond {
+  grid-area: tpond;
+}
+
+.leftPond {
+  grid-area: lpond;
+}
+
+.rightPond {
+  grid-area: rpond;
+}
+
+.myPond {
+  grid-area: mpond;
 }
 
 .center {
   grid-area: center;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  align-self: center;
 }
 
-.myPond {
-  grid-area: bottom;
-  justify-self: center;
+/* 국 결과는 판 위에 띄워 손패를 밀어내지 않는다. */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .myHand {
@@ -33,4 +71,12 @@
   justify-content: center;
   align-items: end;
   gap: var(--space-4);
+}
+
+.footer {
+  grid-area: footer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-3);
 }

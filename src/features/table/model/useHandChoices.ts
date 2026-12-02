@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import type { RoundAction } from '../../../engine/game/types'
 import type { PlayerView } from '../../../engine/game/view'
-
-type Discard = Extract<RoundAction, { type: 'discard' }>
+import { discardChoices } from './discardChoices'
 
 export interface HandChoices {
   canRiichi: boolean
@@ -14,19 +13,12 @@ export interface HandChoices {
   discard(tileId: number): void
 }
 
-function discardsOf(view: PlayerView, riichi: boolean): Discard[] {
-  return view.legal.filter((action): action is Discard => action.type === 'discard' && action.riichi === riichi)
-}
-
 export function useHandChoices(view: PlayerView, act: (action: RoundAction) => void): HandChoices {
-  // 리치 선택은 그것을 시작한 국면에서만 유효하다. 국면이 바뀌면 저절로 풀리도록 뷰를 기억한다.
   const [riichiFor, setRiichiFor] = useState<PlayerView | null>(null)
-  const riichiDiscards = discardsOf(view, true)
-  const riichiMode = riichiFor === view && riichiDiscards.length > 0
-  const choices = riichiMode ? riichiDiscards : discardsOf(view, false)
+  const { canRiichi, riichiMode, choices } = discardChoices(view, riichiFor)
 
   return {
-    canRiichi: riichiDiscards.length > 0,
+    canRiichi,
     riichiMode,
     startRiichi: () => setRiichiFor(view),
     cancelRiichi: () => setRiichiFor(null),

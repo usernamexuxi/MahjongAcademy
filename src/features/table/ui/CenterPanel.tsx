@@ -24,20 +24,22 @@ export function CenterPanel({ match, view }: CenterPanelProps) {
   const round = match.round
   return (
     <div className={styles.panel}>
-      <p className={styles.round}>{ko.table.round(match.roundWind, match.roundNumber)}</p>
-      <dl className={styles.counters}>
-        <dt title={ko.table.honba}>{ko.table.honba}</dt>
-        <dd>{view.honba}</dd>
-        <dt title={ko.table.riichiSticks}>{ko.table.riichiSticks}</dt>
-        <dd>{view.riichiSticks}</dd>
-        <dt>{ko.table.wallRemaining}</dt>
-        <dd data-testid="wall-remaining">{view.wallRemaining}</dd>
-      </dl>
-      <div className={styles.dora}>
+      <div className={styles.info}>
+        <p className={styles.round}>{ko.table.round(match.roundWind, match.roundNumber)}</p>
+        <dl className={styles.counters}>
+          <dt title={ko.table.honba}>{ko.table.honba}</dt>
+          <dd>{view.honba}</dd>
+          <dt title={ko.table.riichiSticks}>{ko.table.riichiSticks}</dt>
+          <dd>{view.riichiSticks}</dd>
+          <dt title={ko.table.wallRemaining}>{ko.table.wallRemaining}</dt>
+          <dd data-testid="wall-remaining">{view.wallRemaining}</dd>
+        </dl>
         <span title={ko.table.doraIndicators}>{ko.table.doraIndicators}</span>
-        {keyedKinds(view.doraIndicators).map(({ key, kind }) => (
-          <TileFace key={key} kind={kind} size="sm" />
-        ))}
+        <div className={styles.dora}>
+          {keyedKinds(view.doraIndicators).map(({ key, kind }) => (
+            <TileFace key={key} kind={kind} size="sm" />
+          ))}
+        </div>
       </div>
       <ul className={styles.scores}>
         {SEATS.map((seat) => (

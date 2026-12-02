@@ -1,13 +1,24 @@
+/* 한 줄 6장, 4줄(24장)까지 자리를 미리 잡는다. 리치 선언패가 눕는 만큼 가로 폭을 더해 둔다. */
 .pond {
+  --pond-tile-width: calc(var(--tile-width) * var(--tile-scale-sm));
+  --pond-tile-height: calc(var(--tile-height) * var(--tile-scale-sm));
   display: grid;
-  grid-template-columns: repeat(6, auto);
+  grid-template-columns: repeat(var(--pond-columns), auto);
+  grid-auto-rows: var(--pond-tile-height);
   justify-content: start;
   align-items: end;
-  gap: var(--space-1) 0;
+  row-gap: var(--space-1);
+  box-sizing: border-box;
+  min-width: calc(var(--pond-columns) * var(--pond-tile-width) + var(--pond-tile-height) - var(--pond-tile-width));
+  min-height: calc(var(--pond-rows) * var(--pond-tile-height) + (var(--pond-rows) - 1) * var(--space-1));
   margin: 0;
   padding: 0;
   list-style: none;
-  min-height: calc(var(--tile-height) * var(--tile-scale-sm));
+}
+
+.pond li {
+  display: flex;
+  align-items: end;
 }
 
 .called {

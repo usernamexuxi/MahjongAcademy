@@ -1,6 +1,7 @@
 .tile {
   --tile-scale: var(--tile-scale-md);
-  display: inline-block;
+  /* inline 이면 글자 기준선 아래 틈이 생겨 줄 높이가 패보다 커진다. */
+  display: block;
   flex-shrink: 0;
   width: calc(var(--tile-width) * var(--tile-scale));
   height: calc(var(--tile-height) * var(--tile-scale));
