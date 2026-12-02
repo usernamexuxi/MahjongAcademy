@@ -121,6 +121,24 @@ describe('핑후', () => {
     expect(idsOf(standardCtx('789m456p234p345s99s', '7m'))).not.toContain('pinfu')
   })
 
+  test('안깡이 있으면 핑후 불성립', () => {
+    const ctx = standardCtx('567p345s67899s', '8s', { melds: [{ type: 'ankan', tiles: '2222m' }] })
+    expect(idsOf(ctx)).not.toContain('pinfu')
+  })
+
+  test('123 을 1 로 완성하는 양면은 성립한다', () => {
+    expect(idsOf(standardCtx('123p456m789m345s99s', '1p'))).toContain('pinfu')
+  })
+
+  test('789 를 9 로 완성하는 양면은 성립한다', () => {
+    expect(idsOf(standardCtx('789s456m234m345p99s', '9s'))).toContain('pinfu')
+  })
+
+  test('통(p)·삭(s)의 변짱도 불성립', () => {
+    expect(idsOf(standardCtx('123p456m789m345s99s', '3p'))).not.toContain('pinfu')
+    expect(idsOf(standardCtx('789s456m234m345p99s', '7s'))).not.toContain('pinfu')
+  })
+
   test('단기 대기는 불성립', () => {
     expect(idsOf(standardCtx('234m567p345s678s99p', '9p'))).not.toContain('pinfu')
   })

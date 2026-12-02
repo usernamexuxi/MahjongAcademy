@@ -23,7 +23,7 @@ function wonOnRyanmen(ctx: WinContext): boolean {
   const block = decomposition.blocks[winBlockIndex]
   if (block === undefined || block.type !== 'shuntsu') return false
   const position = ctx.winTile - block.first
-  if (position === MIDDLE_POSITION) return false
+  if (position < 0 || position > UPPER_POSITION || position === MIDDLE_POSITION) return false
   const startNumber = numberOf(block.first)
   // 12 에서 3, 89 에서 7 을 기다리는 변짱은 기다릴 수 있는 패가 한쪽뿐이라 양면이 아니다.
   if (position === UPPER_POSITION && startNumber === FIRST_NUMBER) return false
@@ -32,7 +32,8 @@ function wonOnRyanmen(ctx: WinContext): boolean {
 }
 
 function isPinfu(ctx: WinContext): boolean {
-  if (ctx.shape.kind !== 'standard' || !isMenzen(ctx)) return false
+  // 깡은 멘젠이어도 부수가 붙어 핑후의 고정 20·30부와 맞지 않는다.
+  if (ctx.shape.kind !== 'standard' || ctx.melds.length > 0) return false
   const { decomposition } = ctx.shape
   if (!decomposition.blocks.every((block) => block.type === 'shuntsu')) return false
   if (isYakuhaiKind(decomposition.pair, ctx)) return false
