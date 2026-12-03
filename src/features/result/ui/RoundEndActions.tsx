@@ -1,10 +1,16 @@
-import type { MatchState } from '../../../engine/game/match'
 import { ko } from '../../../shared/i18n/ko'
 import buttons from '../../../shared/ui/buttons.module.css'
 import styles from './Dialog.module.css'
 
+/**
+ * 국 결과 창이 보여 줄 버튼 묶음. 다음 국 / 화료중지(끝내기·계속) / 최종 결과.
+ * 국을 넘기기 전에 정해서, 대국이 끝나는 국이면 다음 국을 거치지 않고 바로 최종 결과를 보여 준다.
+ */
+export type RoundEndStep = 'nextRound' | 'agariyame' | 'finished'
+
 /** 국 결과 창에서 사람이 고를 수 있는 다음 걸음. */
 export interface RoundEndControls {
+  step: RoundEndStep
   onProceed(): void
   /** 오라스 화료중지(사람이 친일 때). end 면 대국을 끝낸다. */
   onChooseStop(end: boolean): void
@@ -12,7 +18,6 @@ export interface RoundEndControls {
 }
 
 interface RoundEndActionsProps {
-  match: MatchState
   controls: RoundEndControls
 }
 
@@ -23,8 +28,8 @@ function focusOnMount(button: HTMLButtonElement | null): void {
 
 const PRIMARY = `${buttons.button} ${buttons.primary}`
 
-export function RoundEndActions({ match, controls }: RoundEndActionsProps) {
-  if (match.finished) {
+export function RoundEndActions({ controls }: RoundEndActionsProps) {
+  if (controls.step === 'finished') {
     return (
       <div className={styles.actions}>
         <p className={styles.notice}>{ko.result.matchFinished}</p>
@@ -34,7 +39,7 @@ export function RoundEndActions({ match, controls }: RoundEndActionsProps) {
       </div>
     )
   }
-  if (match.awaitingAgariyame) {
+  if (controls.step === 'agariyame') {
     // 계속을 기본 초점으로 둔다. 끝내기는 되돌릴 수 없고, 계속하면 다음 국에서 다시 고를 수 있다.
     return (
       <div className={styles.actions}>

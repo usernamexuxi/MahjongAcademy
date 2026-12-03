@@ -56,7 +56,7 @@ export function DrawDialog({ match, controls }: DrawDialogProps) {
         </h2>
         {result.type === 'exhaustive' && <TenpaiReveal round={match.round} result={result} />}
         <DeltaList deltas={result.deltas} scores={match.round.scores} />
-        <RoundEndActions match={match} controls={controls} />
+        <RoundEndActions controls={controls} />
       </section>
     </div>
   )

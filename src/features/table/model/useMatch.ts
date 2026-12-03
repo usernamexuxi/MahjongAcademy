@@ -1,28 +1,22 @@
 import { useCallback, useMemo, useState } from 'react'
-import { chooseAgariyame, nextRound, startMatch, type MatchState } from '../../../engine/game/match'
+import { startMatch, type MatchState } from '../../../engine/game/match'
 import { applyAction } from '../../../engine/game/round'
-import type { RoundAction, RoundState, Seat } from '../../../engine/game/types'
+import type { RoundAction, RoundState } from '../../../engine/game/types'
 import { toPlayerView, type PlayerView } from '../../../engine/game/view'
 import { toRuleSet, type MatchOptions } from '../../home'
+import { advanceMatch, HUMAN_SEAT, stopOrContinue } from './roundEnd'
 import { useAiTurns, type AiStatus } from './useAiTurns'
-
-export const HUMAN_SEAT: Seat = 0
+import { useAutoDiscard } from './useAutoDiscard'
 
 export interface MatchControls {
   match: MatchState
   view: PlayerView
   act(action: RoundAction): void
   proceed(): void
-  /** 오라스 화료중지 선택(사람이 친일 때). end 면 대국을 끝낸다. */
+  /** 오라스 화료중지 선택(사람이 친일 때). end 면 대국을 끝낸다. 국을 아직 넘기지 않았으면 넘긴 뒤 고른다. */
   chooseStop(end: boolean): void
   aiStatus: AiStatus
   retryAi(): void
-}
-
-/** AI 친이 화료중지를 고를 수 있으면 언제나 끝낸다. 1위를 지키는 편이 이득이라 실전에서도 대개 그렇게 한다. */
-function afterRound(match: MatchState): MatchState {
-  const next = nextRound(match)
-  return next.awaitingAgariyame && next.dealer !== HUMAN_SEAT ? chooseAgariyame(next, true) : next
 }
 
 export function useMatch(options: MatchOptions): MatchControls {
@@ -36,11 +30,12 @@ export function useMatch(options: MatchOptions): MatchControls {
 
   const view = useMemo(() => toPlayerView(match.round, HUMAN_SEAT), [match.round])
   const act = useCallback((action: RoundAction) => applyFrom(match.round, action), [applyFrom, match.round])
+  useAutoDiscard(view, act)
   const proceed = useCallback(() => {
-    setMatch((current) => (current === match ? afterRound(current) : current))
+    setMatch((current) => (current === match ? advanceMatch(current) : current))
   }, [match])
   const chooseStop = useCallback(
-    (end: boolean) => setMatch((current) => (current === match ? chooseAgariyame(current, end) : current)),
+    (end: boolean) => setMatch((current) => (current === match ? stopOrContinue(current, end) : current)),
     [match],
   )
 

@@ -26,7 +26,7 @@ export function WinDialog({ match, controls }: WinDialogProps) {
           <WinDetail key={win.seat} match={match} win={win} />
         ))}
         <DeltaList deltas={result.deltas} scores={match.round.scores} />
-        <RoundEndActions match={match} controls={controls} />
+        <RoundEndActions controls={controls} />
       </section>
     </div>
   )

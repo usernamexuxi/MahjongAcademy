@@ -7,7 +7,12 @@ import { DrawDialog, MatchEndScreen, WinDialog, type RoundEndControls } from '..
 import { ko } from '../../../src/shared/i18n/ko'
 import { act, ITTSU_WAIT_14P, NO_RED_RULES, NOTEN_A, NOTEN_B, NOTEN_C, NOTEN_D, playToEnd, startRound } from '../../engine/game/roundHelpers'
 
-const CONTROLS: RoundEndControls = { onProceed: () => undefined, onChooseStop: () => undefined, onShowStandings: () => undefined }
+const CONTROLS: RoundEndControls = {
+  step: 'nextRound',
+  onProceed: () => undefined,
+  onChooseStop: () => undefined,
+  onShowStandings: () => undefined,
+}
 
 function matchWith(round: RoundState): MatchState {
   return { ...startMatch({ ...NO_RED_RULES, length: 'east' }, 1), dealer: round.dealer, round }
@@ -47,15 +52,15 @@ describe('DrawDialog', () => {
     expect(html).toContain(ko.result.scoreChanges)
   })
 
-  test('대국이 끝났으면 다음 국 대신 최종 결과 버튼', () => {
-    const html = renderToStaticMarkup(<DrawDialog match={{ ...matchWith(ended), finished: true }} controls={CONTROLS} />)
+  test('이 국으로 대국이 끝나면 다음 국 대신 처음부터 최종 결과 버튼', () => {
+    const html = renderToStaticMarkup(<DrawDialog match={matchWith(ended)} controls={{ ...CONTROLS, step: 'finished' }} />)
     expect(html).toContain(`>${ko.result.showStandings}<`)
     expect(html).not.toContain(`>${ko.result.nextRound}<`)
   })
 
   test('화료중지를 고를 때는 끝내기·계속 두 버튼', () => {
     const html = renderToStaticMarkup(
-      <DrawDialog match={{ ...matchWith(ended), awaitingAgariyame: true }} controls={CONTROLS} />,
+      <DrawDialog match={matchWith(ended)} controls={{ ...CONTROLS, step: 'agariyame' }} />,
     )
     expect(html).toContain(`>${ko.result.agariyameEnd}<`)
     expect(html).toContain(`>${ko.result.agariyameContinue}<`)

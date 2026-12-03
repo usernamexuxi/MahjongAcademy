@@ -5,6 +5,7 @@ import { MeldRow } from '../../../shared/ui/meld/MeldRow'
 import type { MatchOptions } from '../../home'
 import { DrawDialog, WinDialog, type RoundEndControls } from '../../result'
 import { actionChoices } from '../model/actionChoices'
+import { finishedMatch, roundEndStep } from '../model/roundEnd'
 import { useHandChoices } from '../model/useHandChoices'
 import { useMatch } from '../model/useMatch'
 import { ActionBar } from './ActionBar'
@@ -44,11 +45,13 @@ function RoundEndDialog({ match, controls }: { match: MatchState; controls: Roun
 
 export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
   const { match, view, act, proceed, chooseStop, aiStatus, retryAi } = useMatch(options)
-  const controls: RoundEndControls = {
+  // 국이 끝났을 때만 만든다. 다음 걸음을 미리 보는 판정은 끝난 국에서만 할 수 있다.
+  const endControls = (): RoundEndControls => ({
+    step: roundEndStep(match),
     onProceed: proceed,
     onChooseStop: chooseStop,
-    onShowStandings: () => onMatchEnd(finalStandings(match)),
-  }
+    onShowStandings: () => onMatchEnd(finalStandings(finishedMatch(match))),
+  })
   const hand = useHandChoices(view, act)
   const round = match.round
   const highlightId = view.callTarget?.tile.id ?? null
@@ -82,7 +85,7 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
         <ActionBar choices={actionChoices(view)} hand={hand} onAct={act} />
         <AiStatusNotice status={aiStatus} onRetry={retryAi} />
       </footer>
-      {round.phase === 'ended' && <RoundEndDialog match={match} controls={controls} />}
+      {round.phase === 'ended' && <RoundEndDialog match={match} controls={endControls()} />}
     </main>
   )
 }

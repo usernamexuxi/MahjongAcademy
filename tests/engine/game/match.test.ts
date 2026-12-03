@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { chooseAgariyame, finalStandings, nextRound, startMatch, type MatchState } from '../../../src/engine/game/match'
+import { chooseAgariyame, finalStandings, nextRound, previewNextRound, startMatch, type MatchState } from '../../../src/engine/game/match'
 import type { RoundResult, Seat, WinRecord } from '../../../src/engine/game/types'
 import { STANDARD_RULES, type RuleSet } from '../../../src/engine/rules/ruleset'
 import type { ScoreResult } from '../../../src/engine/scoring/evaluate'
@@ -278,6 +278,49 @@ describe('오라스 화료중지·텐파이중지', () => {
 
   test('기다리는 중이 아니면 고를 수 없다', () => {
     expect(() => chooseAgariyame(matchOf('south'), true)).toThrow()
+  })
+})
+
+describe('previewNextRound — 국 결과 창이 미리 알아야 하는 것', () => {
+  const allLast = (): MatchState => advance(matchOf('south'), 7)
+
+  function expectPreviewMatches(ended: MatchState): void {
+    const next = nextRound(ended)
+    expect(previewNextRound(ended)).toEqual({ finished: next.finished, awaitingAgariyame: next.awaitingAgariyame })
+  }
+
+  test('오라스 종료(자식 화료)는 대국이 끝난다고 미리 알린다', () => {
+    const last = allLast()
+    const ended = endWith(last, win([next(last.dealer)], last.dealer))
+    expect(previewNextRound(ended)).toEqual({ finished: true, awaitingAgariyame: false })
+    expectPreviewMatches(ended)
+  })
+
+  test('들통 종료도 미리 알린다', () => {
+    const ended = endWith(matchOf('south'), exhaustive([]), { scores: { 0: -100, 1: 40000, 2: 30100, 3: 30000 } })
+    expect(previewNextRound(ended).finished).toBe(true)
+    expectPreviewMatches(ended)
+  })
+
+  test('화료중지 선택을 기다리게 되는지 미리 알린다', () => {
+    const last = allLast()
+    const ended = endWith(last, win([last.dealer], null), { scores: dealerLeads(last.dealer) })
+    expect(previewNextRound(ended)).toEqual({ finished: false, awaitingAgariyame: true })
+    expectPreviewMatches(ended)
+  })
+
+  test('평범한 국 뒤에는 둘 다 아니다', () => {
+    const ended = endWith(matchOf('south'), win([1], 2))
+    expect(previewNextRound(ended)).toEqual({ finished: false, awaitingAgariyame: false })
+    expectPreviewMatches(ended)
+  })
+
+  test('미리 보기는 대국 상태를 바꾸지 않고, 끝나지 않은 국에서는 nextRound 처럼 던진다', () => {
+    const ended = endWith(matchOf('south'), win([1], 2))
+    const copy = structuredClone(ended)
+    previewNextRound(ended)
+    expect(ended).toEqual(copy)
+    expect(() => previewNextRound(matchOf('south'))).toThrow()
   })
 })
 

@@ -134,11 +134,16 @@ function mayStopAtAllLast(match: MatchState, result: RoundResult): boolean {
   return ranking(match.round.scores, match.startDealer)[0] === match.dealer
 }
 
-/**
- * 끝난 국의 결과로 다음 국을 시작하거나 대국을 끝낸다. 국의 점수·공탁은 정산이 끝난 값을 그대로 옮긴다.
- * 국이 끝나지 않았거나, 대국이 끝났거나, 화료중지 선택을 기다리는 중이면 던진다.
- */
-export function nextRound(match: MatchState): MatchState {
+type NextStep = 'finished' | 'agariyame' | 'continue'
+
+interface Settlement {
+  settled: MatchState
+  dealerStays: boolean
+  step: NextStep
+}
+
+/** 끝난 국을 대국에 반영하고 다음에 무엇을 할지 정한다. nextRound 와 미리 보기가 같은 판정을 쓴다. */
+function settleRound(match: MatchState): Settlement {
   const result = endedResult(match)
   const dealerStays = dealerContinues(result, match.dealer)
   const settled: MatchState = {
@@ -151,9 +156,29 @@ export function nextRound(match: MatchState): MatchState {
   const busted = match.rules.tobi && SEATS.some((seat) => settled.scores[seat] < 0)
   // 'single' 은 연장 없이 한 국만 한다.
   const lengthEnds = isLastRound(match) && (!dealerStays || match.rules.length === 'single')
-  if (busted || lengthEnds) return { ...settled, finished: true }
-  if (isLastRound(match) && mayStopAtAllLast(match, result)) return { ...settled, awaitingAgariyame: true }
+  if (busted || lengthEnds) return { settled, dealerStays, step: 'finished' }
+  if (isLastRound(match) && mayStopAtAllLast(match, result)) return { settled, dealerStays, step: 'agariyame' }
+  return { settled, dealerStays, step: 'continue' }
+}
+
+/**
+ * 끝난 국의 결과로 다음 국을 시작하거나 대국을 끝낸다. 국의 점수·공탁은 정산이 끝난 값을 그대로 옮긴다.
+ * 국이 끝나지 않았거나, 대국이 끝났거나, 화료중지 선택을 기다리는 중이면 던진다.
+ */
+export function nextRound(match: MatchState): MatchState {
+  const { settled, dealerStays, step } = settleRound(match)
+  if (step === 'finished') return { ...settled, finished: true }
+  if (step === 'agariyame') return { ...settled, awaitingAgariyame: true }
   return beginRound(dealerStays ? settled : rotate(settled))
+}
+
+/**
+ * nextRound 를 부르면 대국이 끝나는지, 화료중지 선택을 기다리게 되는지. 국 결과 창이 버튼을 처음부터
+ * 맞게 보여 주려고 쓴다. 다음 국의 패산을 만들지 않는다. 던지는 조건은 nextRound 와 같다.
+ */
+export function previewNextRound(match: MatchState): { finished: boolean; awaitingAgariyame: boolean } {
+  const { step } = settleRound(match)
+  return { finished: step === 'finished', awaitingAgariyame: step === 'agariyame' }
 }
 
 /** 화료중지·텐파이중지. end 면 대국을 끝내고, 아니면 같은 친으로 다음 국을 시작한다. */
