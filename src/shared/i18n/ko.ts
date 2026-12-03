@@ -242,17 +242,17 @@ const levelItems: Record<LevelTextId, { name: string; learn: string; practice: s
   3: {
     name: '중급',
     learn: '부·판 점수 계산, 도라·아카도라, 패 효율(샹텐·유효패), 역 전체',
-    practice: '1국 대국',
+    practice: '힌트를 쓰며 1국 대국 · 문제집',
   },
   4: {
     name: '상급',
     learn: '수비(현물·스지·벽·안전패), 리치에 맞설지 접을지',
-    practice: '동풍전(東風戦) 대국',
+    practice: '동풍전(東風戦) 대국: 상대는 강한 AI, 리치가 나오면 내 손패마다 위험도를 보여 줘요',
   },
   5: {
     name: '최상급',
     learn: '점수 상황 판단(마지막 국·순위), 상대 읽기',
-    practice: '반장전(半荘戦) 대국',
+    practice: '반장전(半荘戦) 대국: 상대는 최강 AI, 도움 없이 점수 상황을 보며 쳐요',
   },
   6: {
     name: '대인전 연습',

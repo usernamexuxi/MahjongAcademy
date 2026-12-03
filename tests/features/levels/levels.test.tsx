@@ -22,15 +22,20 @@ describe('단계 정의', () => {
     }
   })
 
-  test('1·2단계 대국은 약한 AI·설명 켬, 3~6단계는 보통 AI·설명 끔', () => {
+  test('AI 는 1·2단계 약함, 3단계 보통, 4단계 강함, 5단계 최강이고 설명은 1·2단계만 켠다', () => {
     const choices = LEVELS.flatMap((level) => (level.match === null ? [] : [level.match]))
-    expect(choices.map((choice) => choice.aiLevel)).toEqual(['weak', 'weak', 'normal', 'normal', 'normal', 'normal'])
+    expect(choices.map((choice) => choice.aiLevel)).toEqual(['weak', 'weak', 'normal', 'strong', 'strongest', 'normal'])
     expect(choices.map((choice) => choice.teach)).toEqual([true, true, false, false, false, false])
   })
 
   test('힌트(요청할 때 추천 버림패·화료하면 점수 맞혀 보기)는 3단계 대국에만 켠다', () => {
     const choices = LEVELS.flatMap((level) => (level.match === null ? [] : [level.match]))
     expect(choices.map((choice) => choice.hints)).toEqual([false, false, true, false, false, false])
+  })
+
+  test('위험패 표시는 4단계 대국에만 켠다', () => {
+    const choices = LEVELS.flatMap((level) => (level.match === null ? [] : [level.match]))
+    expect(choices.map((choice) => choice.showDanger)).toEqual([false, false, false, true, false, false])
   })
 
   test('levelMatchOptions 는 단계 설정에 정수 시드를 붙인다', () => {
@@ -68,7 +73,13 @@ describe('LevelSelectScreen', () => {
     expect(count(html, `>${ko.levels.practiceMatch}<`)).toBe(1)
   })
 
-  test('아직 없는 도움 기능(코치·강한 AI·시간 제한)을 내세우지 않는다', () => {
-    for (const word of ['코치', '강한 AI', '시간 제한', '문제집']) expect(html).not.toContain(word)
+  test('아직 없는 도움 기능(코치·시간 제한)을 내세우지 않는다', () => {
+    for (const word of ['코치', '시간 제한']) expect(html).not.toContain(word)
+  })
+
+  test('4·5단계 카드는 상대 AI 강도를 적고, 4단계는 위험도 표시를 알린다', () => {
+    expect(ko.levels.items[4].practice).toContain('강한 AI')
+    expect(ko.levels.items[4].practice).toContain('위험도')
+    expect(ko.levels.items[5].practice).toContain('최강 AI')
   })
 })
