@@ -61,10 +61,12 @@ function discardableKinds(view: PlayerView): TileKind[] {
 
 /**
  * 내 타패 차례의 코치: 보통 AI 와 같은 기준(샹텐 → 유효패 장수)으로 버릴 패를 하나 권하고, 사실에서 고른 이유와
- * 버린 뒤의 손 상태(몸통·머리·샹텐)·들어오면 좋은 패를 함께 준다. 리치 중이거나 버릴 차례가 아니면 null.
+ * 버린 뒤의 손 상태(몸통·머리·샹텐)·들어오면 좋은 패를 함께 준다. 리치 중이거나 버릴 차례가 아니거나
+ * 쯔모로 화료할 수 있으면 null — 그때 버릴 패를 권하면 초보가 이긴 손을 버린다.
  */
 export function coachAdvice(view: PlayerView): CoachAdvice | null {
   if (view.riichi[view.seat] !== 'none') return null
+  if (view.legal.some((action) => action.type === 'tsumo')) return null
   const kinds = discardableKinds(view)
   if (kinds.length === 0) return null
   const best = bestDiscardKinds(view, kinds).sort((a, b) => rank(view, a) - rank(view, b))

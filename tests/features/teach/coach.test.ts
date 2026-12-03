@@ -33,6 +33,13 @@ describe('coachAdvice — 버릴 패 추천', () => {
     expect(advice).toMatchObject({ kind: kindOf('9p'), reason: 'isolated' })
   })
 
+  test('쯔모로 화료할 수 있으면 버릴 패를 권하지 않는다', () => {
+    // 초보가 추천을 따라 이긴 손을 버리지 않게 한다(리뷰에서 재현).
+    const winning = myTurn({ hand: '123m456p789s23s11z', drawn: '4s' })
+    const withTsumo: PlayerView = { ...winning, legal: [...winning.legal, { seat: 0, type: 'tsumo' }] }
+    expect(coachAdvice(withTsumo)).toBeNull()
+  })
+
   test('같은 뷰면 늘 같은 추천, 리치 중이거나 버릴 차례가 아니면 없음', () => {
     expect(coachAdvice(ISOLATED_HAKU)).toEqual(coachAdvice(ISOLATED_HAKU))
     expect(coachAdvice({ ...ISOLATED_HAKU, riichi: { ...ISOLATED_HAKU.riichi, 0: 'riichi' } })).toBeNull()
