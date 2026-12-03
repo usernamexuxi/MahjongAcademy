@@ -47,3 +47,25 @@ export interface FixedScoringProblem extends ScoringProblem {
   /** 본장·공탁을 뺀, 화료한 사람이 받는 점수. */
   claim: { han: number; fu: number; points: number }
 }
+
+/**
+ * 위험패 문제: 한 사람이 리치했고 내 14장에서 한 장을 버린다. 버림패는 버린 차례대로 적는다.
+ * 리치한 사람은 늘 대면이다(화면·풀이가 한 사람만 보면 되게).
+ */
+export interface DangerProblem {
+  id: string
+  /** 버리기 전의 내 14장. */
+  hand: Notation
+  /** 리치한 사람의 버림패(차례대로). */
+  riichiPond: Notation
+  /** riichiPond 에서 리치를 선언한 패의 자리(0부터). */
+  riichiAt: number
+  /** 리치 뒤 다른 사람(상가)이 버렸는데 리치한 사람이 론하지 않은 패(차례대로). */
+  passed?: Notation
+  doraIndicator: Notation
+}
+
+export interface FixedDangerProblem extends DangerProblem {
+  /** 가장 안전한 단계의 버림패 종류 전부(같은 패는 한 번). */
+  claimSafest: Notation
+}

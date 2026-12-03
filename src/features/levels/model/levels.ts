@@ -39,7 +39,7 @@ export const LEVELS: readonly Level[] = [
   { id: 1, tutorial: 1, drills: false, procedure: false, match: beginnerMatch },
   { id: 2, tutorial: null, drills: false, procedure: false, match: beginnerMatch },
   { id: 3, tutorial: null, drills: true, procedure: false, match: intermediateMatch },
-  { id: 4, tutorial: null, drills: false, procedure: false, match: advancedMatch },
+  { id: 4, tutorial: null, drills: true, procedure: false, match: advancedMatch },
   { id: 5, tutorial: null, drills: false, procedure: false, match: expertMatch },
   { id: 6, tutorial: null, drills: false, procedure: true, match: tournamentMatch },
 ]

@@ -251,7 +251,7 @@ const levelItems: Record<LevelTextId, { name: string; learn: string; practice: s
   4: {
     name: '상급',
     learn: '수비(현물·스지·벽·안전패), 리치에 맞설지 접을지',
-    practice: '동풍전(東風戦) 대국: 상대는 강한 AI, 리치가 나오면 내 손패마다 위험도를 보여 줘요',
+    practice: '위험패 문제집 · 동풍전(東風戦) 대국: 상대는 강한 AI, 리치가 나오면 내 손패마다 위험도를 보여 줘요',
   },
   5: {
     name: '최상급',

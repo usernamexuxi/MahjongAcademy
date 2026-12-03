@@ -59,6 +59,10 @@ export const drills = {
   menu: {
     efficiency: { name: '무엇을 버릴까', text: '14장에서 한 장을 버려 화료에 가장 가까워지는 패를 골라요.' },
     scoring: { name: '점수 계산', text: '화료한 손이 몇 점인지 보기 넷 가운데 골라요. 풀이에서 역·부·판을 하나씩 짚어 줘요.' },
+    danger: {
+      name: '위험패 고르기',
+      text: '상대가 리치했을 때 내 14장 가운데 가장 안전한 패를 골라요. 풀이에서 패마다 위험도와 근거(현물·스지·벽…)를 짚어 줘요.',
+    },
     yaku: { name: '역 사전(役辞典)', text: '모든 역의 조건과 판수, 예시 손을 한눈에 봐요.' },
   },
   score: (correct: number, solved: number) => `맞힌 수 ${correct} / 푼 수 ${solved}`,
@@ -77,6 +81,17 @@ export const drills = {
     columns: { discard: '버린 패', shanten: '버린 뒤', ukeire: '유효패', count: '장수' },
     shanten: (count: number) => (count === 0 ? '텐파이(聴牌)' : `${count}샹텐`),
     count: (kinds: number, tiles: number) => `${kinds}종 ${tiles}장`,
+    bestMark: '정답',
+  },
+  danger: {
+    prompt: '대면(対面)이 리치(立直)했어요. 가장 안전한 패를 버려 보세요.',
+    riichiPond: '대면의 버림패 — 누운 패가 리치 선언패',
+    passed: '리치 뒤 상가가 버렸는데 대면이 론하지 않은 패',
+    doraIndicator: '도라 표시패',
+    rule: '정답 기준: 위험도가 가장 낮은 단계(안전 → 조금 위험 → 위험 → 매우 위험)의 패예요. 같은 단계면 모두 정답이에요.',
+    answer: (names: string) => `정답: ${names}`,
+    picked: (name: string) => `고른 패: ${name}`,
+    columns: { discard: '버린 패', tier: '위험도', reason: '근거' },
     bestMark: '정답',
   },
   scoring: {

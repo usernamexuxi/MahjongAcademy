@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ko } from '../../../shared/i18n/ko'
 import buttons from '../../../shared/ui/buttons.module.css'
 import { EMPTY_SCORE, recordAnswer, type ScoredDrill, type SessionScore } from '../model/sessionScore'
+import { DangerDrill } from './DangerDrill'
 import { DrillMenu, type DrillKind } from './DrillMenu'
 import styles from './Drills.module.css'
 import { EfficiencyDrill } from './EfficiencyDrill'
@@ -12,15 +13,18 @@ interface DrillsScreenProps {
   onBack(): void
 }
 
+const SCORED_DRILLS: Record<ScoredDrill, (props: { onAnswered(correct: boolean): void }) => ReactNode> = {
+  efficiency: EfficiencyDrill,
+  scoring: ScoringDrill,
+  danger: DangerDrill,
+}
+
 export function DrillBody({ kind, onAnswered }: { kind: DrillKind; onAnswered(drill: ScoredDrill, correct: boolean): void }) {
   if (kind === 'yaku') return <YakuDictionary />
+  const Drill = SCORED_DRILLS[kind]
   return (
     <div className={styles.panel}>
-      {kind === 'efficiency' ? (
-        <EfficiencyDrill onAnswered={(correct) => onAnswered('efficiency', correct)} />
-      ) : (
-        <ScoringDrill onAnswered={(correct) => onAnswered('scoring', correct)} />
-      )}
+      <Drill onAnswered={(correct) => onAnswered(kind, correct)} />
     </div>
   )
 }

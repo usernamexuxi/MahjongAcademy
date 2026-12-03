@@ -87,9 +87,10 @@ describe('LevelSelectScreen', () => {
     expect(ko.levels.items[6].practice).toContain('테이블 진행')
   })
 
-  test('문제집 버튼은 문제집이 있는 단계(3단계)에만 있다', () => {
-    expect(LEVELS.filter((level) => level.drills).map((level) => level.id)).toEqual([3])
-    expect(count(html, `>${ko.drills.levelButton}<`)).toBe(1)
+  test('문제집 버튼은 문제집이 있는 단계(3단계, 위험패 문제집이 있는 4단계)에만 있다', () => {
+    expect(LEVELS.filter((level) => level.drills).map((level) => level.id)).toEqual([3, 4])
+    expect(count(html, `>${ko.drills.levelButton}<`)).toBe(2)
+    expect(ko.levels.items[4].practice).toContain('위험패 문제집')
   })
 
   test('4·5단계 카드는 상대 AI 강도를 적고, 4단계는 위험도 표시를 알린다', () => {

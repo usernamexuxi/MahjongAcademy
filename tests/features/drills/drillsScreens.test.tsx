@@ -4,6 +4,9 @@ import { YAKU_REGISTRY } from '../../../src/engine/yaku/registry'
 import { DrillsScreen } from '../../../src/features/drills'
 import { EFFICIENCY_PROBLEMS } from '../../../src/features/drills/content/efficiencyProblems'
 import { SCORING_PROBLEMS } from '../../../src/features/drills/content/scoringProblems'
+import { DANGER_PROBLEMS } from '../../../src/features/drills/content/dangerProblems'
+import { analyzeDanger, dangerScene } from '../../../src/features/drills/model/dangerDrill'
+import { DangerTable } from '../../../src/features/drills/ui/DangerTable'
 import { analyzeDiscards } from '../../../src/features/drills/model/efficiency'
 import { payoutOf } from '../../../src/features/drills/model/payout'
 import { breakdownOf } from '../../../src/features/drills/model/scoreBreakdown'
@@ -26,7 +29,7 @@ const first = <T,>(items: readonly T[]): T => {
 describe('DrillsScreen 목록', () => {
   const html = renderToStaticMarkup(<DrillsScreen onBack={noop} />)
 
-  test('세 문제집 이름과 설명, 단계 선택으로 돌아가는 버튼을 보여 준다', () => {
+  test('모든 문제집 이름과 설명, 단계 선택으로 돌아가는 버튼을 보여 준다', () => {
     for (const item of Object.values(t.menu)) {
       expect(html).toContain(item.name)
       expect(html).toContain(item.text)
@@ -53,6 +56,16 @@ describe('각 문제집 첫 화면', () => {
     expect(html).toContain(t.scoring.winTile)
   })
 
+  test('위험패 고르기: 리치한 사람의 버림패(선언패는 눕힘)·도라 표시패와 내 14장 버튼을 보여 준다', () => {
+    const html = renderToStaticMarkup(<DrillBody kind="danger" onAnswered={noop} />)
+    expect(html).toContain(t.danger.prompt)
+    expect(html).toContain(t.danger.riichiPond)
+    expect(html).toContain(t.danger.doraIndicator)
+    expect(html.split('aria-pressed="false"').length - 1).toBe(14)
+    expect(html).toContain(t.problemOf(1, DANGER_PROBLEMS.length))
+    expect(html).not.toContain(`>${t.next}<`)
+  })
+
   test('역 사전: 엔진이 아는 역 이름과 조건을 모두 보여 준다', () => {
     const html = renderToStaticMarkup(<DrillBody kind="yaku" onAnswered={noop} />)
     for (const def of YAKU_REGISTRY) {
@@ -68,6 +81,15 @@ describe('풀이', () => {
     const html = renderToStaticMarkup(<EfficiencyTable analysis={analysis} />)
     expect(html.split('<tr').length - 1).toBe(analysis.options.length + 1)
     expect(html.split(t.efficiency.bestMark).length - 1).toBe(analysis.best.length)
+  })
+
+  test('위험패 풀이 표는 후보마다 위험 단계와 근거를 적고, 가장 안전한 줄에 표시를 붙인다', () => {
+    const analysis = analyzeDanger(dangerScene(first(DANGER_PROBLEMS)))
+    const html = renderToStaticMarkup(<DangerTable analysis={analysis} />)
+    expect(html.split('<tr').length - 1).toBe(analysis.options.length + 1)
+    expect(html.split(t.danger.bestMark).length - 1).toBe(analysis.safest.length)
+    for (const option of analysis.options) expect(html).toContain(ko.defense.tiers[option.tier])
+    expect(html).toContain(ko.defense.reasons.genbutsu(ko.teach.subjects[2]))
   })
 
   test('점수 풀이는 역·부·점수 줄·지불 몫을 보여 준다', () => {

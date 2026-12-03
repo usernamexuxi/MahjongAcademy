@@ -5,7 +5,7 @@ import styles from './Drills.module.css'
 
 export type DrillKind = keyof typeof ko.drills.menu
 
-const KINDS: readonly DrillKind[] = ['efficiency', 'scoring', 'yaku']
+const KINDS: readonly DrillKind[] = ['efficiency', 'scoring', 'danger', 'yaku']
 
 interface DrillMenuProps {
   score: SessionScore
