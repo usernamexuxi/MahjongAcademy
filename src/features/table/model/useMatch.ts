@@ -26,7 +26,7 @@ export function useMatch(options: MatchOptions): MatchControls {
   const applyFrom = useCallback((from: RoundState, action: RoundAction) => {
     setMatch((current) => (current.round === from ? { ...current, round: applyAction(from, action) } : current))
   }, [])
-  const { aiStatus, retryAi } = useAiTurns(match.round, HUMAN_SEAT, applyFrom)
+  const { aiStatus, retryAi } = useAiTurns(match.round, HUMAN_SEAT, applyFrom, options.aiLevel)
 
   const view = useMemo(() => toPlayerView(match.round, HUMAN_SEAT), [match.round])
   const act = useCallback((action: RoundAction) => applyFrom(match.round, action), [applyFrom, match.round])

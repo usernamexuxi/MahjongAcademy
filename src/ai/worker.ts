@@ -2,11 +2,12 @@ import type { RoundAction } from '../engine/game/types'
 import type { PlayerView } from '../engine/game/view'
 import { createRng } from '../engine/tiles/rng'
 import { decideNormal } from './normal'
+import { decideWeak } from './weak'
 
 export interface DecideRequest {
   id: number
   view: PlayerView
-  level: 'normal'
+  level: 'weak' | 'normal'
 }
 
 export type DecideResponse = { id: number; action: RoundAction } | { id: number; error: string }
@@ -20,9 +21,10 @@ function respond(response: DecideResponse): void {
 }
 
 self.addEventListener('message', (event: MessageEvent<DecideRequest>) => {
-  const { id, view } = event.data
+  const { id, view, level } = event.data
+  const decide = level === 'weak' ? decideWeak : decideNormal
   try {
-    respond({ id, action: decideNormal(view, rng) })
+    respond({ id, action: decide(view, rng) })
   } catch (error) {
     // 던진 채로 두면 워커의 error 이벤트에는 요청 id 가 없어 어느 결정이 실패했는지 알 수 없다.
     respond({ id, error: error instanceof Error ? error.message : String(error) })
