@@ -101,6 +101,7 @@ export const tutorial = {
   isNotComplete: '이 14장은 아직 완성이 아니에요.',
   decomposition: '나눈 모양',
   waitsAre: '대기패(待ち牌)',
+  waitsList: (names: string) => `대기패(待ち牌): ${names}`,
   pickAtLeastOne: '한 장 이상 고르면 확인할 수 있어요.',
   hand: '손패',
   incomingTile: '들어온 패',
@@ -112,6 +113,5 @@ export const tutorial = {
     tsumo: '내가 뽑은 패로 완성했으니 쯔모(自摸)예요.',
     ron: '남이 버린 패로 완성했으니 론(栄和)이에요.',
   },
-  selected: '골랐음',
   lessons,
 }

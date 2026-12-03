@@ -1,0 +1,63 @@
+import { useId } from 'react'
+import { ko } from '../../../shared/i18n/ko'
+import buttons from '../../../shared/ui/buttons.module.css'
+import type { Lesson } from '../content/types'
+import { useLessonProgress } from '../model/useLessonProgress'
+import { PageView } from './PageView'
+import styles from './Tutorial.module.css'
+
+interface LessonViewProps {
+  lesson: Lesson
+  hasNextLesson: boolean
+  onNextLesson(): void
+  onList(): void
+}
+
+export function LessonView({ lesson, hasNextLesson, onNextLesson, onList }: LessonViewProps) {
+  const { progress, page, total, canNext, next, markAnswered } = useLessonProgress(lesson)
+  const headingId = useId()
+  const t = ko.tutorial
+
+  if (progress.finished) {
+    return (
+      <section className={styles.panel} aria-labelledby={headingId}>
+        <h2 id={headingId} className={styles.lessonTitle}>
+          {t.finished(lesson.title)}
+        </h2>
+        {!hasNextLesson && <p>{t.allDone}</p>}
+        <div className={styles.nav}>
+          <button type="button" className={buttons.button} onClick={onList}>
+            {t.backToList}
+          </button>
+          {hasNextLesson && (
+            <button type="button" className={`${buttons.button} ${buttons.primary}`} onClick={onNextLesson}>
+              {t.nextLesson}
+            </button>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  return (
+    <section className={styles.panel} aria-labelledby={headingId}>
+      <header className={styles.lessonHeader}>
+        <h2 id={headingId} className={styles.lessonTitle}>
+          {lesson.title}
+        </h2>
+        <span className={styles.pageOf}>{t.pageOf(progress.index + 1, total)}</span>
+      </header>
+      <div className={styles.page}>
+        <PageView key={page.id} page={page} onAnswered={markAnswered} />
+      </div>
+      <div className={styles.nav}>
+        <button type="button" className={buttons.button} onClick={onList}>
+          {t.backToList}
+        </button>
+        <button type="button" className={`${buttons.button} ${buttons.primary}`} disabled={!canNext} onClick={next}>
+          {t.next}
+        </button>
+      </div>
+    </section>
+  )
+}

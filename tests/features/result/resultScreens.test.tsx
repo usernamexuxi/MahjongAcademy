@@ -75,10 +75,11 @@ describe('MatchEndScreen · HomeScreen', () => {
     expect(html).toContain(`>${ko.matchEnd.home}<`)
   })
 
-  test('세 설정은 legend 가 붙은 라디오 묶음이고 시작 버튼이 있다', () => {
-    const html = renderToStaticMarkup(<HomeScreen onStart={() => undefined} />)
+  test('세 설정은 legend 가 붙은 라디오 묶음이고 시작·단계 선택으로 버튼이 있다', () => {
+    const html = renderToStaticMarkup(<HomeScreen onStart={() => undefined} onBack={() => undefined} />)
     for (const legend of [ko.home.length, ko.home.redFives, ko.home.kuitan]) expect(html).toContain(`>${legend}</legend>`)
     expect(html).toContain('type="radio"')
     expect(html).toContain(`>${ko.home.start}<`)
+    expect(html).toContain(`>${ko.home.backToLevels}<`)
   })
 })

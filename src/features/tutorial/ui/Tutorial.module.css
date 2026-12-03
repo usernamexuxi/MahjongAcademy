@@ -1,0 +1,239 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: var(--space-4) var(--space-3);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-4);
+}
+
+.intro {
+  margin: 0;
+  font-size: var(--font-size-3);
+  text-align: center;
+}
+
+.lessonList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--lesson-max-width);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lessonItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--color-panel-border);
+  border-radius: var(--radius-1);
+  background: var(--color-panel);
+}
+
+.lessonText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--font-size-3);
+}
+
+.lessonText span:last-child {
+  font-size: var(--font-size-2);
+}
+
+.lessonLabel {
+  color: var(--color-accent);
+  font-size: var(--font-size-2);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--lesson-max-width);
+  padding: var(--space-3);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-1);
+  background: var(--color-panel);
+}
+
+.lessonHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.lessonTitle {
+  margin: 0;
+  font-size: var(--font-size-3);
+}
+
+.pageOf {
+  color: var(--color-accent);
+  font-size: var(--font-size-2);
+  white-space: nowrap;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font-size: var(--font-size-3);
+  line-height: 1.6;
+}
+
+.page p {
+  margin: 0;
+}
+
+.explain {
+  font-size: var(--font-size-3);
+}
+
+.prompt {
+  font-weight: 700;
+}
+
+.hint {
+  font-size: var(--font-size-2);
+  opacity: 0.85;
+}
+
+.example {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tileButton {
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  padding: var(--space-1);
+  border: none;
+  border-radius: var(--radius-1);
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.tileButton:disabled {
+  cursor: default;
+}
+
+.tileButton:focus-visible {
+  outline: 3px solid var(--color-tile-highlight);
+  outline-offset: 2px;
+}
+
+.tileSelected {
+  transform: translateY(calc(-1 * var(--space-2)));
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.handWithTile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.incoming {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--font-size-2);
+}
+
+.groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.groupLabel {
+  color: var(--color-accent);
+  font-size: var(--font-size-2);
+  font-weight: 700;
+}
+
+.feedback {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border-left: 6px solid;
+  border-radius: var(--radius-1);
+  background: var(--color-table);
+}
+
+.correct {
+  border-color: var(--color-gain);
+}
+
+.incorrect {
+  border-color: var(--color-error);
+}
+
+.verdict {
+  font-weight: 700;
+}
+
+.correct .verdict {
+  color: var(--color-gain);
+}
+
+.incorrect .verdict {
+  color: var(--color-error);
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+}

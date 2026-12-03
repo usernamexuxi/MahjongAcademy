@@ -51,3 +51,11 @@ export function sameKindSet(picked: readonly TileKind[], expected: readonly Tile
   const sorted = [...new Set(picked)].sort((a, b) => a - b)
   return sorted.length === expected.length && sorted.every((kind, i) => kind === expected[i])
 }
+
+/** 한 장짜리 표기의 kind. 콘텐츠가 잘못 적혔으면 화면에서 지어내지 않고 예외를 던진다. */
+export function onlyKind(notation: Notation): TileKind {
+  const parsed = parseKinds(notation)
+  const kind = parsed[0]
+  if (parsed.length !== 1 || kind === undefined) throw new Error(`한 장이어야 하는 패 표기입니다: ${notation}`)
+  return kind
+}

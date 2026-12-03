@@ -8,6 +8,7 @@ import styles from './HomeScreen.module.css'
 
 interface HomeScreenProps {
   onStart(options: MatchOptions): void
+  onBack(): void
 }
 
 const LENGTH_CHOICES: readonly Choice<RuleSet['length']>[] = [
@@ -26,7 +27,7 @@ const KUITAN_CHOICES: readonly Choice<boolean>[] = [
   { key: 'off', value: false, label: ko.home.off },
 ]
 
-export function HomeScreen({ onStart }: HomeScreenProps) {
+export function HomeScreen({ onStart, onBack }: HomeScreenProps) {
   const [choice, setChoice] = useState<MatchChoice>(DEFAULT_CHOICE)
   const headingId = useId()
   const update = (patch: Partial<MatchChoice>) => setChoice((current) => ({ ...current, ...patch }))
@@ -65,6 +66,9 @@ export function HomeScreen({ onStart }: HomeScreenProps) {
           {ko.home.start}
         </button>
       </form>
+      <button type="button" className={buttons.button} onClick={onBack}>
+        {ko.home.backToLevels}
+      </button>
     </main>
   )
 }
