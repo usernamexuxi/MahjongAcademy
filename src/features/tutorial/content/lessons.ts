@@ -39,6 +39,7 @@ const sets: Lesson = {
     { kind: 'explain', id: 'koutsu', text: text.sets.koutsu, example: { tiles: '777s', claim: { type: 'set', set: 'koutsu' } } },
     { kind: 'explain', id: 'not-honor', text: text.sets.notSet, example: { tiles: '123z', claim: { type: 'set', set: 'none' } } },
     { kind: 'explain', id: 'not-suit', text: text.sets.notSet, example: { tiles: '34m5p', claim: { type: 'set', set: 'none' } } },
+    { kind: 'explain', id: 'not-wrap', text: text.sets.notWrap, example: { tiles: '891m', claim: { type: 'set', set: 'none' } } },
     { kind: 'pickSet', id: 'q-koutsu', hand: '1357m555p9s', claimSets: ['555p'] },
     { kind: 'pickSet', id: 'q-shuntsu', hand: '14m2p678s5z', claimSets: ['678s'] },
     { kind: 'pickSet', id: 'q-mixed', hand: '34m5p789s11z', claimSets: ['789s'] },
