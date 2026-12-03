@@ -3,6 +3,7 @@ import type { FuLabel } from '../../engine/scoring/fu'
 import type { LimitName } from '../../engine/scoring/points'
 import type { TileKind } from '../../engine/tiles/tile'
 import type { YakuId } from '../../engine/yaku/types'
+import { drills } from './drillsKo'
 import { HANJA_NUMERALS, HONOR_HANJA, SUIT_HANJA } from './hanja'
 import { teach } from './teachKo'
 import { tutorial } from './tutorialKo'
@@ -282,6 +283,7 @@ export const ko = {
   levels,
   tutorial,
   teach,
+  drills,
   yaku,
   tile,
   tileBack: '뒷면',
