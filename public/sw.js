@@ -43,9 +43,10 @@ self.addEventListener("activate", (event) => {
 
 // 화면 주소는 새 배포를 먼저 받아 보고, 안 되면(오프라인) 캐시의 index.html 로 연다.
 // 네트워크에서 받은 index.html 은 캐시에 넣지 않는다 — 이 캐시에 없는 새 해시 파일을 가리키게 되면 오프라인에서 깨진다.
+// no-cache: 브라우저 HTTP 캐시(Pages max-age=600)의 옛 index.html 을 그대로 쓰면 배포 뒤 10분간 옛 버전이 열린다.
 async function networkFirstNavigation(request) {
   try {
-    return await fetch(request);
+    return await fetch(request, { cache: "no-cache" });
   } catch (networkError) {
     const cached = await caches.match(INDEX_URL, MATCH_OPTIONS);
     if (cached) return cached;
