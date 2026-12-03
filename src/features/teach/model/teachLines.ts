@@ -1,3 +1,4 @@
+import type { Seat } from '../../../engine/game/types'
 import { numberOf, suitOf, type TileKind } from '../../../engine/tiles/tile'
 import { ko } from '../../../shared/i18n/ko'
 import type { CallEvent } from '../../../shared/lib/callEvents'
@@ -41,7 +42,7 @@ function furitenLine(tile: TileKind, cause: FuritenCause): string {
 function optionLine(option: CallOption): string {
   switch (option.type) {
     case 'chi':
-      return t.option.chi(ko.table.seatNames[option.from], ko.tile(option.called), names(option.own), runName([...option.own, option.called]))
+      return t.option.chi(subject(option.from), ko.tile(option.called), names(option.own), runName([...option.own, option.called]))
     case 'pon':
     case 'daiminkan':
       return t.option[option.type](ko.tile(option.called))
@@ -73,10 +74,8 @@ function tenpaiLines(note: Extract<TeachNote, { type: 'tenpai' }>): string[] {
   return lines
 }
 
-function subject(seat: number): string {
-  const name = t.subjects[seat]
-  if (name === undefined) throw new Error(`자리 번호가 범위를 벗어났습니다: ${seat}`)
-  return name
+function subject(seat: Seat): string {
+  return t.subjects[seat]
 }
 
 function calledLine(event: CallEvent): string {
@@ -127,7 +126,7 @@ export function teachLines(note: TeachNote): string[] {
     case 'callLosesYaku':
       return [t.callLosesYaku(optionName(note.option))]
     case 'chiOnlyFromKami':
-      return [t.chiOnlyFromKami(ko.tile(note.tile), ko.table.seatNames[note.seat])]
+      return [t.chiOnlyFromKami(ko.tile(note.tile), subject(note.seat))]
     case 'tenpai':
       return tenpaiLines(note)
     case 'riichi':

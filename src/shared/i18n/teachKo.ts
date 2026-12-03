@@ -28,7 +28,7 @@ export const teach = {
       `이 패(${tile})로 화료할 수 있지만, 리치 뒤에 대기패를 넘겨서 이번 국은 계속 후리텐(振聴)이에요. 쯔모로만 화료할 수 있어요.`,
   },
   option: {
-    chi: (from: string, called: string, own: string, run: string) => `치(吃): ${from}가 버린 ${called} + 내 ${own} → ${run}`,
+    chi: (fromWho: string, called: string, own: string, run: string) => `치(吃): ${fromWho} 버린 ${called} + 내 ${own} → ${run}`,
     pon: (tile: string) => `퐁(碰): 손에 2장 있는 ${tile} + 버린 1장 → 같은 패 3장(커쯔)`,
     daiminkan: (tile: string) => `깡(槓): 손에 3장 있는 ${tile} + 버린 1장 → 4장(깡쯔). 영상패를 한 장 더 뽑아요.`,
     ankan: (tile: string) => `깡(槓): 손에 4장 모인 ${tile} → 안깡(暗槓). 멘젠은 그대로예요.`,
@@ -40,8 +40,8 @@ export const teach = {
   },
   callBreaksMenzen: '치·퐁·깡(남의 패)을 하면 멘젠(門前)이 깨져요. 그 뒤로는 리치를 걸 수 없고 멘젠쯔모·핑후도 안 돼요.',
   callLosesYaku: (option: string) => `⚠ ${option}: 이걸 울면 역이 없어져 화료하기 어려워요.`,
-  chiOnlyFromKami: (tile: string, seat: string) =>
-    `이 패(${tile})는 ${seat}가 버린 것이라 치를 못 해요. 치는 상가(上家)가 버린 패만 할 수 있어요. 퐁·론은 누구 것이든 돼요.`,
+  chiOnlyFromKami: (tile: string, who: string) =>
+    `이 패(${tile})는 ${who} 버린 것이라 치를 못 해요. 치는 상가(上家)가 버린 패만 할 수 있어요. 퐁·론은 누구 것이든 돼요.`,
   tenpai: {
     waits: (names: string) => `텐파이(聴牌)! 대기패: ${names} — 이 중 하나가 오면 완성이에요.`,
     both: (tile: string) => `${tile}: 론·쯔모 모두 역이 있어요.`,
@@ -53,7 +53,7 @@ export const teach = {
   riichi:
     '리치(立直): 1000점을 걸고 텐파이를 선언해요. 좋은 점: 역이 1판 생기고 뒷도라도 봐요. 나쁜 점: 그 뒤로는 손을 바꿀 수 없고 뽑은 패를 그대로 버려야 해요.',
   /** 자리 이름 + 주격 조사. 받침 유무가 자리마다 달라 문장마다 붙이지 않고 미리 만들어 둔다(자리 번호 순). */
-  subjects: ['내가', '하가(下家)가', '대면(対面)이', '상가(上家)가'],
+  subjects: { 0: '내가', 1: '하가(下家)가', 2: '대면(対面)이', 3: '상가(上家)가' },
   called: {
     chi: (who: string, fromWho: string, tile: string) => `${who} 치(吃)했어요: ${fromWho} 버린 ${tile} + 손패 2장 → 앞면으로 놓인 3장(슌쯔)`,
     pon: (who: string, fromWho: string, tile: string) => `${who} 퐁(碰)했어요: ${fromWho} 버린 ${tile} + 손패 2장 → 앞면으로 놓인 같은 패 3장(커쯔)`,

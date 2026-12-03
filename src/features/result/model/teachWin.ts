@@ -19,13 +19,13 @@ export interface TeachWin {
 }
 
 function summaryOf(win: WinRecord, dealer: Seat): string[] {
-  const seat = ko.table.seatNames[win.seat]
+  const seat = ko.teach.subjects[win.seat]
   const head =
     win.from === null
       ? win.seat === dealer
         ? t.tsumoSummaryDealer(seat)
         : t.tsumoSummary(seat)
-      : t.ronSummary(seat, ko.table.seatNames[win.from])
+      : t.ronSummary(seat, ko.teach.subjects[win.from])
   return win.liable === null ? [head] : [head, t.liableSummary(ko.table.seatNames[win.liable])]
 }
 

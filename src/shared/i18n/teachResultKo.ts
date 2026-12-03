@@ -57,10 +57,10 @@ const abortiveMeaning: Record<AbortiveReason, string> = {
 
 export const teachResult = {
   yakuMeaning,
-  tsumoSummary: (winner: string) => `${winner}가 직접 뽑은 패로 화료(쯔모)했어요. 나머지 세 사람이 나눠서 내요(친이 더 많이 내요).`,
-  tsumoSummaryDealer: (winner: string) => `${winner}(친)가 직접 뽑은 패로 화료(쯔모)했어요. 나머지 세 사람이 똑같이 나눠서 내요.`,
-  ronSummary: (winner: string, discarder: string) => `${winner}가 ${discarder}가 버린 패로 화료(론)했어요. 점수는 ${discarder}가 혼자 내요.`,
-  liableSummary: (seat: string) => `책임지불(包): 역만을 확정시킨 패를 준 ${seat}가 대신 내요.`,
+  tsumoSummary: (winner: string) => `${winner} 직접 뽑은 패로 화료(쯔모)했어요. 나머지 세 사람이 나눠서 내요(친이 더 많이 내요).`,
+  tsumoSummaryDealer: (winner: string) => `친인 ${winner} 직접 뽑은 패로 화료(쯔모)했어요. 나머지 세 사람이 똑같이 나눠서 내요.`,
+  ronSummary: (winner: string, discarder: string) => `${winner} ${discarder} 버린 패로 화료(론)했어요. 점수는 버린 사람이 혼자 내요.`,
+  liableSummary: (seat: string) => `책임지불(包): 역만을 확정시킨 패를 준 사람(${seat})이 대신 내요.`,
   handValue: (parts: string, points: number) => `이 손은 ${parts}이라서 ${points}점이에요.`,
   bonus: (extra: number) => `본장·공탁으로 ${extra}점을 더 받았어요.`,
   honbaMeaning: (points: number) => `본장(本場): 유국이나 친의 화료로 국이 이어진 횟수예요. 1개마다 ${points}점을 더 받아요.`,
@@ -71,8 +71,8 @@ export const teachResult = {
   pair: '머리',
   meld: '울음',
   exhaustive: '패산이 다 떨어질 때까지 아무도 화료하지 못했어요(황패유국).',
-  notenPays: (tenpai: string, points: number) => `텐파이(聴牌)인 ${tenpai}가 노텐(不聴)인 사람에게서 모두 ${points}점을 나눠 받아요.`,
-  nagashi: (seats: string) => `${seats}는 버린 패가 모두 1·9·자패이고 울리지 않아 유국만관(流し満貫)으로 만관 점수를 받아요.`,
+  notenPays: (tenpai: string, points: number) => `텐파이(聴牌)인 사람(${tenpai})이 노텐(不聴)인 사람에게서 모두 ${points}점을 나눠 받아요.`,
+  nagashi: (seats: string) => `유국만관: ${seats} — 버린 패가 모두 1·9·자패이고 울리지 않아 유국만관(流し満貫)으로 만관 점수를 받아요.`,
   noExchange: '모두 텐파이이거나 모두 노텐이라 점수를 주고받지 않아요.',
   abortive: (reason: AbortiveReason) => `${abortiveMeaning[reason]}. 이번 국은 무효이고 점수는 그대로예요.`,
 }

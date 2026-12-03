@@ -33,6 +33,11 @@ describe('teachLines — 화면에 적는 문장', () => {
     expect(line).toBe(`치(吃): 상가(上家)가 버린 ${ko.tile(kindOf('4m'))} + 내 ${ko.tile(kindOf('3m'))}·${ko.tile(kindOf('5m'))} → 3·4·5만`)
   })
 
+  test('치는 상가 것만: 대면은 「대면(対面)이 버린 것」으로 조사를 맞춘다', () => {
+    const [line] = teachLines({ type: 'chiOnlyFromKami', seat: 2, tile: kindOf('7s') })
+    expect(line).toContain('대면(対面)이 버린 것이라 치를 못 해요')
+  })
+
   test('울면 역이 없어지는 경고와 후리텐(버린 패) 문장', () => {
     const chi = { type: 'chi' as const, from: 3 as const, called: kindOf('1s'), own: [kindOf('2s'), kindOf('3s')] as [number, number] }
     expect(teachLines({ type: 'callLosesYaku', option: chi })).toEqual([ko.teach.callLosesYaku(`${ko.action.chi} 1·2·3삭`)])

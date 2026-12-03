@@ -51,7 +51,8 @@ describe('teachWin — 쉬운 말 풀이', () => {
   test('론: 누가 누구의 패로 났고 그 사람이 혼자 낸다, 역마다 뜻, 0장 뒷도라 줄은 뺀다', () => {
     const explained = explainWin(RON_WIN, 0, 2600)
     const taught = teachWin(RON_WIN, explained, { dealer: 0, rules: STANDARD_RULES })
-    expect(taught.summary).toEqual([t.ronSummary(ko.table.seatNames[1], ko.table.seatNames[2])])
+    expect(taught.summary).toEqual([t.ronSummary(ko.teach.subjects[1], ko.teach.subjects[2])])
+    expect(taught.summary[0]).toMatch(/^하가\(下家\)가 대면\(対面\)이 버린 패로/)
     expect(taught.rows.map((row) => row.meaning)).toEqual([t.yakuMeaning.riichi, t.yakuMeaning.tanyao])
     expect(taught.points).toEqual([t.handValue(explained.parts, 2600)])
   })
@@ -92,7 +93,7 @@ describe('결과 창 — 설명 켜기', () => {
 
   test('화료 창: 맨 위 요약, 몸통·머리 묶음, 역 뜻, 부 계산은 「자세히 보기」 안', () => {
     const html = renderToStaticMarkup(<WinDialog match={matchWith(won)} controls={CONTROLS} teach />)
-    expect(html).toContain(t.tsumoSummaryDealer(ko.table.seatNames[0]))
+    expect(html).toContain(t.tsumoSummaryDealer(ko.teach.subjects[0]))
     expect(html).toContain(`>${t.pair}<`)
     expect(html).toContain(`>${t.set}<`)
     expect(html).toContain(t.yakuMeaning.tenhou)
