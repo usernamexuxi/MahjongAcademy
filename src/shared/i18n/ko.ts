@@ -5,6 +5,7 @@ import type { TileKind } from '../../engine/tiles/tile'
 import type { YakuId } from '../../engine/yaku/types'
 import { drills } from './drillsKo'
 import { HANJA_NUMERALS, HONOR_HANJA, SUIT_HANJA } from './hanja'
+import { practice } from './practiceKo'
 import { review } from './reviewKo'
 import { stats } from './statsKo'
 import { teach } from './teachKo'
@@ -258,7 +259,7 @@ const levelItems: Record<LevelTextId, { name: string; learn: string; practice: s
   6: {
     name: '대인전 연습',
     learn: '실제 테이블 진행(자리·친 정하기, 점봉 주고받기, 선언 타이밍)',
-    practice: '반장전(半荘戦) 대국',
+    practice: '반장전(半荘戦) 대국 — 선언·타패 시간 제한',
   },
 }
 
@@ -288,6 +289,7 @@ export const ko = {
   drills,
   review,
   stats,
+  practice,
   yaku,
   tile,
   tileBack: '뒷면',
