@@ -67,7 +67,7 @@ export function winProblem(given: WinSpec): StickProblem {
   return { kind: 'win', spec, announcement: announcementOf(spec), limit, amount }
 }
 
-/** 낼 점수가 처음 점봉 25,000점 안에 들고 거스름 없이 낼 수 있게 친 배만(6판)까지만 낸다. */
+/** 낼 점수가 처음 점봉 25,000점 안에 들고 거스름 없이 낼 수 있게 친 하네만(6판, 18,000점)까지만 낸다. */
 const HANDS: readonly { han: number; fu: number }[] = [
   { han: 1, fu: 30 },
   { han: 1, fu: 40 },
