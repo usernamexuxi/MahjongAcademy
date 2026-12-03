@@ -1,4 +1,5 @@
-import type { RoundState } from '../../../engine/game/types'
+import { dangerAgainst, tierRank } from '../../../ai/danger'
+import type { RoundState, Seat } from '../../../engine/game/types'
 import type { TileKind } from '../../../engine/tiles/tile'
 import type { Mistake, RoundRecord, RoundReview, TurnReview } from './reviewTypes'
 import { reviewTurn, turnMistakes } from './turnReview'
@@ -17,20 +18,34 @@ function discardableKinds(turn: DiscardTurn): Set<TileKind> {
 }
 
 /**
- * 리치한 사람에게 론당했는데, 그 순간 그 사람이 이미 버린 패(현물 — 그 사람에게는 절대 론당하지 않는다)를
- * 버릴 수 있었다. 위험도 모델 없이도 틀림없이 말할 수 있는 수비 실수만 짚는다.
+ * 리치한 사람에게 방총한 타패 하나를 그때의 뷰로 본다. 그 사람의 현물을 들고 있었으면 현물 실수로,
+ * 아니면 위험도 모델로 더 안전한 단계의 패가 있었을 때만 짚는다(근거가 같은 단계끼리는 운이다).
  */
+function dealInAgainst(last: DiscardTurn, riichiSeat: Seat): Mistake | null {
+  const { view } = last.decision
+  const options = [...discardableKinds(last)].sort((a, b) => a - b)
+  const pond = new Set(view.ponds[riichiSeat].map((entry) => entry.tile.kind))
+  const genbutsu = options.filter((kind) => pond.has(kind))
+  const base = { turn: last.number, tile: last.tile.kind, riichiSeat }
+  if (genbutsu.length > 0) return { type: 'dealInWithGenbutsu', ...base, safe: genbutsu }
+  const rated = options.map((kind) => ({ kind, tier: dangerAgainst(view, riichiSeat, kind).tier }))
+  const tier = dangerAgainst(view, riichiSeat, last.tile.kind).tier
+  const safest = rated.reduce((best, entry) => (tierRank(entry.tier) < tierRank(best.tier) ? entry : best), { kind: last.tile.kind, tier })
+  if (tierRank(safest.tier) >= tierRank(tier)) return null
+  const saferTier = safest.tier
+  const safer = rated.filter((entry) => entry.tier === saferTier).map((entry) => entry.kind)
+  return { type: 'dealInSafer', ...base, tier, safer, saferTier }
+}
+
 function dealInMistake(turns: readonly TurnReview[], end: RoundState): Mistake | null {
   const last = lastDiscard(turns)
   const result = end.result
   if (last === null || result?.type !== 'win' || end.lastDiscard?.tile.id !== last.tile.id) return null
   const { view } = last.decision
-  const options = discardableKinds(last)
   for (const win of result.wins) {
     if (win.from !== view.seat || view.riichi[win.seat] === 'none') continue
-    const pond = new Set(view.ponds[win.seat].map((entry) => entry.tile.kind))
-    const safe = [...options].filter((kind) => pond.has(kind)).sort((a, b) => a - b)
-    if (safe.length > 0) return { type: 'dealInWithGenbutsu', turn: last.number, tile: last.tile.kind, riichiSeat: win.seat, safe }
+    const mistake = dealInAgainst(last, win.seat)
+    if (mistake !== null) return mistake
   }
   return null
 }

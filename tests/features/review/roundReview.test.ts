@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest'
 import type { RoundAction } from '../../../src/engine/game/types'
 import type { PlayerView } from '../../../src/engine/game/view'
 import { reviewRound } from '../../../src/features/review/model/roundReview'
+import { mistakeLine } from '../../../src/features/review/model/reviewLines'
+import { ko } from '../../../src/shared/i18n/ko'
 import type { Decision } from '../../../src/features/review/model/reviewTypes'
 import { reviewTurn, turnMistakes } from '../../../src/features/review/model/turnReview'
 import { kindOf, looseTile, makeView, type ViewSpec } from '../teach/viewHelpers'
@@ -86,6 +88,39 @@ describe('reviewRound — 한 국 전체', () => {
       riichiSeat: 1,
       safe: [kindOf('2z')],
     })
+  })
+
+  /** 마지막 결정의 뷰만 바꾼다: 리치 선언패를 9만으로(현물 남이 사라진다), 도라 표시패를 바꿔 본다. */
+  function withoutGenbutsu(doraIndicator: string): Decision[] {
+    const { decisions } = dealInToRiichi()
+    const [first, last] = decisions
+    if (first === undefined || last === undefined) throw new Error('결정이 둘이 아닙니다')
+    const pond = last.view.ponds[1].map((entry) => ({ ...entry, tile: { ...entry.tile, kind: kindOf('9m') } }))
+    const view = { ...last.view, ponds: { ...last.view.ponds, 1: pond }, doraIndicators: [kindOf(doraIndicator)] }
+    return [first, { ...last, view }]
+  }
+
+  test('현물이 없어도 위험도가 더 낮은 패가 있었는데 방총하면 큰 실수로 짚는다', () => {
+    // 도라가 1통이 되어 버린 1통은 「위험」, 손의 1만·1삭은 근거 있는 끝패라 「조금 위험」이다.
+    const review = reviewRound({ index: 0, decisions: withoutGenbutsu('9p'), end: matchWith(dealInToRiichi().end) })
+    expect(review?.mistakes).toContainEqual({
+      type: 'dealInSafer',
+      turn: 2,
+      tile: kindOf('1p'),
+      riichiSeat: 1,
+      tier: 'mid',
+      safer: [kindOf('1m'), kindOf('1s')],
+      saferTier: 'low',
+    })
+    const mistake = review?.mistakes.find((candidate) => candidate.type === 'dealInSafer')
+    if (mistake === undefined) throw new Error('방총 실수가 없습니다')
+    const line = mistakeLine(mistake)
+    for (const part of [ko.defense.tiers.mid, ko.defense.tiers.low, ko.tile(kindOf('1m')), ko.tile(kindOf('1s'))]) expect(line).toContain(part)
+  })
+
+  test('버린 패가 그때 가장 안전한 단계였으면 방총해도 실수로 짚지 않는다', () => {
+    const review = reviewRound({ index: 0, decisions: withoutGenbutsu('2z'), end: matchWith(dealInToRiichi().end) })
+    expect(review?.mistakes.filter((mistake) => mistake.type.startsWith('dealIn'))).toEqual([])
   })
 
   test('화료할 수 있던 차례에 화료했으면 같음, 넘겼으면 큰 실수', () => {

@@ -66,5 +66,14 @@ export function mistakeLine(mistake: Mistake): string {
       return r.mistakes.shantenLoss(mistake.turn, mistake.mine, mistake.best)
     case 'dealInWithGenbutsu':
       return r.mistakes.dealIn(mistake.turn, ko.tile(mistake.tile), ko.table.seatNames[mistake.riichiSeat], names(mistake.safe))
+    case 'dealInSafer':
+      return r.mistakes.dealInSafer({
+        turn: mistake.turn,
+        tile: ko.tile(mistake.tile),
+        seat: ko.table.seatNames[mistake.riichiSeat],
+        tier: ko.defense.tiers[mistake.tier],
+        safer: names(mistake.safer),
+        saferTier: ko.defense.tiers[mistake.saferTier],
+      })
   }
 }

@@ -20,6 +20,8 @@ export const review = {
     missedWin: (turn: number) => `${turn}번째 차례: 화료할 수 있었는데 하지 않았어요.`,
     dealIn: (turn: number, tile: string, seat: string, safe: string) =>
       `${turn}번째 차례: ${seat}의 리치에 ${tile}을(를) 버려 방총했어요. 그 사람이 이미 버린 현물(現物) ${safe}이(가) 손에 있었어요.`,
+    dealInSafer: (m: { turn: number; tile: string; seat: string; tier: string; safer: string; saferTier: string }) =>
+      `${m.turn}번째 차례: ${m.seat}의 리치에 「${m.tier}」인 ${m.tile}을(를) 버려 방총했어요. 더 안전한 「${m.saferTier}」 패 ${m.safer}이(가) 손에 있었어요.`,
     shantenLoss: (turn: number, mine: number, best: number) =>
       `${turn}번째 차례: 버린 뒤 ${shantenText(mine)} — 추천대로면 ${shantenText(best)}였어요(완성에서 멀어졌어요).`,
   },

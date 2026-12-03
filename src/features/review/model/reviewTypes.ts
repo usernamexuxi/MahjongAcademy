@@ -1,3 +1,4 @@
+import type { DangerTier } from '../../../ai/danger'
 import type { MatchState } from '../../../engine/game/match'
 import type { RoundAction, Seat } from '../../../engine/game/types'
 import type { PlayerView } from '../../../engine/game/view'
@@ -61,6 +62,8 @@ export type TurnReview =
 export type Mistake =
   | { type: 'missedWin'; turn: number }
   | { type: 'dealInWithGenbutsu'; turn: number; tile: TileKind; riichiSeat: Seat; safe: TileKind[] }
+  /** 현물은 없었지만 위험도 모델로 더 안전한 단계(saferTier)의 패가 손에 있었다. */
+  | { type: 'dealInSafer'; turn: number; tile: TileKind; riichiSeat: Seat; tier: DangerTier; safer: TileKind[]; saferTier: DangerTier }
   | { type: 'shantenLoss'; turn: number; mine: number; best: number }
 
 export interface RoundReview {
