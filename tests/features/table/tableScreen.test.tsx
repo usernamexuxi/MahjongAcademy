@@ -67,6 +67,31 @@ describe('TableScreen 설명 칸', () => {
   })
 })
 
+describe('TableScreen 힌트 버튼', () => {
+  const render = (options: MatchOptions) => renderToStaticMarkup(<TableScreen options={options} onMatchEnd={() => undefined} />)
+  const hintButton = `>${ko.hint.button}</button>`
+  // 이 시드는 내가 친이라 첫 화면이 내 버릴 차례다.
+  const MY_TURN: MatchOptions = { ...OPTIONS, seed: 7 }
+
+  test('힌트 켬·설명 끔이면 내 첫 버릴 차례에 힌트 버튼이 있고, 누르기 전엔 추천 칸이 없다', () => {
+    const html = render({ ...MY_TURN, hints: true })
+    expect(count(html, hintButton)).toBe(1)
+    expect(html).not.toContain('data-testid="teach-panel"')
+  })
+
+  test('내 차례가 아니면(첫 화면이 다른 자리 친) 버튼이 없다', () => {
+    expect(render({ ...OPTIONS, hints: true })).not.toContain(hintButton)
+  })
+
+  test('힌트 끔이면 버튼이 없다', () => {
+    expect(render(MY_TURN)).not.toContain(hintButton)
+  })
+
+  test('설명 켬(1·2단계)이면 추천이 늘 보이므로 힌트 버튼을 따로 두지 않는다', () => {
+    expect(render({ ...MY_TURN, hints: true, teach: true })).not.toContain(hintButton)
+  })
+})
+
 describe('actionChoices — 버튼 문구', () => {
   const afterDiscard = discardKind(startRound({ hands: CALL_HANDS, draws: '9s', rules: NO_RED_RULES }), '3m')
 

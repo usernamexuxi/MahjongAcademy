@@ -4,6 +4,7 @@ import type { LimitName } from '../../engine/scoring/points'
 import type { TileKind } from '../../engine/tiles/tile'
 import type { YakuId } from '../../engine/yaku/types'
 import { HANJA_NUMERALS, HONOR_HANJA, SUIT_HANJA } from './hanja'
+import { hint } from './hintKo'
 import { teach } from './teachKo'
 import { tutorial } from './tutorialKo'
 
@@ -282,6 +283,7 @@ export const ko = {
   levels,
   tutorial,
   teach,
+  hint,
   yaku,
   tile,
   tileBack: '뒷면',

@@ -5,7 +5,7 @@ import { ko } from '../../../shared/i18n/ko'
 import { MeldRow } from '../../../shared/ui/meld/MeldRow'
 import { toRuleSet, type MatchOptions } from '../../home'
 import { DrawDialog, WinDialog, type RoundEndControls } from '../../result'
-import { TeachPanel, useTeachNotes } from '../../teach'
+import { TeachPanel, useHint, useTeachNotes } from '../../teach'
 import { actionChoices } from '../model/actionChoices'
 import { useCallBubbles } from '../model/callBubbles'
 import { finishedMatch, roundEndStep } from '../model/roundEnd'
@@ -16,6 +16,7 @@ import { AiStatusNotice } from './AiStatusNotice'
 import { CallBubbles } from './CallBubbles'
 import { CenterPanel } from './CenterPanel'
 import { HandView } from './HandView'
+import { HintButton } from './HintButton'
 import { OpponentSeat, type OpponentSeatNumber } from './OpponentSeat'
 import { Pond } from './Pond'
 import styles from './TableScreen.module.css'
@@ -59,6 +60,8 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
   const hand = useHandChoices(view, act)
   const rules = useMemo(() => toRuleSet(options), [options])
   const teach = useTeachNotes(view, rules, options.teach)
+  // 설명 켬(1·2단계)이면 추천이 늘 보이므로 힌트를 따로 두지 않는다.
+  const hint = useHint(view, options.hints && !options.teach)
   const bubbles = useCallBubbles(view)
   const round = match.round
   const highlightId = view.callTarget?.tile.id ?? null
@@ -91,13 +94,15 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
           enabledIds={hand.enabledIds}
           onDiscard={hand.discard}
           grouped={options.teach}
-          recommendedId={teach.recommendedId}
+          recommendedId={teach.recommendedId ?? hint.recommendedId}
         />
         <MeldRow melds={view.melds[view.seat]} size="md" />
       </section>
       <TeachPanel notes={teach.notes} />
+      <TeachPanel notes={hint.notes} heading={ko.hint.heading} />
       <CallBubbles bubbles={bubbles} />
       <footer className={styles.footer}>
+        <HintButton hint={hint} />
         <ActionBar choices={actionChoices(view)} hand={hand} onAct={act} />
         <AiStatusNotice status={aiStatus} onRetry={retryAi} />
       </footer>
