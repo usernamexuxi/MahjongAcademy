@@ -111,7 +111,7 @@ describe('LessonView 첫 장', () => {
     expect(html).toContain(lesson.title)
     expect(html).toContain(t.pageOf(1, lesson.pages.length))
     expect(html).toContain(`>${t.next}<`)
-    expect(html).toMatch(new RegExp(`<button[^>]*disabled=""[^>]*>${t.prev}</button>`))
+    expect(html).not.toContain(`>${t.prev}<`)
     expect(html).toContain(`>${t.backToList}<`)
   })
 })
