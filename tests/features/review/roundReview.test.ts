@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import type { RoundAction } from '../../../src/engine/game/types'
 import type { PlayerView } from '../../../src/engine/game/view'
 import { reviewRound } from '../../../src/features/review/model/roundReview'
-import { mistakeLine } from '../../../src/features/review/model/reviewLines'
+import { mistakeLine, turnLines, verdictOf } from '../../../src/features/review/model/reviewLines'
 import { ko } from '../../../src/shared/i18n/ko'
 import type { Decision } from '../../../src/features/review/model/reviewTypes'
 import { reviewTurn, turnMistakes } from '../../../src/features/review/model/turnReview'
@@ -18,7 +18,7 @@ function myTurn(spec: ViewSpec): PlayerView {
 function discarding(view: PlayerView, notation: string): Decision {
   const tile = view.hand.find((candidate) => candidate.kind === kindOf(notation))
   if (tile === undefined) throw new Error(`손에 ${notation} 가 없습니다`)
-  return { view, action: { seat: 0, type: 'discard', tileId: tile.id, riichi: false } }
+  return { view, action: { seat: 0, type: 'discard', tileId: tile.id, riichi: false }, timedOut: false }
 }
 
 const HAKU_TURN = myTurn({ hand: '123m456p789s23s11z', drawn: '5z' })
@@ -43,6 +43,25 @@ describe('버림패 평가 — 그때 보이던 것으로 코치와 비교', () 
   })
 })
 
+describe('시간 초과 자동 처리 — 내 선택이 아니다', () => {
+  test('자동 타패는 샹텐이 뒤로 가도 평가·실수에 넣지 않고 「시간 초과로 자동 처리」로 보인다', () => {
+    const turn = reviewTurn({ ...discarding(HAKU_TURN, '1m'), timedOut: true }, 1)
+    expect(turn).toMatchObject({ type: 'discard', agrees: null })
+    expect(turnMistakes([turn])).toEqual([])
+    expect(verdictOf(turn)).toBe('timedOut')
+    expect(ko.review.verdict.timedOut).toBe('시간 초과로 자동 처리')
+    expect(turnLines(turn)[0]).toBe(ko.review.timedOutNote)
+  })
+
+  test('자동 넘김은 화료를 넘겼어도 실수가 아니다', () => {
+    const { decisions, end } = tsumoAtStart()
+    const view = decisions[0]?.view
+    if (view?.drawn == null) throw new Error('쯔모패가 없습니다')
+    const skipped: Decision = { view, action: { seat: 0, type: 'discard', tileId: view.drawn.id, riichi: false }, timedOut: true }
+    expect(reviewRound({ index: 0, decisions: [skipped], end: matchWith(end) })).toMatchObject({ judged: 0, mistakes: [] })
+  })
+})
+
 describe('울기 판단 — 간단한 기준', () => {
   const ponView = (hand: string, called: string, melds: ViewSpec['melds'] = []): PlayerView => {
     const tile = looseTile(called)
@@ -54,7 +73,7 @@ describe('울기 판단 — 간단한 기준', () => {
 
   test('역패 퐁을 넘기면 다름(울어도 좋은 패)', () => {
     const view = ponView('123m456p78s55s177z', '7z')
-    expect(reviewTurn({ view, action: { seat: 0, type: 'pass' } }, 1)).toMatchObject({
+    expect(reviewTurn({ view, action: { seat: 0, type: 'pass' }, timedOut: false }, 1)).toMatchObject({
       type: 'call',
       advice: { advice: 'call', reason: 'yakuhai' },
       agrees: false,
@@ -63,7 +82,7 @@ describe('울기 판단 — 간단한 기준', () => {
 
   test('울지 않은 손의 보통 패 퐁은 넘기는 편을 권한다', () => {
     const view = ponView('1239m456p78s55s17z', '5s')
-    expect(reviewTurn({ view, action: { seat: 0, type: 'pass' } }, 1)).toMatchObject({
+    expect(reviewTurn({ view, action: { seat: 0, type: 'pass' }, timedOut: false }, 1)).toMatchObject({
       advice: { advice: 'pass', reason: 'keepMenzen' },
       agrees: true,
     })
@@ -71,7 +90,7 @@ describe('울기 판단 — 간단한 기준', () => {
 
   test('이미 운 손이면 평가하지 않는다', () => {
     const view = ponView('9m456p78s55s17z', '5s', [{ type: 'chi', tiles: '123m', from: 3 }])
-    expect(reviewTurn({ view, action: { seat: 0, type: 'pass' } }, 1)).toMatchObject({ advice: { advice: null }, agrees: null })
+    expect(reviewTurn({ view, action: { seat: 0, type: 'pass' }, timedOut: false }, 1)).toMatchObject({ advice: { advice: null }, agrees: null })
   })
 })
 
@@ -129,8 +148,15 @@ describe('reviewRound — 한 국 전체', () => {
     expect(taken).toMatchObject({ judged: 1, agreed: 1, mistakes: [] })
     const view = decisions[0]?.view
     if (view?.drawn == null) throw new Error('쯔모패가 없습니다')
-    const skipped: Decision = { view, action: { seat: 0, type: 'discard', tileId: view.drawn.id, riichi: false } }
+    const skipped: Decision = { view, action: { seat: 0, type: 'discard', tileId: view.drawn.id, riichi: false }, timedOut: false }
     expect(reviewRound({ index: 0, decisions: [skipped], end: matchWith(end) })?.mistakes).toEqual([{ type: 'missedWin', turn: 1 }])
+  })
+
+  test('시간 초과로 자동 처리된 방총 타패는 큰 실수로 짚지 않는다', () => {
+    const [first, last] = withoutGenbutsu('9p')
+    if (first === undefined || last === undefined) throw new Error('결정이 둘이 아닙니다')
+    const review = reviewRound({ index: 0, decisions: [first, { ...last, timedOut: true }], end: matchWith(dealInToRiichi().end) })
+    expect(review?.mistakes.filter((mistake) => mistake.type.startsWith('dealIn'))).toEqual([])
   })
 
   test('끝나지 않은 국은 복기하지 않는다', () => {

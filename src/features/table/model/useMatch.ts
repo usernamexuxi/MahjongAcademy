@@ -14,6 +14,8 @@ export interface MatchControls {
   match: MatchState
   view: PlayerView
   act(action: RoundAction): void
+  /** 시간 제한이 다 되어 대신 하는 행동. 복기에 「시간 초과로 자동 처리」로 남는다. */
+  actOnTimeout(action: RoundAction): void
   proceed(): void
   /** 오라스 화료중지 선택(사람이 친일 때). end 면 대국을 끝낸다. 국을 아직 넘기지 않았으면 넘긴 뒤 고른다. */
   chooseStop(end: boolean): void
@@ -35,13 +37,15 @@ export function useMatch(options: MatchOptions): MatchControls {
 
   const view = useMemo(() => toPlayerView(match.round, HUMAN_SEAT), [match.round])
   const recorder = useMatchRecorder()
-  const act = useCallback(
-    (action: RoundAction) => {
-      recorder.decide(match, { view, action })
+  const decide = useCallback(
+    (action: RoundAction, timedOut: boolean) => {
+      recorder.decide(match, { view, action, timedOut })
       applyFrom(match.round, action)
     },
     [applyFrom, match, view, recorder],
   )
+  const act = useCallback((action: RoundAction) => decide(action, false), [decide])
+  const actOnTimeout = useCallback((action: RoundAction) => decide(action, true), [decide])
   useEffect(() => {
     if (match.round.phase === 'ended') recorder.endRound(match)
   }, [match, recorder])
@@ -54,5 +58,5 @@ export function useMatch(options: MatchOptions): MatchControls {
     [match],
   )
 
-  return { match, view, act, proceed, chooseStop, aiStatus, retryAi, record: recorder.current }
+  return { match, view, act, actOnTimeout, proceed, chooseStop, aiStatus, retryAi, record: recorder.current }
 }

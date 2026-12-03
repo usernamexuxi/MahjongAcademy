@@ -40,7 +40,7 @@ function dealInAgainst(last: DiscardTurn, riichiSeat: Seat): Mistake | null {
 function dealInMistake(turns: readonly TurnReview[], end: RoundState): Mistake | null {
   const last = lastDiscard(turns)
   const result = end.result
-  if (last === null || result?.type !== 'win' || end.lastDiscard?.tile.id !== last.tile.id) return null
+  if (last === null || last.decision.timedOut || result?.type !== 'win' || end.lastDiscard?.tile.id !== last.tile.id) return null
   const { view } = last.decision
   for (const win of result.wins) {
     if (win.from !== view.seat || view.riichi[win.seat] === 'none') continue

@@ -6,7 +6,7 @@ import type { TurnReview } from '../model/reviewTypes'
 import styles from './Review.module.css'
 import { TurnDetail } from './TurnDetail'
 
-const JUMP_CLASS = { same: styles.jumpSame, different: styles.jumpDifferent, unjudged: styles.jumpUnjudged }
+const JUMP_CLASS = { same: styles.jumpSame, different: styles.jumpDifferent, unjudged: styles.jumpUnjudged, timedOut: styles.jumpUnjudged }
 
 /** 내 차례를 한 칸씩(이전·다음) 또는 번호로 바로 오간다. */
 export function TurnStepper({ turns }: { turns: readonly TurnReview[] }) {

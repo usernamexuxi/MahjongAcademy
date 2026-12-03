@@ -52,7 +52,7 @@ interface TableScreenProps {
 }
 
 export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
-  const { match, view, act, proceed, chooseStop, aiStatus, retryAi, record } = useMatch(options)
+  const { match, view, act, actOnTimeout, proceed, chooseStop, aiStatus, retryAi, record } = useMatch(options)
   const [reviewing, setReviewing] = useState(false)
   // 국이 끝났을 때만 만든다. 다음 걸음을 미리 보는 판정은 끝난 국에서만 할 수 있다.
   const endControls = (): RoundEndControls => ({
@@ -68,7 +68,7 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
   const quiz = useScoreQuiz(match, rules, options.hints)
   const bubbles = useCallBubbles(view)
   const dangers = useMemo(() => (options.showDanger ? dangerMarks(view) : null), [options.showDanger, view])
-  const secondsLeft = useTurnTimer(view, act, options.timeLimit)
+  const secondsLeft = useTurnTimer(view, actOnTimeout, options.timeLimit)
   const personalities = useMemo(() => seatPersonalityNames(options), [options])
   const round = match.round
   const highlightId = view.callTarget?.tile.id ?? null

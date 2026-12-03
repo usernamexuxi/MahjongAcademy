@@ -7,7 +7,7 @@ import { turnLines, verdictOf } from '../model/reviewLines'
 import type { TurnReview } from '../model/reviewTypes'
 import styles from './Review.module.css'
 
-const VERDICT_CLASS = { same: styles.same, different: styles.different, unjudged: styles.unjudged }
+const VERDICT_CLASS = { same: styles.same, different: styles.different, unjudged: styles.unjudged, timedOut: styles.unjudged }
 
 const ROLE_LABEL = { set: ko.teach.handGroups.set, pair: ko.teach.handGroups.pair, rest: null }
 

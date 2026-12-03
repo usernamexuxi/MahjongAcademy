@@ -12,6 +12,8 @@ import type { CoachAdvice } from '../../teach'
 export interface Decision {
   view: PlayerView
   action: RoundAction
+  /** 시간 제한이 다 되어 화면이 대신 한 행동. 내 판단이 아니라 평가·실수에서 뺀다. */
+  timedOut: boolean
 }
 
 export interface RoundRecord {

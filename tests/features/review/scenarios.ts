@@ -13,7 +13,7 @@ function decide(state: RoundState, notation: string, riichi = false): { decision
   const next = discardKind(state, notation, riichi)
   const action = next.log[next.log.length - 1]
   if (action === undefined) throw new Error('행동 기록이 없습니다')
-  return { decision: { view, action }, next }
+  return { decision: { view, action, timedOut: false }, next }
 }
 
 /**
@@ -38,5 +38,5 @@ export function dealInToRiichi(): { decisions: Decision[]; end: RoundState } {
 export function tsumoAtStart(): { decisions: Decision[]; end: RoundState } {
   const start = startRound({ hands: { 0: ITTSU_WAIT_14P, 1: NOTEN_B, 2: NOTEN_C, 3: NOTEN_D }, draws: '1p', rules: NO_RED_RULES })
   const action: RoundAction = { seat: 0, type: 'tsumo' }
-  return { decisions: [{ view: toPlayerView(start, 0), action }], end: act(start, action) }
+  return { decisions: [{ view: toPlayerView(start, 0), action, timedOut: false }], end: act(start, action) }
 }

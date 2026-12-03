@@ -27,6 +27,7 @@ export function roundTitle(end: MatchState): string {
 export type Verdict = keyof typeof r.verdict
 
 export function verdictOf(turn: TurnReview): Verdict {
+  if (turn.decision.timedOut) return 'timedOut'
   if (turn.agrees === null) return 'unjudged'
   return turn.agrees ? 'same' : 'different'
 }
@@ -55,7 +56,8 @@ function callLines(turn: Extract<TurnReview, { type: 'call' }>): string[] {
 
 /** 한 차례의 풀이 문장. */
 export function turnLines(turn: TurnReview): string[] {
-  return turn.type === 'discard' ? discardLines(turn) : callLines(turn)
+  const lines = turn.type === 'discard' ? discardLines(turn) : callLines(turn)
+  return turn.decision.timedOut ? [r.timedOutNote, ...lines] : lines
 }
 
 export function mistakeLine(mistake: Mistake): string {

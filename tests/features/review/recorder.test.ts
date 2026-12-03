@@ -23,7 +23,7 @@ function choiceView(): PlayerView {
 function discardOf(view: PlayerView): Decision {
   const action = view.legal[0]
   if (action === undefined) throw new Error('고를 행동이 없습니다')
-  return { view, action }
+  return { view, action, timedOut: false }
 }
 
 describe('recordDecision — 내 선택을 국마다 모은다', () => {

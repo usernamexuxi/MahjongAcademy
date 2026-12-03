@@ -20,7 +20,7 @@ function reviewDiscard(decision: Decision, action: DiscardAction, number: number
     advice,
     mine: outlookAfter(view, tile),
     best: advice === null ? null : adviceOutlook(advice),
-    agrees: advice === null ? null : advice.equallyGood.includes(tile.kind),
+    agrees: advice === null || decision.timedOut ? null : advice.equallyGood.includes(tile.kind),
   }
 }
 
@@ -29,10 +29,11 @@ export function reviewTurn(decision: Decision, number: number): TurnReview {
   const { view, action } = decision
   if (action.type === 'discard' && !canWin(view)) return reviewDiscard(decision, action, number)
   const advice = callAdvice(view)
-  return { type: 'call', number, decision, advice, agrees: followsCallAdvice(advice, action) }
+  return { type: 'call', number, decision, advice, agrees: decision.timedOut ? null : followsCallAdvice(advice, action) }
 }
 
 function mistakeOf(turn: TurnReview): Mistake | null {
+  if (turn.decision.timedOut) return null
   if (turn.type === 'call') return turn.advice.advice === 'win' && turn.agrees === false ? { type: 'missedWin', turn: turn.number } : null
   if (turn.best === null || turn.mine.shanten <= turn.best.shanten) return null
   return { type: 'shantenLoss', turn: turn.number, mine: turn.mine.shanten, best: turn.best.shanten }
