@@ -52,6 +52,16 @@ export const teach = {
   },
   riichi:
     '리치(立直): 1000점을 걸고 텐파이를 선언해요. 좋은 점: 역이 1판 생기고 뒷도라도 봐요. 나쁜 점: 그 뒤로는 손을 바꿀 수 없고 뽑은 패를 그대로 버려야 해요.',
+  /** 자리 이름 + 주격 조사. 받침 유무가 자리마다 달라 문장마다 붙이지 않고 미리 만들어 둔다(자리 번호 순). */
+  subjects: ['내가', '하가(下家)가', '대면(対面)이', '상가(上家)가'],
+  called: {
+    chi: (who: string, fromWho: string, tile: string) => `${who} 치(吃)했어요: ${fromWho} 버린 ${tile} + 손패 2장 → 앞면으로 놓인 3장(슌쯔)`,
+    pon: (who: string, fromWho: string, tile: string) => `${who} 퐁(碰)했어요: ${fromWho} 버린 ${tile} + 손패 2장 → 앞면으로 놓인 같은 패 3장(커쯔)`,
+    daiminkan: (who: string, fromWho: string, tile: string) => `${who} 깡(槓)했어요: ${fromWho} 버린 ${tile} + 손패 3장 → 앞면으로 놓인 4장`,
+    ankan: (who: string, tile: string) => `${who} 안깡(暗槓)했어요: 손에 4장 모인 ${tile} → 따로 내놓은 4장(멘젠은 그대로)`,
+    kakan: (who: string, tile: string) => `${who} 가깡(加槓)했어요: 퐁해 둔 ${tile}에 4번째 장을 더했어요`,
+    riichi: (who: string) => `${who} 리치(立直)했어요: 텐파이를 선언했어요. 그 사람의 대기패를 버리면 론당할 수 있어요.`,
+  },
   dora: '도라(ドラ)는 가진 장수만큼 점수(판)를 올려 주지만 역은 아니에요. 도라만으로는 화료할 수 없어요.',
   suits: { m: '만', p: '통', s: '삭' },
   result: teachResult,

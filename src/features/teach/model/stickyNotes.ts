@@ -3,6 +3,7 @@ import type { Seat } from '../../../engine/game/types'
 import type { PlayerView } from '../../../engine/game/view'
 import type { RuleSet } from '../../../engine/rules/ruleset'
 import type { Tile } from '../../../engine/tiles/tile'
+import { newCallEvents } from '../../../shared/lib/callEvents'
 import { cantRonNotes, cantTsumoNotes } from './cantWin'
 import { ownMelds } from './handState'
 import { chiOnlyNotes, tenpaiNotes } from './turnNotes'
@@ -42,7 +43,19 @@ function otherDiscardNotes(view: PlayerView, rules: RuleSet, event: DiscardEvent
  * 바꿀 일이 없으면 null(앞의 설명을 그대로 둔다). 내 쯔모·내 타패·내 울음은 언제나 설명을 갈아 끼우고,
  * 남의 타패는 할 말이 있을 때만 갈아 끼운다 — 텐파이 설명이 다음 사람의 타패에 곧바로 지워지지 않게 하려고.
  */
-export function stickyNotes(prev: PlayerView | null, view: PlayerView, rules: RuleSet): TeachNote[] | null {
+interface StickyInput {
+  prev: PlayerView | null
+  view: PlayerView
+  rules: RuleSet
+  /** 지금 떠 있는 설명. 남의 울음·리치 알림은 이것에 덧붙인다. */
+  current: readonly TeachNote[]
+}
+
+function callNotes(prev: PlayerView, view: PlayerView): TeachNote[] {
+  return newCallEvents(prev, view).map((event) => ({ type: 'called', event }))
+}
+
+export function stickyNotes({ prev, view, rules, current }: StickyInput): TeachNote[] | null {
   if (prev === null || isNewRound(prev, view)) {
     return view.drawn === null ? [{ type: 'dora' }] : ownDrawNotes(view, rules)
   }
@@ -53,6 +66,8 @@ export function stickyNotes(prev: PlayerView | null, view: PlayerView, rules: Ru
   const drew = drewNow(prev, view)
   if (drew) notes.push(...ownDrawNotes(view, rules))
   const called = ownMelds(view).length > ownMelds(prev).length
-  if (discarded || drew || called) return notes
-  return notes.length > 0 ? notes : null
+  const calls = callNotes(prev, view)
+  if (discarded || drew || called || notes.length > 0) return [...notes, ...calls]
+  // 남의 울음·리치만 있었으면 지금 설명(텐파이 등)은 남기고 앞의 알림만 새 알림으로 바꾼다.
+  return calls.length > 0 ? [...current.filter((note) => note.type !== 'called'), ...calls] : null
 }

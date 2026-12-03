@@ -1,0 +1,41 @@
+/* 판 위에 겹쳐 띄우되 클릭은 아래로 통과시킨다(손패·버튼을 가리지 않게). */
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.bubble {
+  position: absolute;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-1);
+  background: var(--color-panel);
+  color: var(--color-accent);
+  font-size: var(--font-size-4);
+  font-weight: 700;
+}
+
+.me {
+  bottom: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.right {
+  top: 45%;
+  right: 12%;
+}
+
+.top {
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.left {
+  top: 45%;
+  left: 12%;
+}

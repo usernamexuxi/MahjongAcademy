@@ -1,5 +1,6 @@
 import { numberOf, suitOf, type TileKind } from '../../../engine/tiles/tile'
 import { ko } from '../../../shared/i18n/ko'
+import type { CallEvent } from '../../../shared/lib/callEvents'
 import type { CallOption, FuritenCause, NoYakuReason, TeachNote, WaitOutlook } from './types'
 
 const t = ko.teach
@@ -71,6 +72,27 @@ function tenpaiLines(note: Extract<TeachNote, { type: 'tenpai' }>): string[] {
   return lines
 }
 
+function subject(seat: number): string {
+  const name = t.subjects[seat]
+  if (name === undefined) throw new Error(`자리 번호가 범위를 벗어났습니다: ${seat}`)
+  return name
+}
+
+function calledLine(event: CallEvent): string {
+  const who = subject(event.seat)
+  switch (event.type) {
+    case 'chi':
+    case 'pon':
+    case 'daiminkan':
+      return t.called[event.type](who, subject(event.from), ko.tile(event.tile))
+    case 'ankan':
+    case 'kakan':
+      return t.called[event.type](who, ko.tile(event.tile))
+    case 'riichi':
+      return t.called.riichi(who)
+  }
+}
+
 /** 설명 하나를 화면에 적을 줄들로. 첫 줄이 요점이고 나머지는 이유다. */
 export function teachLines(note: TeachNote): string[] {
   switch (note.type) {
@@ -94,5 +116,7 @@ export function teachLines(note: TeachNote): string[] {
       return [t.riichi]
     case 'dora':
       return [t.dora]
+    case 'called':
+      return [calledLine(note.event)]
   }
 }

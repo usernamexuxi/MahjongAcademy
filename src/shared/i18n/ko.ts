@@ -111,6 +111,8 @@ const table = {
   wallRemaining: '남은 패',
   doraIndicators: '도라 표시패(ドラ表示牌)',
   doraIs: (names: string) => `도라: ${names}`,
+  /** 누가 울거나 리치하면 그 자리 곁에 잠깐 띄우는 말. */
+  callBubble: { chi: '치(吃)!', pon: '퐁(碰)!', kan: '깡(槓)!', riichi: '리치(立直)!' },
   riichiMark: '리치 중',
   red: '빨강',
   chooseRiichiDiscard: '리치하고 버릴 패를 고르세요',

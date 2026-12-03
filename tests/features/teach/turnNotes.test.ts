@@ -3,6 +3,7 @@ import type { PlayerView } from '../../../src/engine/game/view'
 import { STANDARD_RULES } from '../../../src/engine/rules/ruleset'
 import { stickyNotes } from '../../../src/features/teach/model/stickyNotes'
 import { chiOnlyNotes, tenpaiNotes } from '../../../src/features/teach/model/turnNotes'
+import type { TeachNote } from '../../../src/features/teach/model/types'
 import { kindOf, looseTile, makeView } from './viewHelpers'
 
 /** 34m 이 있어 2m·5m 을 치면 샹텐이 줄어드는 손. */
@@ -71,23 +72,32 @@ describe('stickyNotes — 언제 설명을 갈아 끼우나', () => {
   const start = makeView({ hand: TANYAO_WAIT, ponds: { 0: '1z' } })
 
   test('처음 화면에는 도라 설명', () => {
-    expect(stickyNotes(null, start, STANDARD_RULES)).toEqual([{ type: 'dora' }])
+    expect(stickyNotes({ prev: null, view: start, rules: STANDARD_RULES, current: [] })).toEqual([{ type: 'dora' }])
   })
 
   test('내가 버리면 텐파이 설명으로 바꾼다', () => {
-    expect(stickyNotes(start, withDiscard(start, 0, '7z'), STANDARD_RULES)?.[0]).toMatchObject({ type: 'tenpai' })
+    expect(stickyNotes({ prev: start, view: withDiscard(start, 0, '7z'), rules: STANDARD_RULES, current: [] })?.[0]).toMatchObject({ type: 'tenpai' })
   })
 
   test('남의 타패로 할 말이 없으면 null(앞의 설명 유지), 대기패인데 막혔으면 그 이유', () => {
-    expect(stickyNotes(start, withDiscard(start, 1, '7z'), STANDARD_RULES)).toBeNull()
-    expect(stickyNotes(start, withDiscard(start, 2, '3m'), STANDARD_RULES)).toEqual([
+    expect(stickyNotes({ prev: start, view: withDiscard(start, 1, '7z'), rules: STANDARD_RULES, current: [] })).toBeNull()
+    expect(stickyNotes({ prev: start, view: withDiscard(start, 2, '3m'), rules: STANDARD_RULES, current: [] })).toEqual([
       { type: 'furiten', tile: kindOf('3m'), cause: { type: 'passed' } },
+    ])
+  })
+
+  test('남이 리치하면 지금 설명(텐파이)을 남기고 리치 알림을 덧붙인다', () => {
+    const tenpai: TeachNote = { type: 'tenpai', waits: [], riichiHelps: false, furiten: [] }
+    const riichi: PlayerView = { ...start, riichi: { ...start.riichi, 2: 'riichi' } }
+    expect(stickyNotes({ prev: start, view: riichi, rules: STANDARD_RULES, current: [tenpai] })).toEqual([
+      tenpai,
+      { type: 'called', event: { type: 'riichi', seat: 2 } },
     ])
   })
 
   test('내가 쯔모하면 언제나 갈아 끼운다(할 말이 없으면 비운다)', () => {
     const drawn = looseTile('7z', 1)
     const next: PlayerView = { ...start, hand: [...start.hand, drawn], drawn }
-    expect(stickyNotes(start, next, STANDARD_RULES)).toEqual([])
+    expect(stickyNotes({ prev: start, view: next, rules: STANDARD_RULES, current: [] })).toEqual([])
   })
 })

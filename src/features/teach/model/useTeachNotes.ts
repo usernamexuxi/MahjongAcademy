@@ -9,13 +9,14 @@ import type { TeachNote } from './types'
 const PRIORITY: Record<TeachNote['type'], number> = {
   noYaku: 0,
   furiten: 1,
-  chiOnlyFromKami: 2,
-  option: 3,
-  callBreaksMenzen: 4,
-  callLosesYaku: 5,
-  riichi: 6,
-  tenpai: 7,
-  dora: 8,
+  called: 2,
+  chiOnlyFromKami: 3,
+  option: 4,
+  callBreaksMenzen: 5,
+  callLosesYaku: 6,
+  riichi: 7,
+  tenpai: 8,
+  dora: 9,
 }
 
 export function orderNotes(notes: readonly TeachNote[]): TeachNote[] {
@@ -34,11 +35,11 @@ interface Tracked {
 export function useTeachNotes(view: PlayerView, rules: RuleSet, enabled: boolean): TeachNote[] {
   const [tracked, setTracked] = useState<Tracked>(() => ({
     view,
-    sticky: enabled ? (stickyNotes(null, view, rules) ?? []) : [],
+    sticky: enabled ? (stickyNotes({ prev: null, view, rules, current: [] }) ?? []) : [],
   }))
   // 뷰가 바뀐 렌더에서 바로 이전 뷰와 비교한다(렌더 중 상태 조정). effect 로 하면 한 박자 늦게 그려진다.
   if (enabled && tracked.view !== view) {
-    const next = stickyNotes(tracked.view, view, rules)
+    const next = stickyNotes({ prev: tracked.view, view, rules, current: tracked.sticky })
     setTracked({ view, sticky: next ?? tracked.sticky })
   }
   if (!enabled) return []

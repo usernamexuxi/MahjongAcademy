@@ -6,11 +6,13 @@ import { toRuleSet, type MatchOptions } from '../../home'
 import { DrawDialog, WinDialog, type RoundEndControls } from '../../result'
 import { TeachPanel, useTeachNotes } from '../../teach'
 import { actionChoices } from '../model/actionChoices'
+import { useCallBubbles } from '../model/callBubbles'
 import { finishedMatch, roundEndStep } from '../model/roundEnd'
 import { useHandChoices } from '../model/useHandChoices'
 import { useMatch } from '../model/useMatch'
 import { ActionBar } from './ActionBar'
 import { AiStatusNotice } from './AiStatusNotice'
+import { CallBubbles } from './CallBubbles'
 import { CenterPanel } from './CenterPanel'
 import { HandView } from './HandView'
 import { OpponentSeat, type OpponentSeatNumber } from './OpponentSeat'
@@ -55,6 +57,7 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
   })
   const hand = useHandChoices(view, act)
   const teachNotes = useTeachNotes(view, toRuleSet(options), options.teach)
+  const bubbles = useCallBubbles(view)
   const round = match.round
   const highlightId = view.callTarget?.tile.id ?? null
 
@@ -84,6 +87,7 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
         <MeldRow melds={view.melds[view.seat]} size="md" />
       </section>
       <TeachPanel notes={teachNotes} />
+      <CallBubbles bubbles={bubbles} />
       <footer className={styles.footer}>
         <ActionBar choices={actionChoices(view)} hand={hand} onAct={act} />
         <AiStatusNotice status={aiStatus} onRetry={retryAi} />
