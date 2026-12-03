@@ -8,6 +8,8 @@ import { LESSON_SETS } from '../../../src/features/tutorial/content/lessonSets'
 import type { Example, LessonPage, Question, WinCase, WinExample } from '../../../src/features/tutorial/content/types'
 import { callVerdict } from '../../../src/features/tutorial/model/callJudge'
 import { buttonFor } from '../../../src/features/tutorial/model/buttonJudge'
+import { doraFor } from '../../../src/features/tutorial/model/doraJudge'
+import { firstCall } from '../../../src/features/tutorial/model/priorityJudge'
 import { canRon } from '../../../src/features/tutorial/model/furitenJudge'
 import { handCountAt, nextTurnDirection } from '../../../src/features/tutorial/model/flowJudge'
 import {
@@ -71,6 +73,7 @@ describe('설명 장의 예시 패 주장', () => {
       expect(chiitoiOrKokushi(example.tiles)).toBe(false)
     }
     if (claim.type === 'waits') expect(waitsOf(example.tiles)).toEqual(sortedKinds(claim.waits))
+    if (claim.type === 'dora') expect(doraFor(example.tiles)).toBe(kinds(claim.dora)[0])
   })
 })
 
@@ -150,6 +153,17 @@ describe('문제의 정답 주장', () => {
       case 'button':
         expect(buttonFor(question.scene)).toBe(question.claim)
         expect(question.choices).toContain(question.claim)
+        expect(new Set(question.choices).size).toBe(question.choices.length)
+        return
+      case 'dora': {
+        const choices = kinds(question.choices)
+        expect(doraFor(question.indicator)).toBe(kinds(question.claim)[0])
+        expect(choices).toContain(kinds(question.claim)[0])
+        expect(new Set(choices).size).toBe(choices.length)
+        return
+      }
+      case 'priority':
+        expect(firstCall(question.choices)).toBe(question.claim)
         expect(new Set(question.choices).size).toBe(question.choices.length)
     }
   })

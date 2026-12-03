@@ -1,6 +1,7 @@
 import { parseKinds } from '../../../engine/tiles/notation'
 import { ko } from '../../../shared/i18n/ko'
 import type { Example, ExplainPage } from '../content/types'
+import { doraFor } from '../model/doraJudge'
 import { completeDecomposition, setClaimOf, waitsOf } from '../model/judge'
 import { DecompositionView } from './parts/DecompositionView'
 import { TableMap } from './parts/TableMap'
@@ -34,6 +35,7 @@ function ExampleView({ example }: { example: Example }) {
       {claim.type === 'set' && <SetLabel notation={example.tiles} />}
       {claim.type === 'complete' && <CompleteExample notation={example.tiles} />}
       {claim.type === 'waits' && <WaitsExample notation={example.tiles} />}
+      {claim.type === 'dora' && <DoraExample indicator={example.tiles} />}
     </div>
   )
 }
@@ -55,6 +57,16 @@ function WaitsExample({ notation }: { notation: string }) {
     <>
       <p>{ko.tutorial.waitsList(waits.map((kind) => ko.tile(kind)).join(', '))}</p>
       <KindRow kinds={waits} />
+    </>
+  )
+}
+
+function DoraExample({ indicator }: { indicator: string }) {
+  const dora = doraFor(indicator)
+  return (
+    <>
+      <p>{ko.tutorial.lessons.dora.is(ko.tile(dora))}</p>
+      <KindRow kinds={[dora]} />
     </>
   )
 }

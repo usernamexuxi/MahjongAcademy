@@ -17,7 +17,8 @@ const CHI_SHAPES: readonly (readonly [number, number])[] = [
 ]
 const SUJI_GAP = 3
 const KAN_FROM_HAND = 3
-const PRIORITY: readonly RoundAction['type'][][] = [['ron'], ['pon', 'daiminkan'], ['chi']]
+/** 한 타패에 선언이 겹치면 앞 묶음이 이긴다(론 > 퐁·대명깡 > 치). */
+export const PRIORITY: readonly RoundAction['type'][][] = [['ron'], ['pon', 'daiminkan'], ['chi']]
 
 function shifted(kind: TileKind, offset: number): TileKind | null {
   if (isHonor(kind)) return null

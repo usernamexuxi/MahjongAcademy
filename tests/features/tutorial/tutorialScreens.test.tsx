@@ -8,7 +8,6 @@ import { canGoNext, canGoPrev, nextProgress, prevProgress, START_PROGRESS } from
 import { CallResult, FuritenResult, YakuResult } from '../../../src/features/tutorial/ui/questions/level2Results'
 import { HandCountResult, NextTurnResult } from '../../../src/features/tutorial/ui/questions/flowResults'
 import { TableMap } from '../../../src/features/tutorial/ui/parts/TableMap'
-import { screenLesson } from '../../../src/features/tutorial/content/screenLesson'
 import { ExplainView } from '../../../src/features/tutorial/ui/ExplainView'
 import { LessonView } from '../../../src/features/tutorial/ui/LessonView'
 import { PageView } from '../../../src/features/tutorial/ui/PageView'
@@ -181,7 +180,7 @@ describe('정답 풀이(엔진이 구한 답을 보여 준다)', () => {
   })
 })
 
-describe('2단계 문제 첫 화면', () => {
+describe('울기·역·후리텐 문제 첫 화면', () => {
   test('울기: 버린 사람 방향과 할 수 있다/없다 버튼', () => {
     const html = renderToStaticMarkup(<PageView page={questionOf('call', 'q-chi-across')} onAnswered={noop} />)
     expect(html).toContain(t.prompts.call(t.callName.chi))
@@ -212,14 +211,14 @@ describe('2단계 문제 첫 화면', () => {
   })
 })
 
-describe('2단계 풀이(엔진이 구한 답)', () => {
+describe('울기·역·후리텐 풀이(엔진이 구한 답)', () => {
   test('울기: 못 하는 이유', () => {
     expect(renderToStaticMarkup(<CallResult question={questionOf('call', 'q-chi-across')} />)).toContain(t.callWhy.chiOnlyFromLeft)
-    expect(renderToStaticMarkup(<CallResult question={questionOf('call', 'q-chi-honor')} />)).toContain(t.callWhy.noRun)
+    expect(renderToStaticMarkup(<CallResult question={questionOf('call', 'q-kan')} />)).toContain(t.callWhy.needTriplet)
   })
 
   test('역: 없으면 화료 불가, 있으면 역 이름', () => {
-    expect(renderToStaticMarkup(<YakuResult scene={questionOf('canWin', 'q-closed-ron').win} />)).toContain(t.noYakuResult)
+    expect(renderToStaticMarkup(<YakuResult scene={questionOf('canWin', 'q-no-riichi').win} />)).toContain(t.noYakuResult)
     const html = renderToStaticMarkup(<YakuResult scene={questionOf('pickYaku', 'q-iipeikou').win} />)
     for (const id of ['riichi', 'tanyao', 'pinfu', 'iipeikou'] as const) expect(html).toContain(t.basicYaku[id])
     expect(html).not.toContain(t.basicYaku.menzenTsumo)
@@ -255,9 +254,9 @@ describe('한 판의 흐름 문제', () => {
 })
 
 describe('화면 보는 법(실제 대국 화면과 같은 문구)', () => {
-  const allText = screenLesson.pages.flatMap((page) => (page.kind === 'explain' ? [page.text] : [])).join(' ')
+  const allText = LESSON_SETS[1].flatMap((lesson) => lesson.pages.flatMap((page) => (page.kind === 'explain' ? [page.text] : []))).join(' ')
 
-  test('설명은 대국 화면의 버튼 이름을 그대로 쓴다', () => {
+  test('1단계 설명은 대국 화면의 버튼 이름을 그대로 쓴다', () => {
     const labels = [ko.action.chi, ko.action.pon, ko.action.kan, ko.action.ron, ko.action.tsumo, ko.action.riichi, ko.action.pass]
     for (const label of [...labels, ko.result.nextRound]) expect(allText).toContain(`「${label}」`)
   })
@@ -273,5 +272,26 @@ describe('화면 보는 법(실제 대국 화면과 같은 문구)', () => {
     const html = renderToStaticMarkup(<PageView page={questionOf('button', 'q-decline')} onAnswered={noop} />)
     for (const label of [ko.action.pon, ko.action.pass, ko.action.ron]) expect(html).toContain(`>${label}</button>`)
     expect(renderToStaticMarkup(<CallResult question={questionOf('call', 'q-pon-one')} />)).toContain(t.callWhy.needPair)
+  })
+})
+
+describe('도라·선언 순서 문제', () => {
+  test('도라: 표시패와 보기 패, 풀이는 엔진이 구한 도라', () => {
+    const question = questionOf('dora', 'q-9s')
+    const html = renderToStaticMarkup(<PageView page={question} onAnswered={noop} />)
+    expect(html).toContain(t.doraPrompt)
+    expect(html).toContain(t.indicator)
+    expect(html.split('aria-pressed="false"').length - 1).toBe(parseKinds(question.choices).length)
+  })
+
+  test('도라 예시는 표시패 다음 패를 보여 준다(북 → 동)', () => {
+    const page = LESSON_SETS[1].flatMap((lesson) => [...lesson.pages]).find((p) => p.kind === 'explain' && p.id === 'wind')
+    if (page?.kind !== 'explain') throw new Error('바람패 도라 설명이 없습니다')
+    expect(renderToStaticMarkup(<ExplainView page={page} />)).toContain(t.lessons.dora.is(ko.tile(parseKinds('1z')[0] ?? -1)))
+  })
+
+  test('선언 순서: 실제 버튼 이름의 보기', () => {
+    const html = renderToStaticMarkup(<PageView page={questionOf('priority', 'q-priority')} onAnswered={noop} />)
+    for (const label of [ko.action.chi, ko.action.pon, ko.action.ron]) expect(html).toContain(`>${label}</button>`)
   })
 })

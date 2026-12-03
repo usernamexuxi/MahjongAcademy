@@ -3,27 +3,7 @@ import type { Lesson } from './types'
 
 const text = ko.tutorial.level2Lessons
 
-// 화료 장면은 기본 역 6개 밖의 역이 붙지 않게 골랐다. 정답은 엔진이 구하고, 시험이 주장과 대조한다.
-
-const CALL_HAND = '34m678p234s55z999s'
-
-const calls: Lesson = {
-  id: 'calls',
-  title: text.calls.title,
-  summary: text.calls.summary,
-  pages: [
-    { kind: 'explain', id: 'intro', text: text.calls.intro },
-    { kind: 'explain', id: 'chi', text: text.calls.chi, example: { tiles: '345m', claim: { type: 'set', set: 'shuntsu' } } },
-    { kind: 'explain', id: 'pon', text: text.calls.pon, example: { tiles: '777p', claim: { type: 'set', set: 'koutsu' } } },
-    { kind: 'explain', id: 'kan', text: text.calls.kan, example: { tiles: '9999s', claim: { type: 'tiles' } } },
-    { kind: 'explain', id: 'menzen', text: text.calls.menzen },
-    { kind: 'call', id: 'q-chi-left', hand: CALL_HAND, tile: '5m', from: 'left', call: 'chi', claimCan: true },
-    { kind: 'call', id: 'q-chi-across', hand: CALL_HAND, tile: '5m', from: 'across', call: 'chi', claimCan: false },
-    { kind: 'call', id: 'q-pon-right', hand: CALL_HAND, tile: '5z', from: 'right', call: 'pon', claimCan: true },
-    { kind: 'call', id: 'q-chi-honor', hand: CALL_HAND, tile: '5z', from: 'left', call: 'chi', claimCan: false },
-    { kind: 'call', id: 'q-kan-across', hand: CALL_HAND, tile: '9s', from: 'across', call: 'kan', claimCan: true },
-  ],
-}
+// 울기·론 타이밍·역 맛보기는 1단계에서 배운다. 화료 장면은 기본 역 6개 밖의 역이 붙지 않게 골랐다. 정답은 엔진이 구하고, 시험이 주장과 대조한다.
 
 const NO_YAKU_CLOSED = '123m456p79s234s55p'
 
@@ -50,8 +30,12 @@ const noYaku: Lesson = {
       win: { hand: '456m78s345s99m', melds: [{ type: 'pon', tiles: '111p' }], winTile: '6s', tsumo: false, riichi: false },
       claimCanWin: false,
     },
-    { kind: 'canWin', id: 'q-closed-ron', win: { hand: NO_YAKU_CLOSED, winTile: '8s', tsumo: false, riichi: false }, claimCanWin: false },
-    { kind: 'canWin', id: 'q-riichi', win: { hand: NO_YAKU_CLOSED, winTile: '8s', tsumo: false, riichi: true }, claimCanWin: true },
+    {
+      kind: 'canWin',
+      id: 'q-open-tanyao',
+      win: { hand: '678m234s56s88p', melds: [{ type: 'chi', tiles: '345p' }], winTile: '7s', tsumo: false, riichi: false },
+      claimCanWin: true,
+    },
     { kind: 'canWin', id: 'q-tsumo', win: { hand: NO_YAKU_CLOSED, winTile: '8s', tsumo: true, riichi: false }, claimCanWin: true },
   ],
 }
@@ -136,4 +120,4 @@ const furiten: Lesson = {
   ],
 }
 
-export const LEVEL2_LESSONS: readonly Lesson[] = [calls, noYaku, basicYaku, furiten]
+export const LEVEL2_LESSONS: readonly Lesson[] = [noYaku, basicYaku, furiten]

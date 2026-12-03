@@ -1,6 +1,6 @@
 import { FIRST_HONOR } from '../../../../engine/hand/counts'
 import { ko } from '../../../../shared/i18n/ko'
-import { BUTTON_LABELS } from '../../content/screenLesson'
+import { BUTTON_LABELS } from '../../content/buttonLabels'
 import styles from './TableMap.module.css'
 import { TileRow } from './TileRow'
 

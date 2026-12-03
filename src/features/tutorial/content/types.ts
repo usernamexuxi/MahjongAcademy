@@ -14,6 +14,7 @@ export type ExampleClaim =
   | { type: 'set'; set: SetClaim }
   | { type: 'complete' }
   | { type: 'waits'; waits: Notation }
+  | { type: 'dora'; dora: Notation }
 
 export interface Example {
   tiles: Notation
@@ -164,6 +165,24 @@ export interface ButtonQuestion {
   claim: ButtonKey
 }
 
+export interface DoraQuestion {
+  kind: 'dora'
+  id: string
+  indicator: Notation
+  choices: Notation
+  claim: Notation
+}
+
+export type CallButton = 'chi' | 'pon' | 'ron'
+
+/** 한 타패에 선언이 겹쳤을 때 무엇이 먼저인지. */
+export interface PriorityQuestion {
+  kind: 'priority'
+  id: string
+  choices: readonly CallButton[]
+  claim: CallButton
+}
+
 export type Question =
   | NameTileQuestion
   | PickSetQuestion
@@ -177,6 +196,8 @@ export type Question =
   | HandCountQuestion
   | NextTurnQuestion
   | ButtonQuestion
+  | DoraQuestion
+  | PriorityQuestion
 
 export type LessonPage = ExplainPage | Question
 

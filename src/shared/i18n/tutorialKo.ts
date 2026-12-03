@@ -1,4 +1,5 @@
 import { level2Lessons, level2Prompts, level2Ui } from './tutorialLevel2Ko'
+import { playLessons, playUi } from './tutorialPlayKo'
 import { screenLesson } from './tutorialScreenKo'
 
 /** 1단계 튜토리얼 문구. 문장 속 수치는 엔진 상수를 받아 끼워 넣어 손으로 쓴 숫자가 어긋나지 않게 한다. */
@@ -65,6 +66,7 @@ const lessons = {
     order: '차례는 반시계 방향으로 돌아요. 내 다음은 오른쪽 사람, 하가(下家)예요. 내 앞 차례는 왼쪽 사람, 상가(上家)예요.',
     end: '누군가 화료(和了)하면 한 판이 끝나요. 아무도 화료하지 못한 채 패산이 다 떨어져도 끝나는데, 이것을 유국(流局)이라고 해요.',
   },
+  ...playLessons,
   screen: screenLesson,
 }
 
@@ -101,6 +103,7 @@ export const tutorial = {
     },
     nextTurn: '내가 패를 버리고 나면, 다음 차례는 누구일까요?',
     ...level2Prompts,
+    call: playUi.callPrompt,
   },
   tileIs: (name: string) => `이 패는 ${name}이에요.`,
   suitHint: {
@@ -148,5 +151,6 @@ export const tutorial = {
   },
   lessons,
   ...level2Ui,
+  ...playUi,
   level2Lessons,
 }

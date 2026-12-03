@@ -1,6 +1,6 @@
 import { ko } from '../../../../shared/i18n/ko'
 import buttons from '../../../../shared/ui/buttons.module.css'
-import { BUTTON_LABELS } from '../../content/screenLesson'
+import { BUTTON_LABELS } from '../../content/buttonLabels'
 import type { ButtonKey, ButtonQuestion } from '../../content/types'
 import { buttonFor } from '../../model/buttonJudge'
 import { useAnswer } from '../../model/useAnswer'

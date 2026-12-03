@@ -4,12 +4,14 @@ import { ButtonQuestionView } from './questions/ButtonQuestionView'
 import { CallQuestionView } from './questions/CallQuestionView'
 import { CanWinQuestionView } from './questions/CanWinQuestionView'
 import { CompleteQuestionView } from './questions/CompleteQuestionView'
+import { DoraQuestionView } from './questions/DoraQuestionView'
 import { FuritenQuestionView } from './questions/FuritenQuestionView'
 import { HandCountQuestionView } from './questions/HandCountQuestionView'
 import { NextTurnQuestionView } from './questions/NextTurnQuestionView'
 import { NameTileQuestionView } from './questions/NameTileQuestionView'
 import { PickSetQuestionView } from './questions/PickSetQuestionView'
 import { PickYakuQuestionView } from './questions/PickYakuQuestionView'
+import { PriorityQuestionView } from './questions/PriorityQuestionView'
 import { WaitsQuestionView } from './questions/WaitsQuestionView'
 import { WinTypeQuestionView } from './questions/WinTypeQuestionView'
 
@@ -46,5 +48,9 @@ export function PageView({ page, onAnswered }: PageViewProps) {
       return <NextTurnQuestionView question={page} onAnswered={onAnswered} />
     case 'button':
       return <ButtonQuestionView question={page} onAnswered={onAnswered} />
+    case 'dora':
+      return <DoraQuestionView question={page} onAnswered={onAnswered} />
+    case 'priority':
+      return <PriorityQuestionView question={page} onAnswered={onAnswered} />
   }
 }
