@@ -4,42 +4,24 @@ import { ko } from '../../../shared/i18n/ko'
 import { withOccurrenceKeys } from '../../../shared/lib/occurrenceKeys'
 import { TileFace } from '../../../shared/ui/tile/TileFace'
 import { winningHand } from '../model/revealedHand'
-import { explainWin, type ExplanationRow } from '../model/winExplanation'
+import { explainWin } from '../model/winExplanation'
 import styles from './Dialog.module.css'
 import { HandTiles } from './HandTiles'
+import { Rows } from './Rows'
 
 interface WinDetailProps {
   match: MatchState
   win: WinRecord
 }
 
-function headingOf(win: WinRecord): string {
+export function headingOf(win: WinRecord): string {
   const seat = ko.table.seatNames[win.seat]
   if (win.from === null) return `${seat} ${ko.result.winBy.tsumo}`
   return `${seat} ${ko.result.winBy.ron} · ${ko.result.ronFrom(ko.table.seatNames[win.from])}`
 }
 
-function Rows({ rows, total }: { rows: readonly ExplanationRow[]; total?: string }) {
-  return (
-    <dl className={styles.rows}>
-      {rows.map((row) => (
-        <div key={row.key} className={styles.row}>
-          <dt>{row.label}</dt>
-          <dd>{row.value}</dd>
-        </div>
-      ))}
-      {total !== undefined && (
-        <div className={`${styles.row} ${styles.total}`}>
-          <dt>{ko.result.fuTotal}</dt>
-          <dd>{total}</dd>
-        </div>
-      )}
-    </dl>
-  )
-}
-
 /** 뒷도라 표시패는 국이 끝나야 열리는 정보라 화료 풀이에서만 보여 준다. */
-function UraIndicators({ kinds }: { kinds: readonly number[] }) {
+export function UraIndicators({ kinds }: { kinds: readonly number[] }) {
   if (kinds.length === 0) return null
   return (
     <div className={styles.indicators}>

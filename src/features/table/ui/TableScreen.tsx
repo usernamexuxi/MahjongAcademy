@@ -39,9 +39,9 @@ interface TableScreenProps {
 }
 
 /** 국 결과 창. 화료와 유국은 보여 줄 것이 달라 창을 나눈다. */
-function RoundEndDialog({ match, controls }: { match: MatchState; controls: RoundEndControls }) {
-  if (match.round.result?.type === 'win') return <WinDialog match={match} controls={controls} />
-  return <DrawDialog match={match} controls={controls} />
+function RoundEndDialog({ match, controls, teach }: { match: MatchState; controls: RoundEndControls; teach: boolean }) {
+  if (match.round.result?.type === 'win') return <WinDialog match={match} controls={controls} teach={teach} />
+  return <DrawDialog match={match} controls={controls} teach={teach} />
 }
 
 export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
@@ -88,7 +88,7 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
         <ActionBar choices={actionChoices(view)} hand={hand} onAct={act} />
         <AiStatusNotice status={aiStatus} onRetry={retryAi} />
       </footer>
-      {round.phase === 'ended' && <RoundEndDialog match={match} controls={endControls()} />}
+      {round.phase === 'ended' && <RoundEndDialog match={match} controls={endControls()} teach={options.teach} />}
     </main>
   )
 }

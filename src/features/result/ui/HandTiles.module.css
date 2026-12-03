@@ -20,3 +20,12 @@
   margin: 0;
   font-size: var(--font-size-1);
 }
+
+.group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--font-size-1);
+}

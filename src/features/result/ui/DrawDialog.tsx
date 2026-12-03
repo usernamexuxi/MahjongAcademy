@@ -3,7 +3,9 @@ import type { MatchState } from '../../../engine/game/match'
 import { SEATS } from '../../../engine/game/roundSetup'
 import type { RoundState, Seat } from '../../../engine/game/types'
 import { ko } from '../../../shared/i18n/ko'
+import { withOccurrenceKeys } from '../../../shared/lib/occurrenceKeys'
 import { drawTitle, type DrawResult } from '../model/drawTitle'
+import { teachDraw } from '../model/teachDraw'
 import { revealedHand } from '../model/revealedHand'
 import { DeltaList } from './DeltaList'
 import styles from './Dialog.module.css'
@@ -13,6 +15,8 @@ import { RoundEndActions, type RoundEndControls } from './RoundEndActions'
 interface DrawDialogProps {
   match: MatchState
   controls: RoundEndControls
+  /** 초보 단계: 맨 위에 왜 끝났고 누가 점수를 주고받는지 쉬운 말로 적는다. */
+  teach?: boolean
 }
 
 type Exhaustive = Extract<DrawResult, { type: 'exhaustive' }>
@@ -43,7 +47,7 @@ function TenpaiReveal({ round, result }: { round: RoundState; result: Exhaustive
   )
 }
 
-export function DrawDialog({ match, controls }: DrawDialogProps) {
+export function DrawDialog({ match, controls, teach = false }: DrawDialogProps) {
   const titleId = useId()
   const result = match.round.result
   if (result === null || result.type === 'win') throw new Error('유국으로 끝나지 않은 국에 유국 창을 열었습니다')
@@ -54,6 +58,12 @@ export function DrawDialog({ match, controls }: DrawDialogProps) {
         <h2 id={titleId} className={styles.title}>
           {drawTitle(result)}
         </h2>
+        {teach &&
+          withOccurrenceKeys(teachDraw(result, match.rules), (line) => line).map(({ key, item }) => (
+            <p key={key} className={styles.summary}>
+              {item}
+            </p>
+          ))}
         {result.type === 'exhaustive' && <TenpaiReveal round={match.round} result={result} />}
         <DeltaList deltas={result.deltas} scores={match.round.scores} />
         <RoundEndActions controls={controls} />

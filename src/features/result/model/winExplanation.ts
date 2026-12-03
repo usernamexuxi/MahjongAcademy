@@ -16,6 +16,12 @@ export interface WinExplanation {
   /** 부가 점수에 영향을 줄 때만 있다(판 한도·역만이면 null). */
   fu: { items: ExplanationRow[]; total: string } | null
   pointsLine: string
+  /** 판·부(또는 만관 등) 부분. 쉬운 말 풀이에서 따로 쓴다. */
+  parts: string
+  /** 본장·공탁을 뺀 이 손만의 점수. */
+  handValue: number
+  /** 본장·공탁으로 더 받은 점수. 없으면 0. */
+  extra: number
   /** 본장·공탁을 함께 받았으면 화료 점수와 나눠 적는다. 없으면 null. */
   bonusLine: string | null
 }
@@ -94,10 +100,14 @@ export function explainWin(win: WinRecord, dealer: Seat, received: number): WinE
   const { score } = win
   const value = handValue(win, dealer)
   const extra = received - value
+  const parts = scoreParts(score)
   return {
+    parts,
+    handValue: value,
+    extra,
     rows: [...yakuRows(score), ...doraRows(win)],
     fu: fuMatters(score) ? { items: fuRows(score), total: ko.result.fu(score.fu) } : null,
-    pointsLine: ko.result.pointsLine(scoreParts(score), received),
+    pointsLine: ko.result.pointsLine(parts, received),
     bonusLine: extra > 0 ? ko.result.bonusLine(value, extra) : null,
   }
 }
