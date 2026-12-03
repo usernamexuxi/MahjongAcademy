@@ -1,0 +1,35 @@
+const percent = (ratio: number) => `${(ratio * 100).toFixed(1)}%`
+
+export const stats = {
+  open: '내 기록',
+  title: '내 기록',
+  back: '단계 선택으로',
+  intro: '끝까지 둔 대국만 기록해요. 기록은 이 브라우저에만 저장돼요.',
+  empty: '아직 끝까지 둔 대국이 없어요. 대국을 마치면 여기에 쌓여요.',
+  unavailable: '이 브라우저에서는 기록을 저장할 수 없어요. 대국은 그대로 할 수 있어요.',
+  buckets: {
+    total: '전체',
+    free: '자유 대국',
+    level: (id: number) => `${id}단계`,
+  },
+  metrics: {
+    matches: '대국 수',
+    rounds: '국 수',
+    winRate: '화료율(和了率)',
+    dealInRate: '방총률(放銃率)',
+    riichiRate: '리치율(立直率)',
+    averageRank: '평균 순위',
+    averageWinPoints: '평균 화료 점수',
+    recentRanks: '최근 10대국 순위(최근 것부터)',
+  },
+  count: (value: number) => `${value}`,
+  percent,
+  rank: (value: number) => `${value.toFixed(2)}위`,
+  points: (value: number) => `${Math.round(value)}점`,
+  ranks: (ranks: readonly number[]) => ranks.join(' · '),
+  none: '—',
+  reset: '기록 지우기',
+  resetQuestion: '모든 기록을 지울까요? 되돌릴 수 없어요.',
+  resetYes: '지우기',
+  resetNo: '취소',
+}

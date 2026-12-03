@@ -5,6 +5,8 @@ import type { TileKind } from '../../engine/tiles/tile'
 import type { YakuId } from '../../engine/yaku/types'
 import { drills } from './drillsKo'
 import { HANJA_NUMERALS, HONOR_HANJA, SUIT_HANJA } from './hanja'
+import { review } from './reviewKo'
+import { stats } from './statsKo'
 import { teach } from './teachKo'
 import { tutorial } from './tutorialKo'
 
@@ -284,6 +286,8 @@ export const ko = {
   tutorial,
   teach,
   drills,
+  review,
+  stats,
   yaku,
   tile,
   tileBack: '뒷면',
