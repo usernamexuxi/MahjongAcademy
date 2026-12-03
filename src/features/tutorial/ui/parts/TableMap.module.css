@@ -71,3 +71,24 @@
   background: var(--color-button);
   color: var(--color-button-text);
 }
+
+.seats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    '. top .'
+    'left . right'
+    '. hand .';
+  gap: var(--space-2);
+  max-width: calc(var(--touch-target) * 8);
+  margin: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-1);
+  background: var(--color-table);
+  font-size: var(--font-size-2);
+}
+
+.discarder {
+  border: 2px solid var(--color-accent);
+  background: var(--color-panel);
+}

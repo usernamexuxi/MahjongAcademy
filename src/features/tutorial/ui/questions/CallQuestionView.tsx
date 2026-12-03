@@ -5,6 +5,7 @@ import { callVerdict } from '../../model/callJudge'
 import { onlyKind } from '../../model/judge'
 import { useAnswer } from '../../model/useAnswer'
 import { Feedback } from '../parts/Feedback'
+import { SeatMap } from '../parts/SeatMap'
 import { TileRow } from '../parts/TileRow'
 import { YesNoChoices } from '../parts/YesNoChoices'
 import styles from '../Tutorial.module.css'
@@ -28,6 +29,7 @@ export function CallQuestionView({ question, onAnswered }: Props) {
           <figcaption>{t.callFrom[question.from]}</figcaption>
         </figure>
       </div>
+      <SeatMap from={question.from} />
       <YesNoChoices yes={t.can} no={t.cannot} disabled={answer !== null} onPick={submit} />
       {answer !== null && (
         <Feedback correct={answer === (callVerdict(question) === 'ok')} onRetry={reset}>

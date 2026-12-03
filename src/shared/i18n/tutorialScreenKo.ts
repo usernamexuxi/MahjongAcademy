@@ -27,6 +27,7 @@ export const screenLesson = {
   end: (b: ButtonLabels) =>
     `한 판이 끝나면 창이 떠서 역(役)·판(飜)·부(符)·점수를 보여 줘요. 「${b.nextRound}」을 누르면 다음 판으로 가요.`,
   mapLabel: '대국 화면 그림',
+  seatMapLabel: '네 사람 자리 그림',
   myHand: '내 손패',
   myPond: '내 버림패(河)',
   pondOf: (seat: string) => `${seat}의 버림패`,

@@ -6,7 +6,7 @@ import type { Lesson } from './types'
 
 const text = ko.tutorial.lessons
 const b = BUTTON_LABELS
-const CALL_HAND = '34m678p234s4z5566z'
+const CALL_HAND = '35m678p234s4z5566z'
 const NO_YAKU_CLOSED = '123m456p79s234s55p'
 
 export const callsLesson: Lesson = {
@@ -14,14 +14,17 @@ export const callsLesson: Lesson = {
   title: text.calls.title,
   summary: text.calls.summary,
   pages: [
-    { kind: 'explain', id: 'intro', text: text.calls.intro },
+    { kind: 'explain', id: 'intro', text: text.calls.intro, diagram: 'seats' },
+    { kind: 'explain', id: 'when', text: text.calls.when },
     { kind: 'explain', id: 'chi', text: text.calls.chi(b), example: { tiles: '345m', claim: { type: 'set', set: 'shuntsu' } } },
+    { kind: 'explain', id: 'chi-only-left', text: text.calls.chiOnlyLeft(b), diagram: 'seats' },
     { kind: 'explain', id: 'pon', text: text.calls.pon(b), example: { tiles: '777p', claim: { type: 'set', set: 'koutsu' } } },
     { kind: 'explain', id: 'kan', text: text.calls.kan(b), example: { tiles: '9999s', claim: { type: 'tiles' } } },
     { kind: 'explain', id: 'choice', text: text.calls.choice(b) },
     { kind: 'explain', id: 'menzen', text: text.calls.menzen },
-    { kind: 'call', id: 'q-chi-left', hand: CALL_HAND, tile: '5m', from: 'left', call: 'chi', claimCan: true },
-    { kind: 'call', id: 'q-chi-across', hand: CALL_HAND, tile: '5m', from: 'across', call: 'chi', claimCan: false },
+    { kind: 'call', id: 'q-chi-right', hand: CALL_HAND, tile: '4m', from: 'right', call: 'chi', claimCan: false },
+    { kind: 'call', id: 'q-chi-left', hand: CALL_HAND, tile: '4m', from: 'left', call: 'chi', claimCan: true },
+    { kind: 'call', id: 'q-chi-across', hand: CALL_HAND, tile: '4m', from: 'across', call: 'chi', claimCan: false },
     { kind: 'call', id: 'q-pon-one', hand: CALL_HAND, tile: '4z', from: 'left', call: 'pon', claimCan: false },
     { kind: 'call', id: 'q-pon-two', hand: CALL_HAND, tile: '5z', from: 'right', call: 'pon', claimCan: true },
     { kind: 'call', id: 'q-kan', hand: CALL_HAND, tile: '6z', from: 'across', call: 'kan', claimCan: false },

@@ -295,3 +295,16 @@ describe('도라·선언 순서 문제', () => {
     for (const label of [ko.action.chi, ko.action.pon, ko.action.ron]) expect(html).toContain(`>${label}</button>`)
   })
 })
+
+describe('울기 자리 그림', () => {
+  test('치 문제는 네 자리 그림에 버린 사람(하가)을 표시한다', () => {
+    const html = renderToStaticMarkup(<PageView page={questionOf('call', 'q-chi-right')} onAnswered={noop} />)
+    for (const seat of ko.table.seatNames) expect(html).toContain(seat)
+    expect(html).toContain(t.discarderMark)
+    expect(html).toContain(t.callFrom.right)
+  })
+
+  test('하가가 버린 4만은 치할 수 없고 이유는 상가만', () => {
+    expect(renderToStaticMarkup(<CallResult question={questionOf('call', 'q-chi-right')} />)).toContain(t.callWhy.chiOnlyFromLeft)
+  })
+})

@@ -4,6 +4,7 @@ import type { Example, ExplainPage } from '../content/types'
 import { doraFor } from '../model/doraJudge'
 import { completeDecomposition, setClaimOf, waitsOf } from '../model/judge'
 import { DecompositionView } from './parts/DecompositionView'
+import { SeatMap } from './parts/SeatMap'
 import { TableMap } from './parts/TableMap'
 import { WinSceneView } from './parts/WinSceneView'
 import { YakuResult } from './questions/level2Results'
@@ -15,6 +16,7 @@ export function ExplainView({ page }: { page: ExplainPage }) {
     <>
       <p className={styles.explain}>{page.text}</p>
       {page.diagram === 'table' && <TableMap />}
+      {page.diagram === 'seats' && <SeatMap />}
       {page.example !== undefined && <ExampleView example={page.example} />}
       {page.win !== undefined && (
         <div className={styles.example}>

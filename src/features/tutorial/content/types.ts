@@ -28,7 +28,7 @@ export interface ExplainPage {
   example?: Example
   win?: WinExample
   /** 실제 대국 화면의 자리 배치 그림을 곁들인다. */
-  diagram?: 'table'
+  diagram?: 'table' | 'seats'
 }
 
 /** 설명 장의 화료 장면. 화면은 엔진이 찾은 역(없으면 「화료할 수 없음」)을 함께 보여 준다. */
