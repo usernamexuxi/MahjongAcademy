@@ -1,0 +1,15 @@
+.badge {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border: 2px solid var(--color-panel-border);
+  border-radius: var(--radius-1);
+  background: var(--color-panel);
+  font-size: var(--font-size-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.badge[data-hurry='true'] {
+  border-color: var(--color-error);
+  color: var(--color-error);
+  font-weight: 700;
+}

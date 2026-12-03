@@ -9,6 +9,7 @@ export type Route =
   | { name: 'levels' }
   | { name: 'tutorial'; level: TutorialLevel }
   | { name: 'drills' }
+  | { name: 'tableProcedure' }
   | { name: 'freeMatch' }
   | { name: 'table'; options: MatchOptions; level: StatsLevel }
   | { name: 'matchEnd'; standings: ReturnType<typeof finalStandings>; record: MatchRecord }

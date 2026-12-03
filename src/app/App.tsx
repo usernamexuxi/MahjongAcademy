@@ -6,6 +6,7 @@ import { MatchEndScreen } from '../features/result'
 import { endedRounds, ReviewScreen, type MatchRecord } from '../features/review'
 import { matchOutcome, recordMatchStats, StatsScreen, type StatsLevel } from '../features/stats'
 import { HUMAN_SEAT, TableScreen } from '../features/table'
+import { TableProcedureScreen } from '../features/tableProcedure'
 import { TutorialScreen } from '../features/tutorial'
 import { useRouter } from './router'
 
@@ -23,6 +24,7 @@ export function App() {
         <LevelSelectScreen
           onTutorial={(level) => go({ name: 'tutorial', level })}
           onDrills={() => go({ name: 'drills' })}
+          onProcedure={() => go({ name: 'tableProcedure' })}
           onMatch={(options, level) => go({ name: 'table', options, level })}
           onFreeMatch={() => go({ name: 'freeMatch' })}
           onStats={() => go({ name: 'stats' })}
@@ -32,6 +34,8 @@ export function App() {
       return <TutorialScreen level={route.level} onBack={toLevels} />
     case 'drills':
       return <DrillsScreen onBack={toLevels} />
+    case 'tableProcedure':
+      return <TableProcedureScreen onBack={toLevels} />
     case 'stats':
       return <StatsScreen onBack={toLevels} />
     case 'freeMatch':

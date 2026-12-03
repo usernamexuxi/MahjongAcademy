@@ -22,9 +22,9 @@ describe('단계 정의', () => {
     }
   })
 
-  test('AI 는 1·2단계 약함, 3단계 보통, 4단계 강함, 5단계 최강이고 설명은 1·2단계만 켠다', () => {
+  test('AI 는 1·2단계 약함, 3단계 보통, 4단계 강함, 5·6단계 최강이고 설명은 1·2단계만 켠다', () => {
     const choices = LEVELS.flatMap((level) => (level.match === null ? [] : [level.match]))
-    expect(choices.map((choice) => choice.aiLevel)).toEqual(['weak', 'weak', 'normal', 'strong', 'strongest', 'normal'])
+    expect(choices.map((choice) => choice.aiLevel)).toEqual(['weak', 'weak', 'normal', 'strong', 'strongest', 'strongest'])
     expect(choices.map((choice) => choice.teach)).toEqual([true, true, false, false, false, false])
   })
 
@@ -48,7 +48,7 @@ describe('단계 정의', () => {
 })
 
 describe('LevelSelectScreen', () => {
-  const html = renderToStaticMarkup(<LevelSelectScreen onTutorial={noop} onDrills={noop} onMatch={noop} onFreeMatch={noop} onStats={noop} />)
+  const html = renderToStaticMarkup(<LevelSelectScreen onTutorial={noop} onDrills={noop} onProcedure={noop} onMatch={noop} onFreeMatch={noop} onStats={noop} />)
 
   test('여섯 단계의 이름·배우는 것·해 보는 것을 모두 보여 준다', () => {
     for (const level of LEVELS) {
@@ -74,8 +74,15 @@ describe('LevelSelectScreen', () => {
     expect(count(html, `>${ko.levels.practiceMatch}<`)).toBe(1)
   })
 
-  test('아직 없는 도움 기능(코치·시간 제한)을 내세우지 않는다', () => {
-    for (const word of ['코치', '시간 제한']) expect(html).not.toContain(word)
+  test('아직 없는 도움 기능(코치)을 내세우지 않는다', () => {
+    for (const word of ['코치']) expect(html).not.toContain(word)
+  })
+
+  test('테이블 진행 버튼은 6단계에만 있고, 6단계 대국만 시간 제한이 걸린다', () => {
+    expect(LEVELS.filter((level) => level.procedure).map((level) => level.id)).toEqual([6])
+    expect(count(html, `>${ko.practice.open}<`)).toBe(1)
+    expect(LEVELS.filter((level) => (level.match?.timeLimit ?? 0) > 0).map((level) => level.id)).toEqual([6])
+    expect(ko.levels.items[6].practice).toContain('시간 제한')
   })
 
   test('문제집 버튼은 문제집이 있는 단계(3단계)에만 있다', () => {

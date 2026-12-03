@@ -15,6 +15,7 @@ import { useHandChoices } from '../model/useHandChoices'
 import { useMatch } from '../model/useMatch'
 import { useScoreQuiz } from '../model/useScoreQuiz'
 import { useTableTeach } from '../model/useTableTeach'
+import { useTurnTimer } from '../model/useTurnTimer'
 import { ActionBar } from './ActionBar'
 import { AiStatusNotice } from './AiStatusNotice'
 import { CallBubbles } from './CallBubbles'
@@ -26,6 +27,7 @@ import { OpponentSeat, type OpponentSeatNumber } from './OpponentSeat'
 import { Pond } from './Pond'
 import { RoundEndDialog } from './RoundEndDialog'
 import styles from './TableScreen.module.css'
+import { TurnTimerBadge } from './TurnTimerBadge'
 
 const OPPONENTS: readonly OpponentSeatNumber[] = [1, 2, 3]
 
@@ -65,6 +67,7 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
   const quiz = useScoreQuiz(match, rules, options.hints)
   const bubbles = useCallBubbles(view)
   const dangers = useMemo(() => (options.showDanger ? dangerMarks(view) : null), [options.showDanger, view])
+  const secondsLeft = useTurnTimer(view, act, options.timeLimit)
   const round = match.round
   const highlightId = view.callTarget?.tile.id ?? null
 
@@ -107,6 +110,7 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
       <footer className={styles.footer}>
         {dangers !== null && <DangerLegend legend={dangers.legend} />}
         <HintButton hint={hint} />
+        <TurnTimerBadge seconds={secondsLeft} />
         <ActionBar choices={actionChoices(view)} hand={hand} onAct={act} />
         <AiStatusNotice status={aiStatus} onRetry={retryAi} />
       </footer>

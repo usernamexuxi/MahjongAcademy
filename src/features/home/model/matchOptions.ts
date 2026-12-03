@@ -15,6 +15,8 @@ export interface MatchOptions {
   hints: boolean
   /** 상급 단계 대국: 리치·울음 셋인 상대가 있으면 내 손패마다 위험도와 근거를 보여 준다. */
   showDanger: boolean
+  /** 내 선언·타패 하나에 주는 초. 0 이면 제한 없음. 다 되면 넘기기·쯔모기리를 대신 한다. */
+  timeLimit: number
   seed: number
 }
 
@@ -33,6 +35,7 @@ export const DEFAULT_CHOICE: MatchChoice = {
   teach: false,
   hints: false,
   showDanger: false,
+  timeLimit: 0,
 }
 
 const SEED_RANGE = 2 ** 32

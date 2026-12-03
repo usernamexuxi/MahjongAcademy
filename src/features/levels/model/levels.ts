@@ -9,6 +9,8 @@ export interface Level {
   id: LevelId
   tutorial: TutorialLevel | null
   drills: boolean
+  /** 실제 테이블 진행(자리·친 정하기, 배패, 점봉) 따라 하기. */
+  procedure: boolean
   match: MatchChoice | null
 }
 
@@ -27,13 +29,19 @@ const advancedMatch: MatchChoice = { ...matchOf('east'), aiLevel: 'strong', show
 // 5단계는 점수 상황을 스스로 판단하는 단계라 최강 AI 에 도움을 모두 끈다.
 const expertMatch: MatchChoice = { ...matchOf('south'), aiLevel: 'strongest' }
 
+/** 대회처럼 선언·타패에 주는 초. 실제 판에서 머뭇거리지 않는 감을 익힐 만큼만 짧게. */
+export const TOURNAMENT_TIME_LIMIT = 10
+
+// 6단계는 설명 없이 반장전을 시간 제한 아래 끝까지 둔다.
+const tournamentMatch: MatchChoice = { ...matchOf('south'), aiLevel: 'strongest', timeLimit: TOURNAMENT_TIME_LIMIT }
+
 export const LEVELS: readonly Level[] = [
-  { id: 1, tutorial: 1, drills: false, match: beginnerMatch },
-  { id: 2, tutorial: null, drills: false, match: beginnerMatch },
-  { id: 3, tutorial: null, drills: true, match: intermediateMatch },
-  { id: 4, tutorial: null, drills: false, match: advancedMatch },
-  { id: 5, tutorial: null, drills: false, match: expertMatch },
-  { id: 6, tutorial: null, drills: false, match: matchOf('south') },
+  { id: 1, tutorial: 1, drills: false, procedure: false, match: beginnerMatch },
+  { id: 2, tutorial: null, drills: false, procedure: false, match: beginnerMatch },
+  { id: 3, tutorial: null, drills: true, procedure: false, match: intermediateMatch },
+  { id: 4, tutorial: null, drills: false, procedure: false, match: advancedMatch },
+  { id: 5, tutorial: null, drills: false, procedure: false, match: expertMatch },
+  { id: 6, tutorial: null, drills: false, procedure: true, match: tournamentMatch },
 ]
 
 export function levelMatchOptions(choice: MatchChoice): MatchOptions {
