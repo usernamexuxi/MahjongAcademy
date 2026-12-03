@@ -28,6 +28,11 @@ describe('단계 정의', () => {
     expect(choices.map((choice) => choice.teach)).toEqual([true, true, false, false, false, false])
   })
 
+  test('힌트(요청할 때 추천 버림패·화료하면 점수 맞혀 보기)는 3단계 대국에만 켠다', () => {
+    const choices = LEVELS.flatMap((level) => (level.match === null ? [] : [level.match]))
+    expect(choices.map((choice) => choice.hints)).toEqual([false, false, true, false, false, false])
+  })
+
   test('levelMatchOptions 는 단계 설정에 정수 시드를 붙인다', () => {
     const choice = LEVELS[3]?.match
     if (choice === null || choice === undefined) throw new Error('4단계가 대국 단계가 아닙니다')

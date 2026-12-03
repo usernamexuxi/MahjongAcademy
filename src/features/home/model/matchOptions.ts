@@ -11,6 +11,8 @@ export interface MatchOptions {
   aiLevel: AiLevel
   /** 초보 단계 대국: 판 위에 「왜 화료 못 하나·이 버튼은 무엇인가」 설명을 띄운다. */
   teach: boolean
+  /** 중급 단계 대국: 요청하면 그 차례의 추천 버림패를 보여 주고, 화료하면 결과 전에 점수를 맞혀 보게 한다. */
+  hints: boolean
   seed: number
 }
 
@@ -27,6 +29,7 @@ export const DEFAULT_CHOICE: MatchChoice = {
   kuitan: STANDARD_RULES.kuitan,
   aiLevel: 'normal',
   teach: false,
+  hints: false,
 }
 
 const SEED_RANGE = 2 ** 32
