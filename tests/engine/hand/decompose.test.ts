@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { toCounts } from '../../../src/engine/hand/counts'
-import { decomposeStandard, isChiitoi, isKokushi, type Decomposition } from '../../../src/engine/hand/decompose'
+import { blockOf, decomposeStandard, isChiitoi, isKokushi, type Decomposition } from '../../../src/engine/hand/decompose'
 import { parseKinds } from '../../../src/engine/tiles/notation'
 import { randomCompleteCounts } from './handGen'
 
@@ -123,5 +123,32 @@ describe('isChiitoi / isKokushi', () => {
 
   test('요구패가 하나 빠지면 국사무쌍이 아니다', () => {
     expect(isKokushi(toCounts(parseKinds('19m19p11s12345677z')))).toBe(false)
+  })
+})
+
+describe('blockOf', () => {
+  const block = (notation: string) => blockOf(parseKinds(notation))
+
+  test('같은 무늬 연속 3장은 슌쯔, 순서는 상관없다', () => {
+    expect(block('345p')).toEqual({ type: 'shuntsu', first: 11 })
+    expect(block('7s9s8s')).toEqual({ type: 'shuntsu', first: 24 })
+  })
+
+  test('똑같은 패 3장은 커쯔', () => {
+    expect(block('777z')).toEqual({ type: 'koutsu', first: 33 })
+    expect(block('111m')).toEqual({ type: 'koutsu', first: 0 })
+  })
+
+  test('자패 연속·무늬가 다른 연속·9에서 1로 넘어가는 것은 몸통이 아니다', () => {
+    expect(block('123z')).toBeNull()
+    expect(block('34m5p')).toBeNull()
+    expect(block('89m1p')).toBeNull()
+    expect(block('135m')).toBeNull()
+    expect(block('112m')).toBeNull()
+  })
+
+  test('3장이 아니면 몸통이 아니다', () => {
+    expect(block('12m')).toBeNull()
+    expect(block('1111m')).toBeNull()
   })
 })

@@ -95,3 +95,15 @@ export function isKokushi(counts: Counts): boolean {
   const yaochuTotal = YAOCHU_KINDS.reduce((sum, kind) => sum + countAt(counts, kind), 0)
   return everyYaochu && yaochuTotal === CLOSED_HAND_SIZE
 }
+
+const BLOCK_SIZE = 3
+
+/** 3장이 몸통(슌쯔·커쯔) 하나인지. 손 전체가 아니라 고른 3장만 볼 때 쓴다(튜토리얼 판정). */
+export function blockOf(kinds: readonly TileKind[]): Block | null {
+  if (kinds.length !== BLOCK_SIZE) return null
+  const [a, b, c] = [...kinds].sort((x, y) => x - y)
+  if (a === undefined || b === undefined || c === undefined) return null
+  if (a === b && b === c) return { type: 'koutsu', first: a }
+  if (canStartShuntsu(a) && b === a + 1 && c === a + 2) return { type: 'shuntsu', first: a }
+  return null
+}
