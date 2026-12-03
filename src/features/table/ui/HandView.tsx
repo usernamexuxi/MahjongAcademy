@@ -1,7 +1,7 @@
 import type { Tile } from '../../../engine/tiles/tile'
 import { ko } from '../../../shared/i18n/ko'
 import { TileFace } from '../../../shared/ui/tile/TileFace'
-import { groupHand } from '../model/handGroups'
+import { groupHand } from '../../../shared/lib/handGroups'
 import styles from './HandView.module.css'
 
 interface HandViewProps {

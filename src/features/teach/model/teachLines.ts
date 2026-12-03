@@ -1,6 +1,7 @@
 import { numberOf, suitOf, type TileKind } from '../../../engine/tiles/tile'
 import { ko } from '../../../shared/i18n/ko'
 import type { CallEvent } from '../../../shared/lib/callEvents'
+import type { CoachAdvice } from './coach'
 import type { CallOption, FuritenCause, NoYakuReason, TeachNote, WaitOutlook } from './types'
 
 const t = ko.teach
@@ -93,6 +94,23 @@ function calledLine(event: CallEvent): string {
   }
 }
 
+/** 들어오면 좋은 패는 많으면 앞의 몇 종만 적는다. 장수 합은 전부 센다. */
+const INCOMING_SHOWN = 8
+
+function coachReason(advice: CoachAdvice): string {
+  return t.coach.reasons[advice.reason](ko.tile(advice.kind))
+}
+
+function coachLines(advice: CoachAdvice): string[] {
+  const lines = [t.coach.recommend(ko.tile(advice.kind), coachReason(advice)), t.coach.status(advice.sets, advice.pairs, advice.shanten)]
+  if (advice.incoming.length > 0) {
+    const shown = names(advice.incoming.slice(0, INCOMING_SHOWN).map((entry) => entry.kind))
+    const label = advice.incoming.length > INCOMING_SHOWN ? `${shown} ${t.coach.more}` : shown
+    lines.push(t.coach.incoming(label, advice.incoming.reduce((sum, entry) => sum + entry.remaining, 0)))
+  }
+  return lines
+}
+
 /** 설명 하나를 화면에 적을 줄들로. 첫 줄이 요점이고 나머지는 이유다. */
 export function teachLines(note: TeachNote): string[] {
   switch (note.type) {
@@ -118,5 +136,9 @@ export function teachLines(note: TeachNote): string[] {
       return [t.dora]
     case 'called':
       return [calledLine(note.event)]
+    case 'coach':
+      return coachLines(note.advice)
+    case 'coachDiffers':
+      return [t.coach.differs(ko.tile(note.advice.kind), coachReason(note.advice))]
   }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { parseTiles } from '../../../src/engine/tiles/notation'
-import { groupHand } from '../../../src/features/table/model/handGroups'
+import { parseTiles } from '../../src/engine/tiles/notation'
+import { groupHand } from '../../src/shared/lib/handGroups'
 
 function shape(notation: string): { role: string; kinds: number[] }[] {
   return groupHand(parseTiles(notation)).map((group) => ({ role: group.role, kinds: group.tiles.map((tile) => tile.kind) }))

@@ -1,6 +1,7 @@
 import type { Seat } from '../../../engine/game/types'
 import type { TileKind } from '../../../engine/tiles/tile'
 import type { CallEvent } from '../../../shared/lib/callEvents'
+import type { CoachAdvice } from './coach'
 
 /** 모양은 완성인데 역이 없을 때, 흔한 역이 왜 안 되는지. */
 export type NoYakuReason =
@@ -40,3 +41,5 @@ export type TeachNote =
   | { type: 'riichi' }
   | { type: 'dora' }
   | { type: 'called'; event: CallEvent }
+  | { type: 'coach'; advice: CoachAdvice }
+  | { type: 'coachDiffers'; advice: CoachAdvice }

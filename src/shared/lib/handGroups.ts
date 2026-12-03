@@ -1,5 +1,5 @@
-import { canStartShuntsu, KIND_COUNT } from '../../../engine/hand/counts'
-import type { Tile, TileKind } from '../../../engine/tiles/tile'
+import { canStartShuntsu, KIND_COUNT } from '../../engine/hand/counts'
+import type { Tile, TileKind } from '../../engine/tiles/tile'
 
 export interface HandGroup {
   key: string

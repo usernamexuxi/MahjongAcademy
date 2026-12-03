@@ -5,6 +5,7 @@ import type { RuleSet } from '../../../engine/rules/ruleset'
 import type { Tile } from '../../../engine/tiles/tile'
 import { newCallEvents } from '../../../shared/lib/callEvents'
 import { cantRonNotes, cantTsumoNotes } from './cantWin'
+import { coachAdvice } from './coach'
 import { ownMelds } from './handState'
 import { chiOnlyNotes, tenpaiNotes } from './turnNotes'
 import type { TeachNote } from './types'
@@ -31,6 +32,13 @@ function drewNow(prev: PlayerView, next: PlayerView): boolean {
 function ownDrawNotes(view: PlayerView, rules: RuleSet): TeachNote[] {
   const dora: TeachNote[] = view.ponds[view.seat].length === 0 ? [{ type: 'dora' }] : []
   return [...cantTsumoNotes(view, rules), ...dora]
+}
+
+/** 내가 코치 추천과 다른(같은 효율도 아닌) 패를 버렸으면 무엇을 왜 권했는지 한 줄. 되돌리지는 않는다. */
+function coachDiffers(prev: PlayerView, tile: Tile): TeachNote[] {
+  const advice = coachAdvice(prev)
+  if (advice === null || advice.equallyGood.includes(tile.kind)) return []
+  return [{ type: 'coachDiffers', advice }]
 }
 
 function otherDiscardNotes(view: PlayerView, rules: RuleSet, event: DiscardEvent): TeachNote[] {
@@ -61,8 +69,9 @@ export function stickyNotes({ prev, view, rules, current }: StickyInput): TeachN
   }
   const events = newDiscards(prev, view)
   const notes = events.filter((event) => event.seat !== view.seat).flatMap((event) => otherDiscardNotes(view, rules, event))
-  const discarded = events.some((event) => event.seat === view.seat)
-  if (discarded) notes.push(...tenpaiNotes(view, rules))
+  const own = events.find((event) => event.seat === view.seat)
+  const discarded = own !== undefined
+  if (own !== undefined) notes.push(...coachDiffers(prev, own.tile), ...tenpaiNotes(view, rules))
   const drew = drewNow(prev, view)
   if (drew) notes.push(...ownDrawNotes(view, rules))
   const called = ownMelds(view).length > ownMelds(prev).length

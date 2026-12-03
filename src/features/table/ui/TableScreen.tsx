@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { finalStandings, type MatchState, type Standing } from '../../../engine/game/match'
 import type { Seat } from '../../../engine/game/types'
 import { ko } from '../../../shared/i18n/ko'
@@ -56,7 +57,8 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
     onShowStandings: () => onMatchEnd(finalStandings(finishedMatch(match))),
   })
   const hand = useHandChoices(view, act)
-  const teachNotes = useTeachNotes(view, toRuleSet(options), options.teach)
+  const rules = useMemo(() => toRuleSet(options), [options])
+  const teach = useTeachNotes(view, rules, options.teach)
   const bubbles = useCallBubbles(view)
   const round = match.round
   const highlightId = view.callTarget?.tile.id ?? null
@@ -83,10 +85,17 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
         </div>
       </section>
       <section className={styles.myHand}>
-        <HandView hand={view.hand} drawn={view.drawn} enabledIds={hand.enabledIds} onDiscard={hand.discard} grouped={options.teach} />
+        <HandView
+          hand={view.hand}
+          drawn={view.drawn}
+          enabledIds={hand.enabledIds}
+          onDiscard={hand.discard}
+          grouped={options.teach}
+          recommendedId={teach.recommendedId}
+        />
         <MeldRow melds={view.melds[view.seat]} size="md" />
       </section>
-      <TeachPanel notes={teachNotes} />
+      <TeachPanel notes={teach.notes} />
       <CallBubbles bubbles={bubbles} />
       <footer className={styles.footer}>
         <ActionBar choices={actionChoices(view)} hand={hand} onAct={act} />

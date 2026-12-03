@@ -65,5 +65,21 @@ export const teach = {
   dora: '도라(ドラ)는 가진 장수만큼 점수(판)를 올려 주지만 역은 아니에요. 도라만으로는 화료할 수 없어요.',
   suits: { m: '만', p: '통', s: '삭' },
   handGroups: { set: '몸통', pair: '머리' },
+  coach: {
+    recommend: (tile: string, reason: string) => `추천: ${tile} 버리기 — ${reason}`,
+    reasons: {
+      isolatedHonor: (tile: string) => `짝이 없는 자패(${tile})라 쓸모가 적어요.`,
+      isolated: (tile: string) => `가까운 패가 없는 외톨이(${tile})라 몸통이 되기 어려워요.`,
+      tanyao: (tile: string) => `1·9·자패(${tile})를 정리하면 탕야오(2~8로만)를 노리기 좋아져요.`,
+      efficiency: (tile: string) => `몸통이 될 짝(이어진 두 장·쌍)은 남기고, 들어오면 좋은 패가 가장 많이 남는 선택이에요(${tile}).`,
+    },
+    status: (sets: number, pairs: number, shanten: number) =>
+      shanten <= 0
+        ? `몸통 ${sets}개 · 머리 ${pairs}개 · 텐파이(한 장만 오면 완성)`
+        : `몸통 ${sets}개 · 머리 ${pairs}개 · 완성까지 ${shanten + 1}장 더(${shanten}샹텐)`,
+    incoming: (names: string, total: number) => `들어오면 좋은 패: ${names} (남은 ${total}장)`,
+    more: '외',
+    differs: (tile: string, reason: string) => `추천과 달라요: 추천은 ${tile} — ${reason}`,
+  },
   result: teachResult,
 }
