@@ -1,6 +1,6 @@
 // 이 파일은 빌드 때 vite.config.ts 의 서비스 워커 플러그인이 자리표시를 채워 dist/sw.js 로 낸다.
 const CACHE_PREFIX = "riichi-mahjong-";
-const CACHE_NAME = "riichi-mahjong-ac81c403eb26";
+const CACHE_NAME = "riichi-mahjong-41b2ef1ee9b3";
 const PRECACHE_URLS = ["./assets/index-B4C5F_G3.js","./assets/index-DnamMoO9.css","./assets/worker-BH_79SVB.js","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/icon.svg","./index.html","./manifest.webmanifest"];
 
 // 상대 주소는 서비스 워커 위치 기준이라 저장소 이름(배포 경로)과 무관하게 맞는다.
@@ -43,9 +43,10 @@ self.addEventListener("activate", (event) => {
 
 // 화면 주소는 새 배포를 먼저 받아 보고, 안 되면(오프라인) 캐시의 index.html 로 연다.
 // 네트워크에서 받은 index.html 은 캐시에 넣지 않는다 — 이 캐시에 없는 새 해시 파일을 가리키게 되면 오프라인에서 깨진다.
+// no-cache: 브라우저 HTTP 캐시(Pages max-age=600)의 옛 index.html 을 그대로 쓰면 배포 뒤 10분간 옛 버전이 열린다.
 async function networkFirstNavigation(request) {
   try {
-    return await fetch(request);
+    return await fetch(request, { cache: "no-cache" });
   } catch (networkError) {
     const cached = await caches.match(INDEX_URL, MATCH_OPTIONS);
     if (cached) return cached;
