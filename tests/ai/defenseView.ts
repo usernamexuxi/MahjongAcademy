@@ -1,4 +1,4 @@
-import type { Meld, PondEntry, Seat } from '../../src/engine/game/types'
+import type { Meld, PondEntry, RoundAction, Seat } from '../../src/engine/game/types'
 import type { PlayerView } from '../../src/engine/game/view'
 import { parseTiles } from '../../src/engine/tiles/notation'
 import type { Tile } from '../../src/engine/tiles/tile'
@@ -69,5 +69,18 @@ export function defenseView(spec: DefenseSpec): PlayerView {
 export function kindOf(notation: string): number {
   const tile = parseTiles(notation)[0]
   if (tile === undefined) throw new Error(`패 표기가 비었습니다: ${notation}`)
+  return tile.kind
+}
+
+/** 자기 차례: 손의 모든 패를 리치 없이 버릴 수 있다. */
+export function onOwnTurn(view: PlayerView): PlayerView {
+  const legal = view.hand.map((tile) => ({ seat: view.seat, type: 'discard' as const, tileId: tile.id, riichi: false }))
+  return { ...view, drawn: view.hand[view.hand.length - 1] ?? null, legal }
+}
+
+export function discardedKind(view: PlayerView, action: RoundAction): number {
+  if (action.type !== 'discard') throw new Error(`타패가 아닙니다: ${action.type}`)
+  const tile = view.hand.find((candidate) => candidate.id === action.tileId)
+  if (tile === undefined) throw new Error('손에 없는 패를 버렸습니다')
   return tile.kind
 }
