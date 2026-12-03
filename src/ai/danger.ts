@@ -10,8 +10,9 @@ export type DangerTier = 'safe' | 'low' | 'mid' | 'high'
 export type DangerReason =
   | 'genbutsu'
   | 'passedAfterRiichi'
-  | 'honorThreeSeen'
-  | 'honorTwoSeen'
+  | 'honorKokushiOnly'
+  | 'honorOneLeft'
+  | 'honorTwoLeft'
   | 'honorFresh'
   | 'suji'
   | 'halfSuji'
@@ -75,10 +76,24 @@ interface BaseDanger {
   reason: DangerReason
 }
 
-function honorDanger(seen: number): BaseDanger {
-  if (seen >= 3) return { tier: 'safe', reason: 'honorThreeSeen' }
-  if (seen === 2) return { tier: 'low', reason: 'honorTwoSeen' }
+/**
+ * 버리려는 그 한 장을 뺀 나머지 석 장 중 아직 안 보인 장수로 본다. 그 한 장까지 세면 넉 장째를 들고
+ * 기다리는 단기(지옥대기)를 놓쳐 「기다릴 수 없다」고 잘못 가르치게 된다.
+ * 0 장: 상대가 한 장도 못 들고 있어도 국사무쌍(13면 대기)은 이 패로 론할 수 있다. 수비 이론에서는
+ * 거의 안전으로 보지만, 리치한 사람에게 정말로 론당하지 않는 현물보다는 한 단계 위로 둔다.
+ * 1 장: 그 한 장을 들고 단기(지옥대기)하거나 국사무쌍. 2~3 장: 단기·샤보(두 장 들고 기다림)까지.
+ */
+function honorDanger(hidden: number): BaseDanger {
+  if (hidden <= 0) return { tier: 'low', reason: 'honorKokushiOnly' }
+  if (hidden === 1) return { tier: 'low', reason: 'honorOneLeft' }
+  if (hidden === 2) return { tier: 'mid', reason: 'honorTwoLeft' }
   return { tier: 'mid', reason: 'honorFresh' }
+}
+
+/** kind 의 다른 석 장 중 내가 볼 수 없는 장수. 손에 있으면 버리려는 한 장은 보인 것에서 뺀다. */
+function hiddenOthers(view: PlayerView, seen: Counts, kind: TileKind): number {
+  const discarding = view.hand.some((tile) => tile.kind === kind) ? 1 : 0
+  return COPIES - 1 - ((seen[kind] ?? 0) - discarding)
 }
 
 function sujiReason(discarded: ReadonlySet<TileKind>, kind: TileKind): DangerReason | null {
@@ -131,7 +146,7 @@ export function dangerAgainst(view: PlayerView, seat: Seat, kind: TileKind): Dan
   const genbutsu = genbutsuReason(view, seat, kind)
   if (genbutsu !== null) return { seat, tier: 'safe', reasons: [genbutsu] }
   const seen = seenCounts(view)
-  const base = isHonor(kind) ? honorDanger(seen[kind] ?? 0) : suitedDanger(view, seat, kind, seen)
+  const base = isHonor(kind) ? honorDanger(hiddenOthers(view, seen, kind)) : suitedDanger(view, seat, kind, seen)
   if (base.tier === 'safe' || !nearDora(view, kind)) return { seat, tier: base.tier, reasons: [base.reason] }
   const raised = TIERS[Math.min(tierRank(base.tier) + 1, TIERS.length - 1)] ?? 'high'
   return { seat, tier: raised, reasons: [base.reason, 'dora'] }

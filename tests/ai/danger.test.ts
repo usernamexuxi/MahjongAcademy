@@ -49,11 +49,33 @@ describe('벽(壁)', () => {
 })
 
 describe('자패(字牌)', () => {
-  test('석 장이 보이면 안전, 두 장이면 조금 위험, 처음 보는 자패는 위험하다', () => {
+  // 장수는 내가 버리려는 그 한 장을 빼고 센다. 그 한 장까지 세면 넉 장째를 들고 기다리는 단기(지옥대기)를 놓친다.
+  test('다른 석 장이 모두 보여도 국사무쌍이 남아 조금 위험이고, 현물보다는 위험하다', () => {
+    const view = riichiAcross('1z', { hand: '1z7z', ponds: { 1: { tiles: '7z7z' }, 3: { tiles: '7z' } } })
+    expect(dangerAgainst(view, 2, kindOf('7z'))).toMatchObject({ tier: 'low', reasons: ['honorKokushiOnly'] })
+    expect(dangerAgainst(view, 2, kindOf('1z'))).toMatchObject({ tier: 'safe', reasons: ['genbutsu'] })
+  })
+
+  test('한 장이 남으면 단기(지옥대기)에 맞을 수 있어 조금 위험하다', () => {
+    const view = riichiAcross('3m', { hand: '7z', ponds: { 1: { tiles: '7z7z' } } })
+    expect(dangerAgainst(view, 2, kindOf('7z'))).toMatchObject({ tier: 'low', reasons: ['honorOneLeft'] })
+  })
+
+  test('두 장이 남으면 단기·샤보에 맞을 수 있어 위험하고, 처음 보는 자패도 위험하다', () => {
     const view = riichiAcross('3m', { hand: '7z6z', ponds: { 1: { tiles: '7z7z6z' } } })
-    expect(dangerAgainst(view, 2, kindOf('7z'))).toMatchObject({ tier: 'safe', reasons: ['honorThreeSeen'] })
-    expect(dangerAgainst(view, 2, kindOf('6z'))).toMatchObject({ tier: 'low', reasons: ['honorTwoSeen'] })
+    expect(dangerAgainst(view, 2, kindOf('7z'))).toMatchObject({ tier: 'low', reasons: ['honorOneLeft'] })
+    expect(dangerAgainst(view, 2, kindOf('6z'))).toMatchObject({ tier: 'mid', reasons: ['honorTwoLeft'] })
     expect(dangerAgainst(view, 2, kindOf('5z'))).toMatchObject({ tier: 'mid', reasons: ['honorFresh'] })
+  })
+
+  test('손에 둘 들고 있으면 버리는 한 장만 빼고 나머지 한 장은 보인 것으로 센다', () => {
+    const view = riichiAcross('3m', { hand: '7z7z', ponds: { 1: { tiles: '7z' } } })
+    expect(dangerAgainst(view, 2, kindOf('7z'))).toMatchObject({ tier: 'low', reasons: ['honorOneLeft'] })
+  })
+
+  test('손에 없는 자패는 보이는 장수를 그대로 센다', () => {
+    const view = riichiAcross('3m', { hand: '', ponds: { 1: { tiles: '7z7z7z' } } })
+    expect(dangerAgainst(view, 2, kindOf('7z'))).toMatchObject({ tier: 'low', reasons: ['honorKokushiOnly'] })
   })
 })
 
