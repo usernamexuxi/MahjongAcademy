@@ -47,6 +47,16 @@ describe('explainWin — 화료 풀이', () => {
     expect(explained.rows.map((row) => row.label)).toEqual(['리치(立直)', '탕야오(断幺九)', '도라(ドラ)', '빨간 5(赤ドラ)'])
   })
 
+  test('도라가 0 이면 도라 줄을 내지 않고, 리치 화료자의 뒷도라 0 은 그대로 보여 준다', () => {
+    const noDora: ScoreResult = { ...RIICHI_3HAN_40FU, dora: 0, han: 2 }
+    expect(explainWin(ronBy(noDora), 0, 2600).rows.map((row) => row.label)).toEqual(['리치(立直)', '탕야오(断幺九)'])
+    expect(explainWin(ronBy(noDora, [5]), 0, 2600).rows.map((row) => row.label)).toEqual([
+      '리치(立直)',
+      '탕야오(断幺九)',
+      '뒷도라(裏ドラ)',
+    ])
+  })
+
   test('부는 항목별로 적고 올림을 거쳐 최종 부가 된다', () => {
     const explained = explainWin(ronBy(RIICHI_3HAN_40FU), 0, 5200)
     expect(explained.fu?.items.map((item) => [item.label, item.value])).toEqual([

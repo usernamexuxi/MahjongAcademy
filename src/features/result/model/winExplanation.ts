@@ -44,7 +44,8 @@ function yakuRows(score: ScoreResult): ExplanationRow[] {
 function doraRows(win: WinRecord): ExplanationRow[] {
   const { score } = win
   if (isYakumanHand(score)) return []
-  const rows: ExplanationRow[] = [{ key: 'dora', label: ko.result.dora, value: ko.result.han(score.dora) }]
+  const rows: ExplanationRow[] = []
+  if (score.dora > 0) rows.push({ key: 'dora', label: ko.result.dora, value: ko.result.han(score.dora) })
   // 리치한 화료자만 뒷도라를 본다. 0 이어도 확인했다는 사실을 보여 준다.
   if (win.uraIndicators.length > 0) {
     rows.push({ key: 'uraDora', label: ko.result.uraDora, value: ko.result.han(score.uraDora) })
