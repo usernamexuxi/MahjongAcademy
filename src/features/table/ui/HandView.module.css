@@ -65,11 +65,16 @@
   color: var(--color-accent);
 }
 
-/* 위험도 표지는 패 오른쪽 위 모서리에 얹어 손패 높이가 바뀌지 않게 한다(리치가 나와도 판이 흔들리지 않는다). */
+/*
+ * 위험도 표지는 패 바로 위 빈자리에 띄운다. 흐름 밖이라 리치가 나와도 손패 높이가 그대로이고(판이 흔들리지 않는다),
+ * 패 얼굴의 숫자를 가리지 않는다.
+ */
 .dangerBadge {
   position: absolute;
-  top: 0;
-  right: 0;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
   padding: 0 var(--space-1);
   border-radius: var(--radius-1);
   font-size: var(--font-size-1);

@@ -22,4 +22,5 @@
 
 .chip > span {
   position: static;
+  transform: none;
 }
