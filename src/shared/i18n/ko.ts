@@ -7,6 +7,7 @@ import { defense } from './defenseKo'
 import { drills } from './drillsKo'
 import { HANJA_NUMERALS, HONOR_HANJA, SUIT_HANJA } from './hanja'
 import { hint } from './hintKo'
+import { personality } from './personalityKo'
 import { practice } from './practiceKo'
 import { review } from './reviewKo'
 import { stats } from './statsKo'
@@ -230,8 +231,7 @@ const home = {
 
 type LevelTextId = 1 | 2 | 3 | 4 | 5 | 6
 
-// 배우는 것은 설계 §5 문구를 바탕으로, 튜토리얼을 1단계에 모은 결정(2026-12-03)에 맞춰 1·2단계만 고쳤다. 해 보는 것은 지금 실제로 할 수 있는 것만 적는다
-// (코치·강한 AI·시간 제한·문제집은 아직 없다).
+// 배우는 것은 설계 §5 문구를 바탕으로, 튜토리얼을 1단계에 모은 결정(2026-12-03)에 맞춰 1·2단계만 고쳤다. 해 보는 것은 지금 실제로 할 수 있는 것만 적는다.
 const levelItems: Record<LevelTextId, { name: string; learn: string; practice: string }> = {
   1: {
     name: '완전 초보',
@@ -261,7 +261,7 @@ const levelItems: Record<LevelTextId, { name: string; learn: string; practice: s
   6: {
     name: '대인전 연습',
     learn: '실제 테이블 진행(자리·친 정하기, 점봉 주고받기, 선언 타이밍)',
-    practice: '반장전(半荘戦) 대국 — 선언·타패 시간 제한',
+    practice: '테이블 진행 따라 하기 · 반장전(半荘戦) 대국: 상대는 성격마다 습관이 다르고 가끔 실수하는 사람다운 AI, 선언·타패 시간 제한, 힌트 없음',
   },
 }
 
@@ -293,6 +293,7 @@ export const ko = {
   stats,
   hint,
   defense,
+  personality,
   practice,
   yaku,
   tile,

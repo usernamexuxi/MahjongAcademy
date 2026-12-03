@@ -34,3 +34,10 @@
 .right .hidden {
   flex-direction: column;
 }
+
+.personality {
+  margin: 0;
+  font-size: var(--font-size-1);
+  color: var(--color-accent);
+  white-space: nowrap;
+}

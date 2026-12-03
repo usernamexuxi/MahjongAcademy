@@ -8,6 +8,7 @@ import type { RoundEndControls } from '../../result'
 import { ReviewOverlay, roundIndexOf, type MatchRecord } from '../../review'
 import { TeachPanel } from '../../teach'
 import { actionChoices } from '../model/actionChoices'
+import { seatPersonalityNames } from '../model/aiPlayers'
 import { useCallBubbles } from '../model/callBubbles'
 import { dangerMarks } from '../model/handDangers'
 import { finishedMatch, roundEndStep } from '../model/roundEnd'
@@ -68,6 +69,7 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
   const bubbles = useCallBubbles(view)
   const dangers = useMemo(() => (options.showDanger ? dangerMarks(view) : null), [options.showDanger, view])
   const secondsLeft = useTurnTimer(view, act, options.timeLimit)
+  const personalities = useMemo(() => seatPersonalityNames(options), [options])
   const round = match.round
   const highlightId = view.callTarget?.tile.id ?? null
 
@@ -80,7 +82,13 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
       data-match={matchStatus(match)}
     >
       {OPPONENTS.map((seat) => (
-        <OpponentSeat key={seat} seat={seat} view={view} handIds={round.players[seat].hand.map((tile) => tile.id)} />
+        <OpponentSeat
+          key={seat}
+          seat={seat}
+          view={view}
+          handIds={round.players[seat].hand.map((tile) => tile.id)}
+          personality={personalities?.[seat] ?? null}
+        />
       ))}
       <section className={styles.board}>
         {BOARD_PONDS.map(({ seat, area }) => (

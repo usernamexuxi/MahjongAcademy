@@ -9,6 +9,7 @@ import { TableScreen } from '../../../src/features/table'
 import { actionChoices } from '../../../src/features/table/model/actionChoices'
 import { ko } from '../../../src/shared/i18n/ko'
 import { STANDARD_RULES } from '../../../src/engine/rules/ruleset'
+import { seatPersonalities } from '../../../src/ai/personality'
 import { act, discardKind, NO_RED_RULES, startRound } from '../../engine/game/roundHelpers'
 import type { Seat } from '../../../src/engine/game/types'
 
@@ -54,6 +55,23 @@ describe('TableScreen 첫 화면', () => {
   test('상대 손패는 뒷면으로만 그린다', () => {
     const hidden = ([1, 2, 3] as const).reduce((sum, seat) => sum + match.round.players[seat].hand.length, 0)
     expect(count(html, `aria-label="${ko.tileBack}"`)).toBe(hidden)
+  })
+})
+
+describe('TableScreen 상대 성격', () => {
+  const render = (options: MatchOptions) => renderToStaticMarkup(<TableScreen options={options} onMatchEnd={() => undefined} />)
+  const names = Object.values(ko.personality.names)
+
+  test('사람다운 AI 대국이면 상대 세 자리 옆에 시드로 정한 성격을 적는다', () => {
+    const html = render({ ...OPTIONS, aiLevel: 'human' })
+    const seats = seatPersonalities(OPTIONS.seed)
+    for (const seat of [1, 2, 3] as const) expect(html).toContain(ko.personality.label(ko.personality.names[seats[seat]]))
+    expect(html).not.toContain(ko.personality.label(ko.personality.names[seats[0]]))
+  })
+
+  test('다른 AI 대국에는 성격을 적지 않는다', () => {
+    const html = render(OPTIONS)
+    for (const name of names) expect(html).not.toContain(ko.personality.label(name))
   })
 })
 

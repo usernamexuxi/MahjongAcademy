@@ -22,9 +22,9 @@ describe('단계 정의', () => {
     }
   })
 
-  test('AI 는 1·2단계 약함, 3단계 보통, 4단계 강함, 5·6단계 최강이고 설명은 1·2단계만 켠다', () => {
+  test('AI 는 1·2단계 약함, 3단계 보통, 4단계 강함, 5단계 최강, 6단계 사람다운 AI 이고 설명은 1·2단계만 켠다', () => {
     const choices = LEVELS.flatMap((level) => (level.match === null ? [] : [level.match]))
-    expect(choices.map((choice) => choice.aiLevel)).toEqual(['weak', 'weak', 'normal', 'strong', 'strongest', 'strongest'])
+    expect(choices.map((choice) => choice.aiLevel)).toEqual(['weak', 'weak', 'normal', 'strong', 'strongest', 'human'])
     expect(choices.map((choice) => choice.teach)).toEqual([true, true, false, false, false, false])
   })
 
@@ -83,6 +83,8 @@ describe('LevelSelectScreen', () => {
     expect(count(html, `>${ko.practice.open}<`)).toBe(1)
     expect(LEVELS.filter((level) => (level.match?.timeLimit ?? 0) > 0).map((level) => level.id)).toEqual([6])
     expect(ko.levels.items[6].practice).toContain('시간 제한')
+    expect(ko.levels.items[6].practice).toContain('사람다운 AI')
+    expect(ko.levels.items[6].practice).toContain('테이블 진행')
   })
 
   test('문제집 버튼은 문제집이 있는 단계(3단계)에만 있다', () => {
