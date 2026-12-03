@@ -1,9 +1,10 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { startMatch, type MatchState } from '../../../engine/game/match'
 import { applyAction } from '../../../engine/game/round'
 import type { RoundAction, RoundState } from '../../../engine/game/types'
 import { toPlayerView, type PlayerView } from '../../../engine/game/view'
 import { toRuleSet, type MatchOptions } from '../../home'
+import { useMatchRecorder, type MatchRecord } from '../../review'
 import { advanceMatch, HUMAN_SEAT, stopOrContinue } from './roundEnd'
 import { useAiTurns, type AiStatus } from './useAiTurns'
 import { useAutoDiscard } from './useAutoDiscard'
@@ -17,6 +18,8 @@ export interface MatchControls {
   chooseStop(end: boolean): void
   aiStatus: AiStatus
   retryAi(): void
+  /** 지금까지의 복기 기록. 열 때만 읽는다. */
+  record(): MatchRecord
 }
 
 export function useMatch(options: MatchOptions): MatchControls {
@@ -29,7 +32,17 @@ export function useMatch(options: MatchOptions): MatchControls {
   const { aiStatus, retryAi } = useAiTurns(match.round, HUMAN_SEAT, applyFrom, options.aiLevel)
 
   const view = useMemo(() => toPlayerView(match.round, HUMAN_SEAT), [match.round])
-  const act = useCallback((action: RoundAction) => applyFrom(match.round, action), [applyFrom, match.round])
+  const recorder = useMatchRecorder()
+  const act = useCallback(
+    (action: RoundAction) => {
+      recorder.decide(match, { view, action })
+      applyFrom(match.round, action)
+    },
+    [applyFrom, match, view, recorder],
+  )
+  useEffect(() => {
+    if (match.round.phase === 'ended') recorder.endRound(match)
+  }, [match, recorder])
   useAutoDiscard(view, act)
   const proceed = useCallback(() => {
     setMatch((current) => (current === match ? advanceMatch(current) : current))
@@ -39,5 +52,5 @@ export function useMatch(options: MatchOptions): MatchControls {
     [match],
   )
 
-  return { match, view, act, proceed, chooseStop, aiStatus, retryAi }
+  return { match, view, act, proceed, chooseStop, aiStatus, retryAi, record: recorder.current }
 }

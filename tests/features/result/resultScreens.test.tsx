@@ -68,11 +68,12 @@ describe('DrawDialog', () => {
 })
 
 describe('MatchEndScreen · HomeScreen', () => {
-  test('순위·결과와 홈으로 버튼', () => {
+  test('순위·결과와 복기·홈으로 버튼', () => {
     const standings = finalStandings(startMatch({ ...NO_RED_RULES, length: 'east' }, 1))
-    const html = renderToStaticMarkup(<MatchEndScreen standings={standings} onHome={() => undefined} />)
+    const html = renderToStaticMarkup(<MatchEndScreen standings={standings} onHome={() => undefined} onReview={() => undefined} />)
     expect(html).toContain(ko.matchEnd.rankLabel(1))
     expect(html).toContain(`>${ko.matchEnd.home}<`)
+    expect(html).toContain(`>${ko.review.open}<`)
   })
 
   test('세 설정은 legend 가 붙은 라디오 묶음이고 시작·단계 선택으로 버튼이 있다', () => {
@@ -81,5 +82,20 @@ describe('MatchEndScreen · HomeScreen', () => {
     expect(html).toContain('type="radio"')
     expect(html).toContain(`>${ko.home.start}<`)
     expect(html).toContain(`>${ko.home.backToLevels}<`)
+  })
+})
+
+describe('국 결과 창의 복기 버튼', () => {
+  const start = startRound({ hands: { 0: ITTSU_WAIT_14P, 1: NOTEN_B, 2: NOTEN_C, 3: NOTEN_D }, draws: '1p', rules: NO_RED_RULES })
+  const ended = act(start, { seat: 0, type: 'tsumo' })
+
+  test('복기를 열 수 있으면 「이 국 복기」 버튼이 나온다', () => {
+    const html = renderToStaticMarkup(<WinDialog match={matchWith(ended)} controls={{ ...CONTROLS, onReview: () => undefined }} />)
+    expect(html).toContain(`>${ko.review.openRound}<`)
+  })
+
+  test('열 수 없으면 버튼이 없다', () => {
+    const html = renderToStaticMarkup(<WinDialog match={matchWith(ended)} controls={CONTROLS} />)
+    expect(html).not.toContain(ko.review.openRound)
   })
 })

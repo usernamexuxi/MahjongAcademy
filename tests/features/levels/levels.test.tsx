@@ -38,7 +38,7 @@ describe('단계 정의', () => {
 })
 
 describe('LevelSelectScreen', () => {
-  const html = renderToStaticMarkup(<LevelSelectScreen onTutorial={noop} onDrills={noop} onMatch={noop} onFreeMatch={noop} />)
+  const html = renderToStaticMarkup(<LevelSelectScreen onTutorial={noop} onDrills={noop} onMatch={noop} onFreeMatch={noop} onStats={noop} />)
 
   test('여섯 단계의 이름·배우는 것·해 보는 것을 모두 보여 준다', () => {
     for (const level of LEVELS) {
@@ -52,6 +52,7 @@ describe('LevelSelectScreen', () => {
     const matchButtons = count(html, `>${ko.levels.startMatch}<`) + count(html, `>${ko.levels.practiceMatch}<`)
     expect(matchButtons).toBe(LEVELS.filter((level) => level.match !== null).length)
     expect(html).toContain(`>${ko.levels.freeMatch}<`)
+    expect(html).toContain(`>${ko.stats.open}<`)
   })
 
   test('2단계는 설명을 들으면서 두는 대국이라고 적는다', () => {

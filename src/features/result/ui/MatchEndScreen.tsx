@@ -7,10 +7,12 @@ import styles from './MatchEndScreen.module.css'
 interface MatchEndScreenProps {
   standings: readonly Standing[]
   onHome(): void
+  /** 방금 끝난 대국을 복기한다. */
+  onReview(): void
 }
 
 /** 최종 순위. 결과는 우마·오카(1위)까지 더한 값이라 점수 순서와 결과 부호가 다를 수 있다. */
-export function MatchEndScreen({ standings, onHome }: MatchEndScreenProps) {
+export function MatchEndScreen({ standings, onHome, onReview }: MatchEndScreenProps) {
   const titleId = useId()
   return (
     <main className={styles.screen} aria-labelledby={titleId}>
@@ -37,9 +39,14 @@ export function MatchEndScreen({ standings, onHome }: MatchEndScreenProps) {
           ))}
         </tbody>
       </table>
-      <button type="button" className={`${buttons.button} ${buttons.primary}`} onClick={onHome}>
-        {ko.matchEnd.home}
-      </button>
+      <div className={styles.actions}>
+        <button type="button" className={buttons.button} onClick={onReview}>
+          {ko.review.open}
+        </button>
+        <button type="button" className={`${buttons.button} ${buttons.primary}`} onClick={onHome}>
+          {ko.matchEnd.home}
+        </button>
+      </div>
     </main>
   )
 }

@@ -1,10 +1,11 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { finalStandings, type MatchState, type Standing } from '../../../engine/game/match'
 import type { Seat } from '../../../engine/game/types'
 import { ko } from '../../../shared/i18n/ko'
 import { MeldRow } from '../../../shared/ui/meld/MeldRow'
 import { toRuleSet, type MatchOptions } from '../../home'
 import { DrawDialog, WinDialog, type RoundEndControls } from '../../result'
+import { ReviewOverlay, roundIndexOf, type MatchRecord } from '../../review'
 import { TeachPanel, useTeachNotes } from '../../teach'
 import { actionChoices } from '../model/actionChoices'
 import { useCallBubbles } from '../model/callBubbles'
@@ -38,7 +39,7 @@ function matchStatus(match: MatchState): 'playing' | 'agariyame' | 'finished' {
 
 interface TableScreenProps {
   options: MatchOptions
-  onMatchEnd(standings: Standing[]): void
+  onMatchEnd(standings: Standing[], record: MatchRecord): void
 }
 
 /** 국 결과 창. 화료와 유국은 보여 줄 것이 달라 창을 나눈다. */
@@ -48,13 +49,15 @@ function RoundEndDialog({ match, controls, teach }: { match: MatchState; control
 }
 
 export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
-  const { match, view, act, proceed, chooseStop, aiStatus, retryAi } = useMatch(options)
+  const { match, view, act, proceed, chooseStop, aiStatus, retryAi, record } = useMatch(options)
+  const [reviewing, setReviewing] = useState(false)
   // 국이 끝났을 때만 만든다. 다음 걸음을 미리 보는 판정은 끝난 국에서만 할 수 있다.
   const endControls = (): RoundEndControls => ({
     step: roundEndStep(match),
     onProceed: proceed,
     onChooseStop: chooseStop,
-    onShowStandings: () => onMatchEnd(finalStandings(finishedMatch(match))),
+    onShowStandings: () => onMatchEnd(finalStandings(finishedMatch(match)), record()),
+    onReview: () => setReviewing(true),
   })
   const hand = useHandChoices(view, act)
   const rules = useMemo(() => toRuleSet(options), [options])
@@ -102,6 +105,9 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
         <AiStatusNotice status={aiStatus} onRetry={retryAi} />
       </footer>
       {round.phase === 'ended' && <RoundEndDialog match={match} controls={endControls()} teach={options.teach} />}
+      {reviewing && round.phase === 'ended' && (
+        <ReviewOverlay record={record()} initialRound={roundIndexOf(match)} onClose={() => setReviewing(false)} />
+      )}
     </main>
   )
 }

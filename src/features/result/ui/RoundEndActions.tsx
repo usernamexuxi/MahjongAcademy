@@ -15,6 +15,8 @@ export interface RoundEndControls {
   /** 오라스 화료중지(사람이 친일 때). end 면 대국을 끝낸다. */
   onChooseStop(end: boolean): void
   onShowStandings(): void
+  /** 끝난 국을 복기한다. 없으면 버튼을 보이지 않는다. */
+  onReview?(): void
 }
 
 interface RoundEndActionsProps {
@@ -28,7 +30,27 @@ function focusOnMount(button: HTMLButtonElement | null): void {
 
 const PRIMARY = `${buttons.button} ${buttons.primary}`
 
+function ReviewButton({ controls }: RoundEndActionsProps) {
+  if (controls.onReview === undefined) return null
+  return (
+    <div className={styles.actions}>
+      <button type="button" className={buttons.button} onClick={controls.onReview}>
+        {ko.review.openRound}
+      </button>
+    </div>
+  )
+}
+
 export function RoundEndActions({ controls }: RoundEndActionsProps) {
+  return (
+    <>
+      <StepActions controls={controls} />
+      <ReviewButton controls={controls} />
+    </>
+  )
+}
+
+function StepActions({ controls }: RoundEndActionsProps) {
   if (controls.step === 'finished') {
     return (
       <div className={styles.actions}>
