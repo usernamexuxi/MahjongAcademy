@@ -1,3 +1,4 @@
+import type { AiLevel } from '../../ai/players'
 import type { AbortiveReason, RoundAction } from '../../engine/game/types'
 import type { FuLabel } from '../../engine/scoring/fu'
 import type { LimitName } from '../../engine/scoring/points'
@@ -223,6 +224,8 @@ const home = {
   lengths: { single: '1국만', east: '동풍전(東風戦)', south: '반장전(半荘戦)' },
   redFives: '빨간 5(赤ドラ)',
   kuitan: '쿠이탕(喰い断)',
+  aiLevel: 'AI 강도',
+  aiLevels: { weak: '약함', normal: '보통', strong: '강함', strongest: '최강', human: '사람다움' } satisfies Record<AiLevel, string>,
   on: '있음',
   off: '없음',
   start: '시작',

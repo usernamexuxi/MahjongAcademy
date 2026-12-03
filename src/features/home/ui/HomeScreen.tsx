@@ -2,7 +2,7 @@ import { useId, useState, type FormEvent } from 'react'
 import type { RuleSet } from '../../../engine/rules/ruleset'
 import { ko } from '../../../shared/i18n/ko'
 import buttons from '../../../shared/ui/buttons.module.css'
-import { DEFAULT_CHOICE, startOptions, type MatchChoice, type MatchOptions } from '../model/matchOptions'
+import { DEFAULT_CHOICE, startOptions, type AiLevel, type MatchChoice, type MatchOptions } from '../model/matchOptions'
 import { ChoiceGroup, type Choice } from './ChoiceGroup'
 import styles from './HomeScreen.module.css'
 
@@ -26,6 +26,9 @@ const KUITAN_CHOICES: readonly Choice<boolean>[] = [
   { key: 'on', value: true, label: ko.home.on },
   { key: 'off', value: false, label: ko.home.off },
 ]
+
+const AI_LEVELS: readonly AiLevel[] = ['weak', 'normal', 'strong', 'strongest', 'human']
+const AI_LEVEL_CHOICES: readonly Choice<AiLevel>[] = AI_LEVELS.map((level) => ({ key: level, value: level, label: ko.home.aiLevels[level] }))
 
 export function HomeScreen({ onStart, onBack }: HomeScreenProps) {
   const [choice, setChoice] = useState<MatchChoice>(DEFAULT_CHOICE)
@@ -61,6 +64,12 @@ export function HomeScreen({ onStart, onBack }: HomeScreenProps) {
           choices={KUITAN_CHOICES}
           selected={choice.kuitan}
           onSelect={(kuitan) => update({ kuitan })}
+        />
+        <ChoiceGroup
+          legend={ko.home.aiLevel}
+          choices={AI_LEVEL_CHOICES}
+          selected={choice.aiLevel}
+          onSelect={(aiLevel) => update({ aiLevel })}
         />
         <button type="submit" className={`${buttons.button} ${buttons.primary}`}>
           {ko.home.start}
