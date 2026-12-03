@@ -7,6 +7,7 @@ import { isYaochu } from '../../../src/engine/tiles/tile'
 import { LESSON_SETS } from '../../../src/features/tutorial/content/lessonSets'
 import type { Example, LessonPage, Question, WinCase, WinExample } from '../../../src/features/tutorial/content/types'
 import { callVerdict } from '../../../src/features/tutorial/model/callJudge'
+import { buttonFor } from '../../../src/features/tutorial/model/buttonJudge'
 import { canRon } from '../../../src/features/tutorial/model/furitenJudge'
 import { handCountAt, nextTurnDirection } from '../../../src/features/tutorial/model/flowJudge'
 import {
@@ -145,6 +146,11 @@ describe('문제의 정답 주장', () => {
         return
       case 'nextTurn':
         expect(nextTurnDirection()).toBe(question.claim)
+        return
+      case 'button':
+        expect(buttonFor(question.scene)).toBe(question.claim)
+        expect(question.choices).toContain(question.claim)
+        expect(new Set(question.choices).size).toBe(question.choices.length)
     }
   })
 })

@@ -1,5 +1,6 @@
 import type { LessonPage } from '../content/types'
 import { ExplainView } from './ExplainView'
+import { ButtonQuestionView } from './questions/ButtonQuestionView'
 import { CallQuestionView } from './questions/CallQuestionView'
 import { CanWinQuestionView } from './questions/CanWinQuestionView'
 import { CompleteQuestionView } from './questions/CompleteQuestionView'
@@ -43,5 +44,7 @@ export function PageView({ page, onAnswered }: PageViewProps) {
       return <HandCountQuestionView question={page} onAnswered={onAnswered} />
     case 'nextTurn':
       return <NextTurnQuestionView question={page} onAnswered={onAnswered} />
+    case 'button':
+      return <ButtonQuestionView question={page} onAnswered={onAnswered} />
   }
 }

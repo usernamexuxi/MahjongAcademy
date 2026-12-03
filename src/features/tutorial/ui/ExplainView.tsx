@@ -3,6 +3,7 @@ import { ko } from '../../../shared/i18n/ko'
 import type { Example, ExplainPage } from '../content/types'
 import { completeDecomposition, setClaimOf, waitsOf } from '../model/judge'
 import { DecompositionView } from './parts/DecompositionView'
+import { TableMap } from './parts/TableMap'
 import { WinSceneView } from './parts/WinSceneView'
 import { YakuResult } from './questions/level2Results'
 import { KindRow, TileRow } from './parts/TileRow'
@@ -12,6 +13,7 @@ export function ExplainView({ page }: { page: ExplainPage }) {
   return (
     <>
       <p className={styles.explain}>{page.text}</p>
+      {page.diagram === 'table' && <TableMap />}
       {page.example !== undefined && <ExampleView example={page.example} />}
       {page.win !== undefined && (
         <div className={styles.example}>

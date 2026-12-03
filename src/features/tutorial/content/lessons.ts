@@ -1,6 +1,7 @@
 import { COPIES_PER_KIND, FIRST_HONOR, KIND_COUNT, KINDS_PER_SUIT, MAX_BLOCKS, SUIT_FIRSTS } from '../../../engine/hand/counts'
 import { HAND_SIZE } from '../../../engine/game/roundSetup'
 import { ko } from '../../../shared/i18n/ko'
+import { screenLesson } from './screenLesson'
 import type { Lesson } from './types'
 
 const text = ko.tutorial.lessons
@@ -120,4 +121,4 @@ const flow: Lesson = {
   ],
 }
 
-export const LEVEL1_LESSONS: readonly Lesson[] = [tiles, sets, complete, tenpai, winTypes, flow]
+export const LEVEL1_LESSONS: readonly Lesson[] = [tiles, sets, complete, tenpai, winTypes, flow, screenLesson]

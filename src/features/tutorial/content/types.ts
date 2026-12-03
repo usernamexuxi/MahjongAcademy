@@ -26,6 +26,8 @@ export interface ExplainPage {
   text: string
   example?: Example
   win?: WinExample
+  /** 실제 대국 화면의 자리 배치 그림을 곁들인다. */
+  diagram?: 'table'
 }
 
 /** 설명 장의 화료 장면. 화면은 엔진이 찾은 역(없으면 「화료할 수 없음」)을 함께 보여 준다. */
@@ -150,6 +152,18 @@ export interface NextTurnQuestion {
   claim: SeatDirection
 }
 
+/** 대국 화면 버튼. 이름은 실제 화면과 같은 ko.action 문구를 쓴다. */
+export type ButtonKey = 'chi' | 'pon' | 'kan' | 'ron' | 'tsumo' | 'riichi' | 'pass'
+export type ButtonScene = 'declineCall' | 'winOnDiscard' | 'winOnDraw'
+
+export interface ButtonQuestion {
+  kind: 'button'
+  id: string
+  scene: ButtonScene
+  choices: readonly ButtonKey[]
+  claim: ButtonKey
+}
+
 export type Question =
   | NameTileQuestion
   | PickSetQuestion
@@ -162,6 +176,7 @@ export type Question =
   | FuritenQuestion
   | HandCountQuestion
   | NextTurnQuestion
+  | ButtonQuestion
 
 export type LessonPage = ExplainPage | Question
 
