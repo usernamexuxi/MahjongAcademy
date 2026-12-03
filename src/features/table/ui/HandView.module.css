@@ -38,9 +38,7 @@
 /* 묶음 사이를 띄우고 몸통·머리 밑에 가는 선과 작은 이름을 단다. 남는 패는 선 없이 맨 끝에 둔다. */
 .group,
 .rest {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  position: relative;
   margin-right: var(--space-2);
 }
 
@@ -56,7 +54,12 @@
   border-bottom: 2px solid var(--color-accent);
 }
 
+/* 이름은 패 아래로 띄워 묶음과 남는 패의 패 높이가 같게 한다. */
 .groupLabel {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
   font-size: var(--font-size-1);
   color: var(--color-accent);
 }
