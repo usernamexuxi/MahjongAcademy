@@ -87,18 +87,18 @@ describe('진행 규칙', () => {
 })
 
 describe('TutorialScreen 레슨 목록', () => {
-  test.each([1, 2] as const)('%i단계: 그 단계 제목, 그 단계 레슨의 제목과 시작 버튼, 단계 선택으로 버튼', (level) => {
-    const html = renderToStaticMarkup(<TutorialScreen level={level} onBack={noop} />)
-    const lessons = LESSON_SETS[level]
-    expect(html).toContain(t.heading(level))
+  test('1단계 제목, 모든 레슨의 제목과 시작 버튼, 단계 선택으로 버튼', () => {
+    const html = renderToStaticMarkup(<TutorialScreen level={1} onBack={noop} />)
+    const lessons = LESSON_SETS[1]
+    expect(html).toContain(t.heading(1))
     for (const lesson of lessons) expect(html).toContain(lesson.title)
     expect(html.split(`>${t.start}<`).length - 1).toBe(lessons.length)
     expect(html).toContain(`>${t.backToLevels}<`)
   })
 
-  test('단계마다 다른 레슨이 나온다', () => {
-    const level2 = renderToStaticMarkup(<TutorialScreen level={2} onBack={noop} />)
-    for (const lesson of LESSON_SETS[1]) expect(level2).not.toContain(`<strong>${lesson.title}</strong>`)
+  test('튜토리얼은 1단계 하나뿐이고, 역 없음·기본 역·후리텐 레슨이 그 끝에 이어진다', () => {
+    expect(Object.keys(LESSON_SETS)).toEqual(['1'])
+    expect(LESSON_SETS[1].slice(-3).map((lesson) => lesson.id)).toEqual(['noYaku', 'basicYaku', 'furiten'])
   })
 })
 
@@ -231,7 +231,8 @@ describe('울기·역·후리텐 풀이(엔진이 구한 답)', () => {
   })
 
   test('설명 장의 화료 장면은 엔진이 찾은 역(없음)을 함께 보여 준다', () => {
-    const page = LESSON_SETS[2].flatMap((lesson) => [...lesson.pages]).find((p) => p.kind === 'explain' && p.win !== undefined)
+    const noYaku = LESSON_SETS[1].find((lesson) => lesson.id === 'noYaku')
+    const page = noYaku?.pages.find((p) => p.kind === 'explain' && p.win !== undefined)
     if (page?.kind !== 'explain') throw new Error('화료 장면이 있는 설명 장이 없습니다')
     expect(renderToStaticMarkup(<ExplainView page={page} />)).toContain(t.noYakuResult)
   })

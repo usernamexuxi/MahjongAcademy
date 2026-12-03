@@ -8,8 +8,8 @@ const noop = () => undefined
 const count = (html: string, needle: string) => html.split(needle).length - 1
 
 describe('단계 정의', () => {
-  test('1·2단계는 튜토리얼과 대국, 3~6단계는 대국만', () => {
-    expect(LEVELS.map((level) => level.tutorial)).toEqual([1, 2, null, null, null, null])
+  test('튜토리얼은 1단계에만 있고, 모든 단계에 대국이 있다', () => {
+    expect(LEVELS.map((level) => level.tutorial)).toEqual([1, null, null, null, null, null])
     expect(LEVELS.every((level) => level.match !== null)).toBe(true)
   })
 
@@ -52,6 +52,11 @@ describe('LevelSelectScreen', () => {
     const matchButtons = count(html, `>${ko.levels.startMatch}<`) + count(html, `>${ko.levels.practiceMatch}<`)
     expect(matchButtons).toBe(LEVELS.filter((level) => level.match !== null).length)
     expect(html).toContain(`>${ko.levels.freeMatch}<`)
+  })
+
+  test('2단계는 설명을 들으면서 두는 대국이라고 적는다', () => {
+    expect(html).toContain(ko.levels.items[2].practice)
+    expect(ko.levels.items[2].practice).toContain('설명을 들으면서')
   })
 
   test('1단계 카드의 대국 버튼은 「연습 대국」이다', () => {

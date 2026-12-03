@@ -120,4 +120,4 @@ const furiten: Lesson = {
   ],
 }
 
-export const LEVEL2_LESSONS: readonly Lesson[] = [noYaku, basicYaku, furiten]
+export const YAKU_LESSONS: readonly Lesson[] = [noYaku, basicYaku, furiten]

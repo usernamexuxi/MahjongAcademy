@@ -19,7 +19,7 @@ const beginnerMatch: MatchChoice = { ...matchOf('single'), aiLevel: 'weak', teac
 
 export const LEVELS: readonly Level[] = [
   { id: 1, tutorial: 1, match: beginnerMatch },
-  { id: 2, tutorial: 2, match: beginnerMatch },
+  { id: 2, tutorial: null, match: beginnerMatch },
   { id: 3, tutorial: null, match: matchOf('single') },
   { id: 4, tutorial: null, match: matchOf('east') },
   { id: 5, tutorial: null, match: matchOf('south') },

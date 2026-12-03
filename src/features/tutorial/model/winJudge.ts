@@ -74,7 +74,7 @@ export function basicYakuOf(win: WinCase): BasicYaku[] {
   return BASIC_YAKU.filter((yaku) => found.has(yaku))
 }
 
-/** 기본 역 6개 밖의 역. 2단계 콘텐츠는 이것이 비어 있어야 한다(시험이 확인). */
+/** 기본 역 6개 밖의 역. 기본 역 레슨 콘텐츠는 이것이 비어 있어야 한다(시험이 확인). */
 export function otherYakuOf(win: WinCase): YakuId[] {
   return (evaluateCase(win)?.yaku ?? []).map(({ id }) => id).filter((id) => BASIC_OF[id] === undefined)
 }

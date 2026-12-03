@@ -95,7 +95,7 @@ export interface CallQuestion {
   claimCan: boolean
 }
 
-/** 2단계에서 가르치는 기본 역. 역패는 백·발·중(과 바람패)을 하나로 묶어 가르친다. */
+/** 역 레슨에서 가르치는 기본 역. 역패는 백·발·중(과 바람패)을 하나로 묶어 가르친다. */
 export type BasicYaku = 'riichi' | 'menzenTsumo' | 'tanyao' | 'pinfu' | 'yakuhai' | 'iipeikou'
 
 export interface OpenMeld {
