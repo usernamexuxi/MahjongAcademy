@@ -57,6 +57,16 @@ describe('TableScreen 첫 화면', () => {
   })
 })
 
+describe('TableScreen 설명 칸', () => {
+  test('설명 켜기(teach)면 첫 화면에 설명 칸과 도라 설명이 있고, 끄면 없다', () => {
+    const on = renderToStaticMarkup(<TableScreen options={{ ...OPTIONS, teach: true }} onMatchEnd={() => undefined} />)
+    expect(on).toContain('data-testid="teach-panel"')
+    expect(on).toContain(ko.teach.dora)
+    const off = renderToStaticMarkup(<TableScreen options={OPTIONS} onMatchEnd={() => undefined} />)
+    expect(off).not.toContain('data-testid="teach-panel"')
+  })
+})
+
 describe('actionChoices — 버튼 문구', () => {
   const afterDiscard = discardKind(startRound({ hands: CALL_HANDS, draws: '9s', rules: NO_RED_RULES }), '3m')
 

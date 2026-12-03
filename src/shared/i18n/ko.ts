@@ -4,6 +4,7 @@ import type { LimitName } from '../../engine/scoring/points'
 import type { TileKind } from '../../engine/tiles/tile'
 import type { YakuId } from '../../engine/yaku/types'
 import { HANJA_NUMERALS, HONOR_HANJA, SUIT_HANJA } from './hanja'
+import { teach } from './teachKo'
 import { tutorial } from './tutorialKo'
 
 const yaku: Record<YakuId, string> = {
@@ -278,6 +279,7 @@ export const ko = {
   home,
   levels,
   tutorial,
+  teach,
   yaku,
   tile,
   tileBack: '뒷면',

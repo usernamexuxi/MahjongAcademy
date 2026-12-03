@@ -13,6 +13,7 @@
     'footer footer footer';
   gap: var(--space-2);
   box-sizing: border-box;
+  position: relative;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;

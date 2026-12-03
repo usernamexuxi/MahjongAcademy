@@ -1,0 +1,58 @@
+import { SEATS } from '../../../engine/game/roundSetup'
+import type { Seat } from '../../../engine/game/types'
+import type { PlayerView } from '../../../engine/game/view'
+import type { RuleSet } from '../../../engine/rules/ruleset'
+import type { Tile } from '../../../engine/tiles/tile'
+import { cantRonNotes, cantTsumoNotes } from './cantWin'
+import { ownMelds } from './handState'
+import { chiOnlyNotes, tenpaiNotes } from './turnNotes'
+import type { TeachNote } from './types'
+
+interface DiscardEvent {
+  seat: Seat
+  tile: Tile
+}
+
+/** 두 뷰 사이에 새로 나온 타패. AI 행동은 하나씩 오지만 렌더가 묶여도 놓치지 않게 자리마다 늘어난 만큼 본다. */
+function newDiscards(prev: PlayerView, next: PlayerView): DiscardEvent[] {
+  return SEATS.flatMap((seat) => next.ponds[seat].slice(prev.ponds[seat].length).map((entry) => ({ seat, tile: entry.tile })))
+}
+
+/** 버림패가 줄거나 패산이 늘었으면 새 국이다. */
+function isNewRound(prev: PlayerView, next: PlayerView): boolean {
+  return next.wallRemaining > prev.wallRemaining || SEATS.some((seat) => next.ponds[seat].length < prev.ponds[seat].length)
+}
+
+function drewNow(prev: PlayerView, next: PlayerView): boolean {
+  return next.drawn !== null && next.drawn.id !== prev.drawn?.id
+}
+
+function ownDrawNotes(view: PlayerView, rules: RuleSet): TeachNote[] {
+  const dora: TeachNote[] = view.ponds[view.seat].length === 0 ? [{ type: 'dora' }] : []
+  return [...cantTsumoNotes(view, rules), ...dora]
+}
+
+function otherDiscardNotes(view: PlayerView, rules: RuleSet, event: DiscardEvent): TeachNote[] {
+  const cantRon = cantRonNotes(view, rules, event.tile)
+  return cantRon.length > 0 ? cantRon : chiOnlyNotes(view, event.seat, event.tile)
+}
+
+/**
+ * 한 번 일어난 일에 붙는 설명(역 없음·후리텐·치는 상가만·텐파이·도라). 새 설명 목록을 돌려주거나,
+ * 바꿀 일이 없으면 null(앞의 설명을 그대로 둔다). 내 쯔모·내 타패·내 울음은 언제나 설명을 갈아 끼우고,
+ * 남의 타패는 할 말이 있을 때만 갈아 끼운다 — 텐파이 설명이 다음 사람의 타패에 곧바로 지워지지 않게 하려고.
+ */
+export function stickyNotes(prev: PlayerView | null, view: PlayerView, rules: RuleSet): TeachNote[] | null {
+  if (prev === null || isNewRound(prev, view)) {
+    return view.drawn === null ? [{ type: 'dora' }] : ownDrawNotes(view, rules)
+  }
+  const events = newDiscards(prev, view)
+  const notes = events.filter((event) => event.seat !== view.seat).flatMap((event) => otherDiscardNotes(view, rules, event))
+  const discarded = events.some((event) => event.seat === view.seat)
+  if (discarded) notes.push(...tenpaiNotes(view, rules))
+  const drew = drewNow(prev, view)
+  if (drew) notes.push(...ownDrawNotes(view, rules))
+  const called = ownMelds(view).length > ownMelds(prev).length
+  if (discarded || drew || called) return notes
+  return notes.length > 0 ? notes : null
+}

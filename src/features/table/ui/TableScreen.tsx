@@ -2,8 +2,9 @@ import { finalStandings, type MatchState, type Standing } from '../../../engine/
 import type { Seat } from '../../../engine/game/types'
 import { ko } from '../../../shared/i18n/ko'
 import { MeldRow } from '../../../shared/ui/meld/MeldRow'
-import type { MatchOptions } from '../../home'
+import { toRuleSet, type MatchOptions } from '../../home'
 import { DrawDialog, WinDialog, type RoundEndControls } from '../../result'
+import { TeachPanel, useTeachNotes } from '../../teach'
 import { actionChoices } from '../model/actionChoices'
 import { finishedMatch, roundEndStep } from '../model/roundEnd'
 import { useHandChoices } from '../model/useHandChoices'
@@ -53,6 +54,7 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
     onShowStandings: () => onMatchEnd(finalStandings(finishedMatch(match))),
   })
   const hand = useHandChoices(view, act)
+  const teachNotes = useTeachNotes(view, toRuleSet(options), options.teach)
   const round = match.round
   const highlightId = view.callTarget?.tile.id ?? null
 
@@ -81,6 +83,7 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
         <HandView hand={view.hand} drawn={view.drawn} enabledIds={hand.enabledIds} onDiscard={hand.discard} />
         <MeldRow melds={view.melds[view.seat]} size="md" />
       </section>
+      <TeachPanel notes={teachNotes} />
       <footer className={styles.footer}>
         <ActionBar choices={actionChoices(view)} hand={hand} onAct={act} />
         <AiStatusNotice status={aiStatus} onRetry={retryAi} />
