@@ -4,10 +4,11 @@ import type { TutorialLevel } from '../../tutorial'
 
 export type LevelId = keyof typeof ko.levels.items
 
-/** 단계마다 튜토리얼과 대국 중 있는 것만 카드에 버튼으로 나온다. */
+/** 단계마다 튜토리얼·문제집·대국 중 있는 것만 카드에 버튼으로 나온다. */
 export interface Level {
   id: LevelId
   tutorial: TutorialLevel | null
+  drills: boolean
   match: MatchChoice | null
 }
 
@@ -18,12 +19,12 @@ const matchOf = (length: MatchChoice['length']): MatchChoice => ({ ...DEFAULT_CH
 const beginnerMatch: MatchChoice = { ...matchOf('single'), aiLevel: 'weak', teach: true }
 
 export const LEVELS: readonly Level[] = [
-  { id: 1, tutorial: 1, match: beginnerMatch },
-  { id: 2, tutorial: null, match: beginnerMatch },
-  { id: 3, tutorial: null, match: matchOf('single') },
-  { id: 4, tutorial: null, match: matchOf('east') },
-  { id: 5, tutorial: null, match: matchOf('south') },
-  { id: 6, tutorial: null, match: matchOf('south') },
+  { id: 1, tutorial: 1, drills: false, match: beginnerMatch },
+  { id: 2, tutorial: null, drills: false, match: beginnerMatch },
+  { id: 3, tutorial: null, drills: true, match: matchOf('single') },
+  { id: 4, tutorial: null, drills: false, match: matchOf('east') },
+  { id: 5, tutorial: null, drills: false, match: matchOf('south') },
+  { id: 6, tutorial: null, drills: false, match: matchOf('south') },
 ]
 
 export function levelMatchOptions(choice: MatchChoice): MatchOptions {

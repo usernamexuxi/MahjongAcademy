@@ -11,10 +11,11 @@ const PRACTICE_LEVEL = 1
 interface LevelCardProps {
   level: Level
   onTutorial(level: TutorialLevel): void
+  onDrills(): void
   onMatch(choice: MatchChoice): void
 }
 
-export function LevelCard({ level, onTutorial, onMatch }: LevelCardProps) {
+export function LevelCard({ level, onTutorial, onDrills, onMatch }: LevelCardProps) {
   const text = ko.levels.items[level.id]
   const { tutorial, match } = level
   return (
@@ -32,6 +33,11 @@ export function LevelCard({ level, onTutorial, onMatch }: LevelCardProps) {
         {tutorial !== null && (
           <button type="button" className={`${buttons.button} ${buttons.primary}`} onClick={() => onTutorial(tutorial)}>
             {ko.levels.startTutorial}
+          </button>
+        )}
+        {level.drills && (
+          <button type="button" className={`${buttons.button} ${buttons.primary}`} onClick={onDrills}>
+            {ko.drills.heading}
           </button>
         )}
         {match !== null && (

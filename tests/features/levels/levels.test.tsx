@@ -38,7 +38,7 @@ describe('단계 정의', () => {
 })
 
 describe('LevelSelectScreen', () => {
-  const html = renderToStaticMarkup(<LevelSelectScreen onTutorial={noop} onMatch={noop} onFreeMatch={noop} />)
+  const html = renderToStaticMarkup(<LevelSelectScreen onTutorial={noop} onDrills={noop} onMatch={noop} onFreeMatch={noop} />)
 
   test('여섯 단계의 이름·배우는 것·해 보는 것을 모두 보여 준다', () => {
     for (const level of LEVELS) {
@@ -64,6 +64,11 @@ describe('LevelSelectScreen', () => {
   })
 
   test('아직 없는 도움 기능(코치·강한 AI·시간 제한)을 내세우지 않는다', () => {
-    for (const word of ['코치', '강한 AI', '시간 제한', '문제집']) expect(html).not.toContain(word)
+    for (const word of ['코치', '강한 AI', '시간 제한']) expect(html).not.toContain(word)
+  })
+
+  test('문제집 버튼은 문제집이 있는 단계(3단계)에만 있다', () => {
+    expect(LEVELS.filter((level) => level.drills).map((level) => level.id)).toEqual([3])
+    expect(count(html, `>${ko.drills.heading}<`)).toBe(1)
   })
 })

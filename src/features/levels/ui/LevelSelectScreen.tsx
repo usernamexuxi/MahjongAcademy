@@ -8,18 +8,19 @@ import styles from './LevelSelectScreen.module.css'
 
 interface LevelSelectScreenProps {
   onTutorial(level: TutorialLevel): void
+  onDrills(): void
   onMatch(options: MatchOptions): void
   onFreeMatch(): void
 }
 
-export function LevelSelectScreen({ onTutorial, onMatch, onFreeMatch }: LevelSelectScreenProps) {
+export function LevelSelectScreen({ onTutorial, onDrills, onMatch, onFreeMatch }: LevelSelectScreenProps) {
   return (
     <main className={styles.screen}>
       <h1 className={styles.title}>{ko.app.title}</h1>
       <p className={styles.intro}>{ko.levels.intro}</p>
       <ol className={styles.cards} aria-label={ko.levels.heading}>
         {LEVELS.map((level) => (
-          <LevelCard key={level.id} level={level} onTutorial={onTutorial} onMatch={(choice) => onMatch(levelMatchOptions(choice))} />
+          <LevelCard key={level.id} level={level} onTutorial={onTutorial} onDrills={onDrills} onMatch={(choice) => onMatch(levelMatchOptions(choice))} />
         ))}
       </ol>
       <div className={styles.free}>

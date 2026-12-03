@@ -6,6 +6,7 @@ import type { TutorialLevel } from '../features/tutorial'
 export type Route =
   | { name: 'levels' }
   | { name: 'tutorial'; level: TutorialLevel }
+  | { name: 'drills' }
   | { name: 'freeMatch' }
   | { name: 'table'; options: MatchOptions }
   | { name: 'matchEnd'; standings: ReturnType<typeof finalStandings> }
