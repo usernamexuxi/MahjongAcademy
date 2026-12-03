@@ -1,3 +1,4 @@
+import type { Seat, WinRecord } from '../../../engine/game/types'
 import type { RuleSet } from '../../../engine/rules/ruleset'
 import type { ScoreResult } from '../../../engine/scoring/evaluate'
 import { basePoints, payments, YAKUMAN_BASE } from '../../../engine/scoring/points'
@@ -77,4 +78,9 @@ export function buildScoreQuiz(hand: QuizHand): ScoreQuiz {
   }
   if (options.size < OPTION_COUNT) throw new Error('점수 맞혀 보기 보기를 4개 만들지 못했습니다')
   return { answer, options: [...options].sort((a, b) => a - b) }
+}
+
+/** 화료 기록 하나의 점수 맞혀 보기. */
+export function quizForWin(win: WinRecord, dealer: Seat, rules: RuleSet): ScoreQuiz {
+  return buildScoreQuiz({ ...win.score, isDealer: win.seat === dealer, isTsumo: win.from === null, rules })
 }

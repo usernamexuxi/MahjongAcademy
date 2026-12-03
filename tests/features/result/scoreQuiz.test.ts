@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'vitest'
 import { STANDARD_RULES } from '../../../src/engine/rules/ruleset'
 import { basePoints, YAKUMAN_BASE } from '../../../src/engine/scoring/points'
-import { buildScoreQuiz, type QuizHand } from '../../../src/features/result/model/scoreQuiz'
+import { buildScoreQuiz, quizForWin, type QuizHand } from '../../../src/features/result/model/scoreQuiz'
+import { explainWin } from '../../../src/features/result/model/winExplanation'
+import { act, ITTSU_WAIT_14P, NO_RED_RULES, NOTEN_B, NOTEN_C, NOTEN_D, startRound } from '../../engine/game/roundHelpers'
 
 const FU_STEPS = [20, 25, 30, 40, 50, 60, 70, 80, 90, 100, 110]
 
@@ -74,5 +76,18 @@ describe('buildScoreQuiz — 점수 맞혀 보기 보기', () => {
         }
       }
     }
+  })
+})
+
+describe('quizForWin — 실제 화료 기록에서', () => {
+  test('정답은 결과 창 풀이의 화료 점수(본장·공탁 제외)와 같다', () => {
+    const start = startRound({ hands: { 0: ITTSU_WAIT_14P, 1: NOTEN_B, 2: NOTEN_C, 3: NOTEN_D }, draws: '1p', rules: NO_RED_RULES })
+    const ended = act(start, { seat: 0, type: 'tsumo' })
+    if (ended.result?.type !== 'win') throw new Error('화료로 끝나지 않았습니다')
+    const win = ended.result.wins[0]
+    if (win === undefined) throw new Error('화료자가 없습니다')
+    const quiz = quizForWin(win, ended.dealer, NO_RED_RULES)
+    expect(quiz.answer).toBe(explainWin(win, ended.dealer, ended.result.deltas[0]).handValue)
+    expectWellFormed(quiz)
   })
 })

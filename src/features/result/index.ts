@@ -1,4 +1,6 @@
 export { DrawDialog } from './ui/DrawDialog'
 export { MatchEndScreen } from './ui/MatchEndScreen'
+export { quizForWin, type ScoreQuiz } from './model/scoreQuiz'
 export type { RoundEndControls, RoundEndStep } from './ui/RoundEndActions'
+export { ScoreQuizDialog, type ScoreQuizControls } from './ui/ScoreQuizDialog'
 export { WinDialog } from './ui/WinDialog'
