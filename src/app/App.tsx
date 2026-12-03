@@ -12,13 +12,13 @@ export function App() {
     case 'levels':
       return (
         <LevelSelectScreen
-          onTutorial={() => go({ name: 'tutorial' })}
+          onTutorial={(level) => go({ name: 'tutorial', level })}
           onMatch={(options) => go({ name: 'table', options })}
           onFreeMatch={() => go({ name: 'freeMatch' })}
         />
       )
     case 'tutorial':
-      return <TutorialScreen onBack={toLevels} />
+      return <TutorialScreen level={route.level} onBack={toLevels} />
     case 'freeMatch':
       return <HomeScreen onStart={(options) => go({ name: 'table', options })} onBack={toLevels} />
     case 'table':

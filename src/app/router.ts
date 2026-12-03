@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import type { finalStandings } from '../engine/game/match'
 import type { MatchOptions } from '../features/home'
+import type { TutorialLevel } from '../features/tutorial'
 
 export type Route =
   | { name: 'levels' }
-  | { name: 'tutorial' }
+  | { name: 'tutorial'; level: TutorialLevel }
   | { name: 'freeMatch' }
   | { name: 'table'; options: MatchOptions }
   | { name: 'matchEnd'; standings: ReturnType<typeof finalStandings> }

@@ -9,11 +9,13 @@ import styles from './Tutorial.module.css'
 interface LessonViewProps {
   lesson: Lesson
   hasNextLesson: boolean
+  /** 묶음의 마지막 레슨을 마쳤을 때 보여 줄 다음 할 일. */
+  finalNote: string
   onNextLesson(): void
   onList(): void
 }
 
-export function LessonView({ lesson, hasNextLesson, onNextLesson, onList }: LessonViewProps) {
+export function LessonView({ lesson, hasNextLesson, finalNote, onNextLesson, onList }: LessonViewProps) {
   const { progress, page, total, canNext, canPrev, next, prev, markAnswered } = useLessonProgress(lesson)
   const headingId = useId()
   const t = ko.tutorial
@@ -24,7 +26,7 @@ export function LessonView({ lesson, hasNextLesson, onNextLesson, onList }: Less
         <h2 id={headingId} className={styles.lessonTitle}>
           {t.finished(lesson.title)}
         </h2>
-        {!hasNextLesson && <p>{t.allDone}</p>}
+        {!hasNextLesson && <p>{finalNote}</p>}
         <div className={styles.nav}>
           <button type="button" className={buttons.button} onClick={onList}>
             {t.backToList}

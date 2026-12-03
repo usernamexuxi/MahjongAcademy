@@ -104,4 +104,4 @@ const winTypes: Lesson = {
   ],
 }
 
-export const LESSONS: readonly Lesson[] = [tiles, sets, complete, tenpai, winTypes]
+export const LEVEL1_LESSONS: readonly Lesson[] = [tiles, sets, complete, tenpai, winTypes]

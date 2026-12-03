@@ -1,8 +1,12 @@
 import type { LessonPage } from '../content/types'
 import { ExplainView } from './ExplainView'
+import { CallQuestionView } from './questions/CallQuestionView'
+import { CanWinQuestionView } from './questions/CanWinQuestionView'
 import { CompleteQuestionView } from './questions/CompleteQuestionView'
+import { FuritenQuestionView } from './questions/FuritenQuestionView'
 import { NameTileQuestionView } from './questions/NameTileQuestionView'
 import { PickSetQuestionView } from './questions/PickSetQuestionView'
+import { PickYakuQuestionView } from './questions/PickYakuQuestionView'
 import { WaitsQuestionView } from './questions/WaitsQuestionView'
 import { WinTypeQuestionView } from './questions/WinTypeQuestionView'
 
@@ -25,5 +29,13 @@ export function PageView({ page, onAnswered }: PageViewProps) {
       return <WaitsQuestionView question={page} onAnswered={onAnswered} />
     case 'winType':
       return <WinTypeQuestionView question={page} onAnswered={onAnswered} />
+    case 'call':
+      return <CallQuestionView question={page} onAnswered={onAnswered} />
+    case 'canWin':
+      return <CanWinQuestionView question={page} onAnswered={onAnswered} />
+    case 'pickYaku':
+      return <PickYakuQuestionView question={page} onAnswered={onAnswered} />
+    case 'furiten':
+      return <FuritenQuestionView question={page} onAnswered={onAnswered} />
   }
 }

@@ -7,25 +7,25 @@ import { ko } from '../../../src/shared/i18n/ko'
 const noop = () => undefined
 
 describe('단계 정의', () => {
-  test('1단계는 튜토리얼, 나머지는 대국이다', () => {
-    expect(LEVELS.map((level) => level.play.kind)).toEqual(['tutorial', 'match', 'match', 'match', 'match', 'match'])
+  test('1단계는 튜토리얼만, 2단계는 튜토리얼과 대국, 3~6단계는 대국만', () => {
+    expect(LEVELS.map((level) => level.tutorial)).toEqual([1, 2, null, null, null, null])
+    expect(LEVELS.map((level) => level.match !== null)).toEqual([false, true, true, true, true, true])
   })
 
   test('대국 단계의 길이는 2·3단계 1국, 4단계 동풍전, 5·6단계 반장전이고 빨간 5·쿠이탕은 표준이다', () => {
-    const lengths = LEVELS.flatMap((level) => (level.play.kind === 'match' ? [level.play.choice.length] : []))
-    expect(lengths).toEqual(['single', 'single', 'east', 'south', 'south'])
-    for (const level of LEVELS) {
-      if (level.play.kind !== 'match') continue
-      expect(level.play.choice.redFives).toBe(STANDARD_RULES.redFives)
-      expect(level.play.choice.kuitan).toBe(STANDARD_RULES.kuitan)
+    const choices = LEVELS.flatMap((level) => (level.match === null ? [] : [level.match]))
+    expect(choices.map((choice) => choice.length)).toEqual(['single', 'single', 'east', 'south', 'south'])
+    for (const choice of choices) {
+      expect(choice.redFives).toBe(STANDARD_RULES.redFives)
+      expect(choice.kuitan).toBe(STANDARD_RULES.kuitan)
     }
   })
 
   test('levelMatchOptions 는 단계 설정에 정수 시드를 붙인다', () => {
-    const level = LEVELS[3]
-    if (level?.play.kind !== 'match') throw new Error('4단계가 대국 단계가 아닙니다')
-    const options = levelMatchOptions(level.play.choice)
-    expect(options).toMatchObject(level.play.choice)
+    const choice = LEVELS[3]?.match
+    if (choice === null || choice === undefined) throw new Error('4단계가 대국 단계가 아닙니다')
+    const options = levelMatchOptions(choice)
+    expect(options).toMatchObject(choice)
     expect(Number.isInteger(options.seed)).toBe(true)
   })
 })
@@ -40,9 +40,9 @@ describe('LevelSelectScreen', () => {
     }
   })
 
-  test('1단계는 튜토리얼 버튼, 2~6단계는 대국 버튼, 아래에 자유 대국 버튼', () => {
-    expect(html.split(`>${ko.levels.startTutorial}<`).length - 1).toBe(1)
-    expect(html.split(`>${ko.levels.startMatch}<`).length - 1).toBe(LEVELS.length - 1)
+  test('튜토리얼이 있는 단계엔 튜토리얼 버튼, 대국이 있는 단계엔 대국 버튼, 아래에 자유 대국 버튼', () => {
+    expect(html.split(`>${ko.levels.startTutorial}<`).length - 1).toBe(LEVELS.filter((level) => level.tutorial !== null).length)
+    expect(html.split(`>${ko.levels.startMatch}<`).length - 1).toBe(LEVELS.filter((level) => level.match !== null).length)
     expect(html).toContain(`>${ko.levels.freeMatch}<`)
   })
 

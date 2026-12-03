@@ -1,3 +1,5 @@
+import type { MatchChoice } from '../../home'
+import type { TutorialLevel } from '../../tutorial'
 import { ko } from '../../../shared/i18n/ko'
 import buttons from '../../../shared/ui/buttons.module.css'
 import type { Level } from '../model/levels'
@@ -5,12 +7,13 @@ import styles from './LevelSelectScreen.module.css'
 
 interface LevelCardProps {
   level: Level
-  onEnter(level: Level): void
+  onTutorial(level: TutorialLevel): void
+  onMatch(choice: MatchChoice): void
 }
 
-export function LevelCard({ level, onEnter }: LevelCardProps) {
+export function LevelCard({ level, onTutorial, onMatch }: LevelCardProps) {
   const text = ko.levels.items[level.id]
-  const buttonLabel = level.play.kind === 'tutorial' ? ko.levels.startTutorial : ko.levels.startMatch
+  const { tutorial, match } = level
   return (
     <li className={styles.card}>
       <h2 className={styles.cardTitle}>
@@ -22,13 +25,18 @@ export function LevelCard({ level, onEnter }: LevelCardProps) {
         <dt>{ko.levels.practice}</dt>
         <dd>{text.practice}</dd>
       </dl>
-      <button
-        type="button"
-        className={[buttons.button, level.play.kind === 'tutorial' && buttons.primary, styles.enter].filter(Boolean).join(' ')}
-        onClick={() => onEnter(level)}
-      >
-        {buttonLabel}
-      </button>
+      <div className={styles.enter}>
+        {tutorial !== null && (
+          <button type="button" className={`${buttons.button} ${buttons.primary}`} onClick={() => onTutorial(tutorial)}>
+            {ko.levels.startTutorial}
+          </button>
+        )}
+        {match !== null && (
+          <button type="button" className={buttons.button} onClick={() => onMatch(match)}>
+            {ko.levels.startMatch}
+          </button>
+        )}
+      </div>
     </li>
   )
 }

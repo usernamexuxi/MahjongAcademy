@@ -3,6 +3,8 @@ import { ko } from '../../../shared/i18n/ko'
 import type { Example, ExplainPage } from '../content/types'
 import { completeDecomposition, setClaimOf, waitsOf } from '../model/judge'
 import { DecompositionView } from './parts/DecompositionView'
+import { WinSceneView } from './parts/WinSceneView'
+import { YakuResult } from './questions/level2Results'
 import { KindRow, TileRow } from './parts/TileRow'
 import styles from './Tutorial.module.css'
 
@@ -11,11 +13,17 @@ export function ExplainView({ page }: { page: ExplainPage }) {
     <>
       <p className={styles.explain}>{page.text}</p>
       {page.example !== undefined && <ExampleView example={page.example} />}
+      {page.win !== undefined && (
+        <div className={styles.example}>
+          <WinSceneView scene={page.win.scene} />
+          <YakuResult scene={page.win.scene} />
+        </div>
+      )}
     </>
   )
 }
 
-// 예시 옆에 붙는 판정(몸통 종류·나눈 모양·대기패)은 엔진이 지금 구한 값이다. 주장은 시험이 대조한다.
+// 예시 옆에 붙는 판정(몸통 종류·나눈 모양·대기패·역)은 엔진이 지금 구한 값이다. 주장은 시험이 대조한다.
 function ExampleView({ example }: { example: Example }) {
   const { claim } = example
   return (

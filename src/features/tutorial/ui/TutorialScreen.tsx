@@ -1,31 +1,34 @@
 import { useState } from 'react'
 import { ko } from '../../../shared/i18n/ko'
 import buttons from '../../../shared/ui/buttons.module.css'
-import { LESSONS } from '../content/lessons'
+import { LESSON_SETS, type TutorialLevel } from '../content/lessonSets'
 import type { Lesson } from '../content/types'
 import { LessonView } from './LessonView'
 import styles from './Tutorial.module.css'
 
 interface TutorialScreenProps {
+  level: TutorialLevel
   onBack(): void
 }
 
-export function TutorialScreen({ onBack }: TutorialScreenProps) {
+export function TutorialScreen({ level, onBack }: TutorialScreenProps) {
+  const lessons = LESSON_SETS[level]
   const [openId, setOpenId] = useState<string | null>(null)
-  const index = LESSONS.findIndex((lesson) => lesson.id === openId)
-  const lesson = LESSONS[index]
-  const nextLesson = LESSONS[index + 1]
+  const index = lessons.findIndex((lesson) => lesson.id === openId)
+  const lesson = lessons[index]
+  const nextLesson = lessons[index + 1]
 
   return (
     <main className={styles.screen}>
-      <h1 className={styles.title}>{ko.tutorial.heading}</h1>
+      <h1 className={styles.title}>{ko.tutorial.heading(level)}</h1>
       {lesson === undefined ? (
-        <LessonList onOpen={setOpenId} onBack={onBack} />
+        <LessonList lessons={lessons} onOpen={setOpenId} onBack={onBack} />
       ) : (
         <LessonView
           key={lesson.id}
           lesson={lesson}
           hasNextLesson={nextLesson !== undefined}
+          finalNote={ko.tutorial.allDone[level]}
           onNextLesson={() => setOpenId(nextLesson?.id ?? null)}
           onList={() => setOpenId(null)}
         />
@@ -35,17 +38,18 @@ export function TutorialScreen({ onBack }: TutorialScreenProps) {
 }
 
 interface LessonListProps {
+  lessons: readonly Lesson[]
   onOpen(id: Lesson['id']): void
   onBack(): void
 }
 
-function LessonList({ onOpen, onBack }: LessonListProps) {
+function LessonList({ lessons, onOpen, onBack }: LessonListProps) {
   const t = ko.tutorial
   return (
     <>
       <p className={styles.intro}>{t.listIntro}</p>
       <ol className={styles.lessonList}>
-        {LESSONS.map((lesson, position) => (
+        {lessons.map((lesson, position) => (
           <li key={lesson.id} className={styles.lessonItem}>
             <div className={styles.lessonText}>
               <span className={styles.lessonLabel}>{t.lessonLabel(position + 1)}</span>

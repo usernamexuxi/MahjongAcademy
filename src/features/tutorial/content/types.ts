@@ -25,6 +25,13 @@ export interface ExplainPage {
   id: string
   text: string
   example?: Example
+  win?: WinExample
+}
+
+/** 설명 장의 화료 장면. 화면은 엔진이 찾은 역(없으면 「화료할 수 없음」)을 함께 보여 준다. */
+export interface WinExample {
+  scene: WinCase
+  yaku: readonly BasicYaku[]
 }
 
 export interface NameTileQuestion {
@@ -70,7 +77,71 @@ export interface WinTypeQuestion {
   claim: WinType
 }
 
-export type Question = NameTileQuestion | PickSetQuestion | CompleteQuestion | WaitsQuestion | WinTypeQuestion
+/** 버린 사람이 나에게서 어느 쪽인가. 상가(上家)=왼쪽, 대면(対面)=맞은편, 하가(下家)=오른쪽. */
+export type CallFrom = 'left' | 'across' | 'right'
+export type CallType = 'chi' | 'pon' | 'kan'
+
+export interface CallQuestion {
+  kind: 'call'
+  id: string
+  hand: Notation
+  tile: Notation
+  from: CallFrom
+  call: CallType
+  claimCan: boolean
+}
+
+/** 2단계에서 가르치는 기본 역. 역패는 백·발·중(과 바람패)을 하나로 묶어 가르친다. */
+export type BasicYaku = 'riichi' | 'menzenTsumo' | 'tanyao' | 'pinfu' | 'yakuhai' | 'iipeikou'
+
+export interface OpenMeld {
+  type: 'chi' | 'pon'
+  tiles: Notation
+}
+
+/** 화료 장면. hand 는 화료패를 뺀 닫힌 손이다. 자리는 늘 동장(東場)의 남가(南家)로 둔다. */
+export interface WinCase {
+  hand: Notation
+  melds?: readonly OpenMeld[]
+  winTile: Notation
+  tsumo: boolean
+  riichi: boolean
+}
+
+export interface CanWinQuestion {
+  kind: 'canWin'
+  id: string
+  win: WinCase
+  claimCanWin: boolean
+}
+
+export interface PickYakuQuestion {
+  kind: 'pickYaku'
+  id: string
+  win: WinCase
+  claimYaku: readonly BasicYaku[]
+}
+
+/** 남이 버린 winTile 로 론할 수 있는지. 손은 역이 있는 멘젠 손이라 후리텐만 답을 가른다(시험이 확인). */
+export interface FuritenQuestion {
+  kind: 'furiten'
+  id: string
+  hand: Notation
+  discards: Notation
+  winTile: Notation
+  claimCanRon: boolean
+}
+
+export type Question =
+  | NameTileQuestion
+  | PickSetQuestion
+  | CompleteQuestion
+  | WaitsQuestion
+  | WinTypeQuestion
+  | CallQuestion
+  | CanWinQuestion
+  | PickYakuQuestion
+  | FuritenQuestion
 
 export type LessonPage = ExplainPage | Question
 

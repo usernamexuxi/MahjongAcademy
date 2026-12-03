@@ -2,9 +2,11 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, test } from 'vitest'
 import { parseKinds } from '../../../src/engine/tiles/notation'
 import { TutorialScreen } from '../../../src/features/tutorial'
-import { LESSONS } from '../../../src/features/tutorial/content/lessons'
+import { LESSON_SETS } from '../../../src/features/tutorial/content/lessonSets'
 import type { Lesson, Question } from '../../../src/features/tutorial/content/types'
 import { canGoNext, canGoPrev, nextProgress, prevProgress, START_PROGRESS } from '../../../src/features/tutorial/model/progress'
+import { CallResult, FuritenResult, YakuResult } from '../../../src/features/tutorial/ui/questions/level2Results'
+import { ExplainView } from '../../../src/features/tutorial/ui/ExplainView'
 import { LessonView } from '../../../src/features/tutorial/ui/LessonView'
 import { PageView } from '../../../src/features/tutorial/ui/PageView'
 import {
@@ -17,10 +19,11 @@ import {
 import { ko } from '../../../src/shared/i18n/ko'
 
 const t = ko.tutorial
+const LESSONS = LESSON_SETS[1]
 const noop = () => undefined
 
 function questionOf<K extends Question['kind']>(kind: K, id: string): Extract<Question, { kind: K }> {
-  for (const lesson of LESSONS) {
+  for (const lesson of Object.values(LESSON_SETS).flat()) {
     for (const page of lesson.pages) {
       if (page.kind === kind && page.id === id) return page as Extract<Question, { kind: K }>
     }
@@ -82,18 +85,24 @@ describe('진행 규칙', () => {
 })
 
 describe('TutorialScreen 레슨 목록', () => {
-  const html = renderToStaticMarkup(<TutorialScreen onBack={noop} />)
-
-  test('모든 레슨의 제목과 시작 버튼, 단계 선택으로 버튼', () => {
-    for (const lesson of LESSONS) expect(html).toContain(lesson.title)
-    expect(html.split(`>${t.start}<`).length - 1).toBe(LESSONS.length)
+  test.each([1, 2] as const)('%i단계: 그 단계 제목, 그 단계 레슨의 제목과 시작 버튼, 단계 선택으로 버튼', (level) => {
+    const html = renderToStaticMarkup(<TutorialScreen level={level} onBack={noop} />)
+    const lessons = LESSON_SETS[level]
+    expect(html).toContain(t.heading(level))
+    for (const lesson of lessons) expect(html).toContain(lesson.title)
+    expect(html.split(`>${t.start}<`).length - 1).toBe(lessons.length)
     expect(html).toContain(`>${t.backToLevels}<`)
+  })
+
+  test('단계마다 다른 레슨이 나온다', () => {
+    const level2 = renderToStaticMarkup(<TutorialScreen level={2} onBack={noop} />)
+    for (const lesson of LESSON_SETS[1]) expect(level2).not.toContain(`<strong>${lesson.title}</strong>`)
   })
 })
 
 describe('LessonView 첫 장', () => {
   const lesson = lessonAt(0)
-  const html = renderToStaticMarkup(<LessonView lesson={lesson} hasNextLesson onNextLesson={noop} onList={noop} />)
+  const html = renderToStaticMarkup(<LessonView lesson={lesson} hasNextLesson finalNote={t.allDone[1]} onNextLesson={noop} onList={noop} />)
 
   test('레슨 제목·쪽 번호·다음 버튼·목록 버튼', () => {
     expect(html).toContain(lesson.title)
@@ -166,5 +175,62 @@ describe('정답 풀이(엔진이 구한 답을 보여 준다)', () => {
 
   test('쯔모·론: 이유 문장', () => {
     expect(renderToStaticMarkup(<WinTypeResult question={questionOf('winType', 'q-tsumo')} />)).toContain(t.winTypeWhy.tsumo)
+  })
+})
+
+describe('2단계 문제 첫 화면', () => {
+  test('울기: 버린 사람 방향과 할 수 있다/없다 버튼', () => {
+    const html = renderToStaticMarkup(<PageView page={questionOf('call', 'q-chi-across')} onAnswered={noop} />)
+    expect(html).toContain(t.prompts.call(t.callName.chi))
+    expect(html).toContain(t.callFrom.across)
+    expect(html).toContain(`>${t.can}<`)
+    expect(html).toContain(`>${t.cannot}<`)
+  })
+
+  test('화료 가능: 운 패와 멘젠 아님·론·리치 없음 상황', () => {
+    const html = renderToStaticMarkup(<PageView page={questionOf('canWin', 'q-open')} onAnswered={noop} />)
+    expect(html).toContain(t.prompts.canWin)
+    expect(html).toContain(t.melds)
+    for (const line of [t.opened, t.byRon, t.riichiOff]) expect(html).toContain(line)
+  })
+
+  test('역 고르기: 기본 역 6개 버튼, 고르기 전에는 확인을 막는다', () => {
+    const html = renderToStaticMarkup(<PageView page={questionOf('pickYaku', 'q-riichi-tsumo')} onAnswered={noop} />)
+    for (const name of Object.values(t.basicYaku)) expect(html).toContain(`>${name}</button>`)
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>확인<\/button>/)
+    for (const line of [t.menzen, t.byTsumo, t.riichiOn]) expect(html).toContain(line)
+  })
+
+  test('후리텐: 내 버림패와 남이 버린 패', () => {
+    const html = renderToStaticMarkup(<PageView page={questionOf('furiten', 'q-discarded')} onAnswered={noop} />)
+    expect(html).toContain(t.prompts.furiten)
+    expect(html).toContain(t.discards)
+    expect(html).toContain(t.discardedTile)
+  })
+})
+
+describe('2단계 풀이(엔진이 구한 답)', () => {
+  test('울기: 못 하는 이유', () => {
+    expect(renderToStaticMarkup(<CallResult question={questionOf('call', 'q-chi-across')} />)).toContain(t.callWhy.chiOnlyFromLeft)
+    expect(renderToStaticMarkup(<CallResult question={questionOf('call', 'q-chi-honor')} />)).toContain(t.callWhy.noRun)
+  })
+
+  test('역: 없으면 화료 불가, 있으면 역 이름', () => {
+    expect(renderToStaticMarkup(<YakuResult scene={questionOf('canWin', 'q-closed-ron').win} />)).toContain(t.noYakuResult)
+    const html = renderToStaticMarkup(<YakuResult scene={questionOf('pickYaku', 'q-iipeikou').win} />)
+    for (const id of ['riichi', 'tanyao', 'pinfu', 'iipeikou'] as const) expect(html).toContain(t.basicYaku[id])
+    expect(html).not.toContain(t.basicYaku.menzenTsumo)
+  })
+
+  test('후리텐: 버린 대기패 이름과 이유, 아니면 론 가능', () => {
+    const html = renderToStaticMarkup(<FuritenResult question={questionOf('furiten', 'q-discarded')} />)
+    expect(html).toContain(t.furitenYes(ko.tile(parseKinds('6s')[0] ?? -1)))
+    expect(renderToStaticMarkup(<FuritenResult question={questionOf('furiten', 'q-safe')} />)).toContain(t.furitenNo)
+  })
+
+  test('설명 장의 화료 장면은 엔진이 찾은 역(없음)을 함께 보여 준다', () => {
+    const page = LESSON_SETS[2].flatMap((lesson) => [...lesson.pages]).find((p) => p.kind === 'explain' && p.win !== undefined)
+    if (page?.kind !== 'explain') throw new Error('화료 장면이 있는 설명 장이 없습니다')
+    expect(renderToStaticMarkup(<ExplainView page={page} />)).toContain(t.noYakuResult)
   })
 })

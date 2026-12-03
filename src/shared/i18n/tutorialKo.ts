@@ -1,3 +1,5 @@
+import { level2Lessons, level2Prompts, level2Ui } from './tutorialLevel2Ko'
+
 /** 1단계 튜토리얼 문구. 문장 속 수치는 엔진 상수를 받아 끼워 넣어 손으로 쓴 숫자가 어긋나지 않게 한다. */
 
 const lessons = {
@@ -56,7 +58,7 @@ const lessons = {
 }
 
 export const tutorial = {
-  heading: '1단계 튜토리얼',
+  heading: (level: number) => `${level}단계 튜토리얼`,
   listIntro: '위에서부터 차례로 해 보세요. 어느 레슨이든 바로 들어갈 수 있어요.',
   lessonLabel: (number: number) => `레슨 ${number}`,
   start: '시작',
@@ -66,7 +68,10 @@ export const tutorial = {
   retry: '다시 풀기',
   pageOf: (current: number, total: number) => `${current} / ${total}`,
   finished: (title: string) => `「${title}」 레슨을 마쳤어요!`,
-  allDone: '마지막 레슨까지 마쳤어요. 이제 2단계(초급)에서 실제 대국을 해 보세요.',
+  allDone: {
+    1: '마지막 레슨까지 마쳤어요. 이제 2단계(초급)에서 역(役)을 배우고 실제 대국을 해 보세요.',
+    2: '2단계 레슨을 모두 마쳤어요. 이제 2단계 대국에서 직접 쳐 보세요.',
+  },
   nextLesson: '다음 레슨',
   backToList: '레슨 목록',
   backToLevels: '단계 선택으로',
@@ -78,6 +83,7 @@ export const tutorial = {
     complete: '이 14장은 완성일까요?',
     waits: '어떤 패가 오면 완성일까요? 전부 골라 보세요.',
     winType: '이렇게 완성하면 뭐라고 외칠까요?',
+    ...level2Prompts,
   },
   tileIs: (name: string) => `이 패는 ${name}이에요.`,
   suitHint: {
@@ -116,4 +122,6 @@ export const tutorial = {
     ron: '남이 버린 패로 완성했으니 론(栄和)이에요.',
   },
   lessons,
+  ...level2Ui,
+  level2Lessons,
 }
