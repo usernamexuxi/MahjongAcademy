@@ -66,6 +66,11 @@ describe('injectPrecache', () => {
     expect(swTemplate).toMatch(/cache\.addAll\(\s*PRECACHE_URLS\.map\(\s*\(url\)\s*=>\s*new Request\(url,\s*\{\s*cache:\s*"reload"\s*\}\)/)
   })
 
+  it('화면 주소는 HTTP 캐시의 옛 index.html 대신 서버에 새로 확인한다', () => {
+    // 브라우저가 index.html 을 max-age=600 동안 재사용하면 배포 직후 10분간 옛 버전이 열린다(2026-12-03 실제로 겪음).
+    expect(swTemplate).toMatch(/fetch\(request,\s*\{\s*cache:\s*"no-cache"\s*\}\)/)
+  })
+
   it('이미 채운 결과에 다시 넣으려 하면 조용히 넘어가지 않고 실패한다', () => {
     const output = injectPrecache(swTemplate, values)
     expect(() => injectPrecache(output, values)).toThrow()
