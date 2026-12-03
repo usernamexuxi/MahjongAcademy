@@ -8,10 +8,22 @@ const toAbsolute = (path) => new URL(path, self.location.href).href;
 const PRECACHED = new Set(PRECACHE_URLS.map(toAbsolute));
 const INDEX_URL = toAbsolute("./index.html");
 
+// 캐시 이름이 빌드 내용 전체로 정해지므로, 이름이 같은 캐시 안의 파일은 해시 없는 것(index.html·아이콘)까지 그 빌드의 것이다.
+// ignoreVary: 서버가 `Vary: Origin` 을 붙이면 crossorigin 모듈·CSS 요청(Origin 있음)이
+// 미리 담은 요청(Origin 없음)과 어긋나 오프라인에서 못 찾는다(vite preview 실측). 같은 빌드의 같은 파일이니 무시해도 된다.
+const MATCH_OPTIONS = { cacheName: CACHE_NAME, ignoreVary: true };
+
 // skipWaiting 을 부르지 않는다: 대국 중인 옛 화면이 아직 받지 않은 옛 AI 워커 파일을 나중에 요청할 수 있어,
 // 새 버전은 앱 창이 모두 닫힌 뒤 다음 실행 때 넘어가게 한다.
+// 그래서 백그라운드에 남아 있는 설치형 앱은 창을 닫기 전까지 한동안 옛 버전에 머문다.
+// cache: "reload": 해시 없는 index.html 등을 HTTP 캐시(GitHub Pages max-age=600)에서 옛것으로 받아 담으면
+// 새 캐시가 이 캐시에 없는 옛 해시 자산을 가리켜 오프라인 실행이 깨지고, 다음 배포 전까지 고쳐지지 않는다.
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)));
+  event.waitUntil(
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(PRECACHE_URLS.map((url) => new Request(url, { cache: "reload" })))),
+  );
 });
 
 self.addEventListener("activate", (event) => {
@@ -40,11 +52,6 @@ async function networkFirstNavigation(request) {
     throw networkError;
   }
 }
-
-// 해시가 붙은 산출물은 내용이 바뀌면 이름이 바뀌므로 캐시가 언제나 맞다.
-// ignoreVary: 서버가 `Vary: Origin` 을 붙이면 crossorigin 모듈·CSS 요청(Origin 있음)이
-// 미리 담은 요청(Origin 없음)과 어긋나 오프라인에서 못 찾는다(vite preview 실측). 내용이 같으니 무시해도 된다.
-const MATCH_OPTIONS = { cacheName: CACHE_NAME, ignoreVary: true };
 
 async function cacheFirst(request) {
   const cached = await caches.match(request, MATCH_OPTIONS);

@@ -61,6 +61,11 @@ describe('injectPrecache', () => {
     expect(output).toContain(JSON.stringify(CACHE_PREFIX))
   })
 
+  it('미리 담을 때 HTTP 캐시를 거치지 않고 서버에서 새로 받는다', () => {
+    // 해시 없는 index.html 이 HTTP 캐시(Pages max-age=600)에서 옛것으로 담기면 새 캐시가 옛 자산을 가리킨다.
+    expect(swTemplate).toMatch(/cache\.addAll\(\s*PRECACHE_URLS\.map\(\s*\(url\)\s*=>\s*new Request\(url,\s*\{\s*cache:\s*"reload"\s*\}\)/)
+  })
+
   it('이미 채운 결과에 다시 넣으려 하면 조용히 넘어가지 않고 실패한다', () => {
     const output = injectPrecache(swTemplate, values)
     expect(() => injectPrecache(output, values)).toThrow()
