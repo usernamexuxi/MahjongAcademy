@@ -77,8 +77,9 @@ export interface WinTypeQuestion {
   claim: WinType
 }
 
-/** 버린 사람이 나에게서 어느 쪽인가. 상가(上家)=왼쪽, 대면(対面)=맞은편, 하가(下家)=오른쪽. */
-export type CallFrom = 'left' | 'across' | 'right'
+/** 다른 사람이 나에게서 어느 쪽인가. 상가(上家)=왼쪽, 대면(対面)=맞은편, 하가(下家)=오른쪽. */
+export type SeatDirection = 'left' | 'across' | 'right'
+export type CallFrom = SeatDirection
 export type CallType = 'chi' | 'pon' | 'kan'
 
 export interface CallQuestion {
@@ -132,6 +133,23 @@ export interface FuritenQuestion {
   claimCanRon: boolean
 }
 
+/** 한 판의 흐름에서 손패 장수를 묻는 때. */
+export type HandMoment = 'start' | 'afterDraw' | 'afterDiscard'
+
+export interface HandCountQuestion {
+  kind: 'handCount'
+  id: string
+  moment: HandMoment
+  choices: readonly number[]
+  claim: number
+}
+
+export interface NextTurnQuestion {
+  kind: 'nextTurn'
+  id: string
+  claim: SeatDirection
+}
+
 export type Question =
   | NameTileQuestion
   | PickSetQuestion
@@ -142,6 +160,8 @@ export type Question =
   | CanWinQuestion
   | PickYakuQuestion
   | FuritenQuestion
+  | HandCountQuestion
+  | NextTurnQuestion
 
 export type LessonPage = ExplainPage | Question
 

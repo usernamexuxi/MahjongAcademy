@@ -1,4 +1,5 @@
 import { COPIES_PER_KIND, FIRST_HONOR, KIND_COUNT, KINDS_PER_SUIT, MAX_BLOCKS, SUIT_FIRSTS } from '../../../engine/hand/counts'
+import { HAND_SIZE } from '../../../engine/game/roundSetup'
 import { ko } from '../../../shared/i18n/ko'
 import type { Lesson } from './types'
 
@@ -104,4 +105,19 @@ const winTypes: Lesson = {
   ],
 }
 
-export const LEVEL1_LESSONS: readonly Lesson[] = [tiles, sets, complete, tenpai, winTypes]
+const flow: Lesson = {
+  id: 'flow',
+  title: text.flow.title,
+  summary: text.flow.summary,
+  pages: [
+    { kind: 'explain', id: 'intro', text: text.flow.intro(HAND_SIZE) },
+    { kind: 'explain', id: 'turn', text: text.flow.turn(HAND_SIZE) },
+    { kind: 'explain', id: 'order', text: text.flow.order },
+    { kind: 'explain', id: 'end', text: text.flow.end },
+    { kind: 'handCount', id: 'q-after-draw', moment: 'afterDraw', choices: [12, 13, 14], claim: 14 },
+    { kind: 'handCount', id: 'q-after-discard', moment: 'afterDiscard', choices: [12, 13, 14], claim: 13 },
+    { kind: 'nextTurn', id: 'q-next', claim: 'right' },
+  ],
+}
+
+export const LEVEL1_LESSONS: readonly Lesson[] = [tiles, sets, complete, tenpai, winTypes, flow]

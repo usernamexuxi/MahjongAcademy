@@ -6,6 +6,7 @@ import { LESSON_SETS } from '../../../src/features/tutorial/content/lessonSets'
 import type { Lesson, Question } from '../../../src/features/tutorial/content/types'
 import { canGoNext, canGoPrev, nextProgress, prevProgress, START_PROGRESS } from '../../../src/features/tutorial/model/progress'
 import { CallResult, FuritenResult, YakuResult } from '../../../src/features/tutorial/ui/questions/level2Results'
+import { HandCountResult, NextTurnResult } from '../../../src/features/tutorial/ui/questions/flowResults'
 import { ExplainView } from '../../../src/features/tutorial/ui/ExplainView'
 import { LessonView } from '../../../src/features/tutorial/ui/LessonView'
 import { PageView } from '../../../src/features/tutorial/ui/PageView'
@@ -232,5 +233,21 @@ describe('2단계 풀이(엔진이 구한 답)', () => {
     const page = LESSON_SETS[2].flatMap((lesson) => [...lesson.pages]).find((p) => p.kind === 'explain' && p.win !== undefined)
     if (page?.kind !== 'explain') throw new Error('화료 장면이 있는 설명 장이 없습니다')
     expect(renderToStaticMarkup(<ExplainView page={page} />)).toContain(t.noYakuResult)
+  })
+})
+
+describe('한 판의 흐름 문제', () => {
+  test('손패 장수: 장수 보기 버튼과 풀이', () => {
+    const question = questionOf('handCount', 'q-after-draw')
+    const html = renderToStaticMarkup(<PageView page={question} onAnswered={noop} />)
+    expect(html).toContain(t.prompts.handCount.afterDraw)
+    for (const count of question.choices) expect(html).toContain(`>${t.tileCount(count)}</button>`)
+    expect(renderToStaticMarkup(<HandCountResult />)).toContain(t.handCountWhy(13))
+  })
+
+  test('다음 차례: 세 방향 버튼과 풀이', () => {
+    const html = renderToStaticMarkup(<PageView page={questionOf('nextTurn', 'q-next')} onAnswered={noop} />)
+    for (const label of Object.values(t.direction)) expect(html).toContain(`>${label}</button>`)
+    expect(renderToStaticMarkup(<NextTurnResult />)).toContain(t.nextTurnWhy)
   })
 })

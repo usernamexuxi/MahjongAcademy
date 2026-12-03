@@ -7,7 +7,7 @@ import { waitKindsOf } from './furiten'
 import type { PlayerState, RoundConfig, RoundState, Seat } from './types'
 
 export const SEATS: readonly Seat[] = [0, 1, 2, 3]
-const HAND_SIZE = 13
+export const HAND_SIZE = 13
 const DEAD_WALL_SIZE = 14
 const TOTAL_TILES = 136
 const LIVE_AFTER_DEAL = TOTAL_TILES - DEAD_WALL_SIZE - HAND_SIZE * SEATS.length

@@ -4,6 +4,8 @@ import { CallQuestionView } from './questions/CallQuestionView'
 import { CanWinQuestionView } from './questions/CanWinQuestionView'
 import { CompleteQuestionView } from './questions/CompleteQuestionView'
 import { FuritenQuestionView } from './questions/FuritenQuestionView'
+import { HandCountQuestionView } from './questions/HandCountQuestionView'
+import { NextTurnQuestionView } from './questions/NextTurnQuestionView'
 import { NameTileQuestionView } from './questions/NameTileQuestionView'
 import { PickSetQuestionView } from './questions/PickSetQuestionView'
 import { PickYakuQuestionView } from './questions/PickYakuQuestionView'
@@ -37,5 +39,9 @@ export function PageView({ page, onAnswered }: PageViewProps) {
       return <PickYakuQuestionView question={page} onAnswered={onAnswered} />
     case 'furiten':
       return <FuritenQuestionView question={page} onAnswered={onAnswered} />
+    case 'handCount':
+      return <HandCountQuestionView question={page} onAnswered={onAnswered} />
+    case 'nextTurn':
+      return <NextTurnQuestionView question={page} onAnswered={onAnswered} />
   }
 }

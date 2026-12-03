@@ -55,6 +55,15 @@ const lessons = {
     ron: '론(栄和): 다른 사람이 버린 패로 완성. 「론」이라고 외쳐요.',
     yakuNote: '실제 대국에서는 역(役)이 하나 이상 있어야 화료할 수 있어요. 역은 2단계(초급)에서 배워요.',
   },
+  flow: {
+    title: '한 판의 흐름',
+    summary: '뽑고 버리고, 차례는 오른쪽으로',
+    intro: (hand: number) => `한 판(局)이 어떻게 흘러가는지 알아봐요. 처음에 모두 ${hand}장씩 받아요.`,
+    turn: (hand: number) =>
+      `내 차례(手番)가 오면 패산(牌山)에서 1장을 뽑아요. 잠깐 ${hand + 1}장이 되고, 1장을 버려서 다시 ${hand}장이 돼요.`,
+    order: '차례는 반시계 방향으로 돌아요. 내 다음은 오른쪽 사람, 하가(下家)예요. 내 앞 차례는 왼쪽 사람, 상가(上家)예요.',
+    end: '누군가 화료(和了)하면 한 판이 끝나요. 아무도 화료하지 못한 채 패산이 다 떨어져도 끝나는데, 이것을 유국(流局)이라고 해요.',
+  },
 }
 
 export const tutorial = {
@@ -83,6 +92,12 @@ export const tutorial = {
     complete: '이 14장은 완성일까요?',
     waits: '어떤 패가 오면 완성일까요? 전부 골라 보세요.',
     winType: '이렇게 완성하면 뭐라고 외칠까요?',
+    handCount: {
+      start: '처음 받은 손패는 몇 장일까요?',
+      afterDraw: '내 차례에 패산에서 1장 뽑은 직후, 손패는 몇 장일까요?',
+      afterDiscard: '뽑은 다음 1장을 버리고 나면 손패는 몇 장일까요?',
+    },
+    nextTurn: '내가 패를 버리고 나면, 다음 차례는 누구일까요?',
     ...level2Prompts,
   },
   tileIs: (name: string) => `이 패는 ${name}이에요.`,
@@ -117,6 +132,14 @@ export const tutorial = {
     draw: '내 차례에 패산(牌山)에서 이 패를 뽑았어요.',
     discard: '다른 사람이 이 패를 버렸어요.',
   },
+  tileCount: (count: number) => `${count}장`,
+  handCountWhy: (start: number) => `처음 ${start}장, 1장 뽑으면 ${start + 1}장, 1장 버리면 다시 ${start}장이에요.`,
+  direction: {
+    left: '상가(上家, 왼쪽 사람)',
+    across: '대면(対面, 맞은편 사람)',
+    right: '하가(下家, 오른쪽 사람)',
+  },
+  nextTurnWhy: '차례는 반시계 방향이라, 내 다음은 오른쪽의 하가(下家)예요.',
   winTypeWhy: {
     tsumo: '내가 뽑은 패로 완성했으니 쯔모(自摸)예요.',
     ron: '남이 버린 패로 완성했으니 론(栄和)이에요.',

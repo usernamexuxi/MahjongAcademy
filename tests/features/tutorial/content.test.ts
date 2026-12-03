@@ -8,6 +8,7 @@ import { LESSON_SETS } from '../../../src/features/tutorial/content/lessonSets'
 import type { Example, LessonPage, Question, WinCase, WinExample } from '../../../src/features/tutorial/content/types'
 import { callVerdict } from '../../../src/features/tutorial/model/callJudge'
 import { canRon } from '../../../src/features/tutorial/model/furitenJudge'
+import { handCountAt, nextTurnDirection } from '../../../src/features/tutorial/model/flowJudge'
 import {
   blockKinds,
   completeDecomposition,
@@ -135,7 +136,15 @@ describe('문제의 정답 주장', () => {
         expectValidScene(ron)
         expect(evaluateCase(ron)).not.toBeNull()
         expect(canRon(question)).toBe(question.claimCanRon)
+        return
       }
+      case 'handCount':
+        expect(handCountAt(question.moment)).toBe(question.claim)
+        expect(question.choices).toContain(question.claim)
+        expect(new Set(question.choices).size).toBe(question.choices.length)
+        return
+      case 'nextTurn':
+        expect(nextTurnDirection()).toBe(question.claim)
     }
   })
 })
