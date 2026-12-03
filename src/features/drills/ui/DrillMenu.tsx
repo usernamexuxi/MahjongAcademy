@@ -5,17 +5,17 @@ import styles from './Drills.module.css'
 
 export type DrillKind = keyof typeof ko.drills.menu
 
-const KINDS: readonly DrillKind[] = ['efficiency', 'scoring', 'danger', 'yaku']
-
 interface DrillMenuProps {
+  /** 이 단계에서 보여 줄 문제집. */
+  kinds: readonly DrillKind[]
   score: SessionScore
   onOpen(kind: DrillKind): void
 }
 
-export function DrillMenu({ score, onOpen }: DrillMenuProps) {
+export function DrillMenu({ kinds, score, onOpen }: DrillMenuProps) {
   return (
     <ul className={styles.menu}>
-      {KINDS.map((kind) => {
+      {kinds.map((kind) => {
         const item = ko.drills.menu[kind]
         const tally = kind === 'yaku' ? null : score[kind]
         return (

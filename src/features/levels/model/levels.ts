@@ -1,5 +1,6 @@
 import { DEFAULT_CHOICE, startOptions, type MatchChoice, type MatchOptions } from '../../home'
 import type { ko } from '../../../shared/i18n/ko'
+import type { DrillKind } from '../../drills'
 import type { TutorialLevel } from '../../tutorial'
 
 export type LevelId = keyof typeof ko.levels.items
@@ -8,7 +9,8 @@ export type LevelId = keyof typeof ko.levels.items
 export interface Level {
   id: LevelId
   tutorial: TutorialLevel | null
-  drills: boolean
+  /** 이 단계 카드에서 여는 문제집. 비어 있으면 버튼이 없다. */
+  drills: readonly DrillKind[]
   /** 실제 테이블 진행(자리·친 정하기, 배패, 점봉) 따라 하기. */
   procedure: boolean
   match: MatchChoice | null
@@ -35,13 +37,16 @@ export const TOURNAMENT_TIME_LIMIT = 10
 // 6단계는 사람을 상대하는 연습이라 성격·실수가 있는 AI 와, 설명 없이 반장전을 시간 제한 아래 끝까지 둔다(설계 §5).
 const tournamentMatch: MatchChoice = { ...matchOf('south'), aiLevel: 'human', timeLimit: TOURNAMENT_TIME_LIMIT }
 
+// 3단계는 손 만들기·점수, 4단계는 수비라 위험패만 따로 연다.
+const LEVEL3_DRILLS: readonly DrillKind[] = ['efficiency', 'scoring', 'yaku']
+
 export const LEVELS: readonly Level[] = [
-  { id: 1, tutorial: 1, drills: false, procedure: false, match: beginnerMatch },
-  { id: 2, tutorial: null, drills: false, procedure: false, match: beginnerMatch },
-  { id: 3, tutorial: null, drills: true, procedure: false, match: intermediateMatch },
-  { id: 4, tutorial: null, drills: true, procedure: false, match: advancedMatch },
-  { id: 5, tutorial: null, drills: false, procedure: false, match: expertMatch },
-  { id: 6, tutorial: null, drills: false, procedure: true, match: tournamentMatch },
+  { id: 1, tutorial: 1, drills: [], procedure: false, match: beginnerMatch },
+  { id: 2, tutorial: null, drills: [], procedure: false, match: beginnerMatch },
+  { id: 3, tutorial: null, drills: LEVEL3_DRILLS, procedure: false, match: intermediateMatch },
+  { id: 4, tutorial: null, drills: ['danger'], procedure: false, match: advancedMatch },
+  { id: 5, tutorial: null, drills: [], procedure: false, match: expertMatch },
+  { id: 6, tutorial: null, drills: [], procedure: true, match: tournamentMatch },
 ]
 
 export function levelMatchOptions(choice: MatchChoice): MatchOptions {

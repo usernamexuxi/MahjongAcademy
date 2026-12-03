@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { finalStandings } from '../engine/game/match'
+import type { DrillKind } from '../features/drills'
 import type { MatchOptions } from '../features/home'
 import type { MatchRecord } from '../features/review'
 import type { StatsLevel } from '../features/stats'
@@ -8,7 +9,7 @@ import type { TutorialLevel } from '../features/tutorial'
 export type Route =
   | { name: 'levels' }
   | { name: 'tutorial'; level: TutorialLevel }
-  | { name: 'drills' }
+  | { name: 'drills'; kinds: readonly DrillKind[] }
   | { name: 'tableProcedure' }
   | { name: 'freeMatch' }
   | { name: 'table'; options: MatchOptions; level: StatsLevel }

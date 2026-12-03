@@ -8,10 +8,15 @@ import styles from './LevelSelectScreen.module.css'
 /** 1단계 대국은 튜토리얼 다음에 맛보는 연습이라 버튼 이름을 달리한다. */
 const PRACTICE_LEVEL = 1
 
+function drillsButtonLabel(kinds: Level['drills']): string {
+  const [only, ...rest] = kinds
+  return only !== undefined && rest.length === 0 ? ko.drills.singleLevelButton[only] : ko.drills.levelButton
+}
+
 interface LevelCardProps {
   level: Level
   onTutorial(level: TutorialLevel): void
-  onDrills(): void
+  onDrills(kinds: Level['drills']): void
   onProcedure(): void
   onMatch(choice: MatchChoice): void
 }
@@ -36,9 +41,9 @@ export function LevelCard({ level, onTutorial, onDrills, onProcedure, onMatch }:
             {ko.levels.startTutorial}
           </button>
         )}
-        {level.drills && (
-          <button type="button" className={`${buttons.button} ${buttons.primary}`} onClick={onDrills}>
-            {ko.drills.levelButton}
+        {level.drills.length > 0 && (
+          <button type="button" className={`${buttons.button} ${buttons.primary}`} onClick={() => onDrills(level.drills)}>
+            {drillsButtonLabel(level.drills)}
           </button>
         )}
         {level.procedure && (

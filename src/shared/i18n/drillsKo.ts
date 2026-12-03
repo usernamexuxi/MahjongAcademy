@@ -51,6 +51,8 @@ export const drills = {
   heading: '문제집(問題集)',
   /** 단계 카드 버튼은 폭이 좁아 한자를 뺀다. */
   levelButton: '문제집',
+  /** 문제집이 한 종류뿐인 단계는 버튼에서 바로 그 문제집을 연다. */
+  singleLevelButton: { efficiency: '버릴 패 문제집', scoring: '점수 문제집', danger: '위험패 문제집', yaku: '역 사전' },
   intro: '부담 없이 풀어 보세요. 맞힌 수는 이 화면을 떠나면 지워져요.',
   backToLevels: '단계 선택으로',
   backToMenu: '문제집 목록으로',

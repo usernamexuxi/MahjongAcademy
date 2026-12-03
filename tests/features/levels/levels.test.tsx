@@ -87,9 +87,13 @@ describe('LevelSelectScreen', () => {
     expect(ko.levels.items[6].practice).toContain('테이블 진행')
   })
 
-  test('문제집 버튼은 문제집이 있는 단계(3단계, 위험패 문제집이 있는 4단계)에만 있다', () => {
-    expect(LEVELS.filter((level) => level.drills).map((level) => level.id)).toEqual([3, 4])
-    expect(count(html, `>${ko.drills.levelButton}<`)).toBe(2)
+  test('문제집은 단계마다 그 단계 것만 연다 — 3단계는 손 만들기·점수·역 사전, 4단계는 위험패만', () => {
+    const drillsOf = (id: number) => LEVELS.find((level) => level.id === id)?.drills
+    expect(LEVELS.filter((level) => level.drills.length > 0).map((level) => level.id)).toEqual([3, 4])
+    expect(drillsOf(3)).toEqual(['efficiency', 'scoring', 'yaku'])
+    expect(drillsOf(4)).toEqual(['danger'])
+    expect(count(html, `>${ko.drills.levelButton}<`)).toBe(1)
+    expect(count(html, `>${ko.drills.singleLevelButton.danger}<`)).toBe(1)
     expect(ko.levels.items[4].practice).toContain('위험패 문제집')
   })
 

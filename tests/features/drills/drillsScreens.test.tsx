@@ -28,14 +28,23 @@ const first = <T,>(items: readonly T[]): T => {
 }
 
 describe('DrillsScreen 목록', () => {
-  const html = renderToStaticMarkup(<DrillsScreen onBack={noop} />)
-
-  test('모든 문제집 이름과 설명, 단계 선택으로 돌아가는 버튼을 보여 준다', () => {
-    for (const item of Object.values(t.menu)) {
-      expect(html).toContain(item.name)
-      expect(html).toContain(item.text)
+  test('받은 문제집만 이름·설명과 함께 보여 주고, 단계 선택으로 돌아가는 버튼을 둔다', () => {
+    const html = renderToStaticMarkup(<DrillsScreen kinds={['efficiency', 'scoring', 'yaku']} onBack={noop} />)
+    for (const kind of ['efficiency', 'scoring', 'yaku'] as const) {
+      expect(html).toContain(t.menu[kind].name)
+      expect(html).toContain(t.menu[kind].text)
     }
+    expect(html).not.toContain(t.menu.danger.name)
     expect(html).toContain(`>${t.backToLevels}<`)
+  })
+
+  test('문제집이 하나뿐이면 목록 없이 바로 그 문제집을 열고, 돌아가기는 단계 선택으로 간다', () => {
+    const html = renderToStaticMarkup(<DrillsScreen kinds={['danger']} onBack={noop} />)
+    expect(html).toContain(t.menu.danger.name)
+    expect(html).not.toContain(t.menu.danger.text)
+    expect(html).not.toContain(`>${t.open}<`)
+    expect(html).toContain(`>${t.backToLevels}<`)
+    expect(html).not.toContain(`>${t.backToMenu}<`)
   })
 })
 

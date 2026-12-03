@@ -2,13 +2,13 @@ import type { MatchOptions } from '../../home'
 import type { TutorialLevel } from '../../tutorial'
 import { ko } from '../../../shared/i18n/ko'
 import buttons from '../../../shared/ui/buttons.module.css'
-import { LEVELS, levelMatchOptions, type LevelId } from '../model/levels'
+import { LEVELS, levelMatchOptions, type Level, type LevelId } from '../model/levels'
 import { LevelCard } from './LevelCard'
 import styles from './LevelSelectScreen.module.css'
 
 interface LevelSelectScreenProps {
   onTutorial(level: TutorialLevel): void
-  onDrills(): void
+  onDrills(kinds: Level['drills']): void
   onProcedure(): void
   onMatch(options: MatchOptions, level: LevelId): void
   onFreeMatch(): void

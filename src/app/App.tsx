@@ -23,7 +23,7 @@ export function App() {
       return (
         <LevelSelectScreen
           onTutorial={(level) => go({ name: 'tutorial', level })}
-          onDrills={() => go({ name: 'drills' })}
+          onDrills={(kinds) => go({ name: 'drills', kinds })}
           onProcedure={() => go({ name: 'tableProcedure' })}
           onMatch={(options, level) => go({ name: 'table', options, level })}
           onFreeMatch={() => go({ name: 'freeMatch' })}
@@ -33,7 +33,7 @@ export function App() {
     case 'tutorial':
       return <TutorialScreen level={route.level} onBack={toLevels} />
     case 'drills':
-      return <DrillsScreen onBack={toLevels} />
+      return <DrillsScreen kinds={route.kinds} onBack={toLevels} />
     case 'tableProcedure':
       return <TableProcedureScreen onBack={toLevels} />
     case 'stats':
