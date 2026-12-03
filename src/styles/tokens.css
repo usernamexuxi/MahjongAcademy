@@ -47,6 +47,7 @@
   --opacity-muted: 0.45;
   --radius-1: 6px;
   --touch-target: 44px;
+  --content-max-width: 1000px;
   --gap-drawn-tile: 12px;
   --pond-columns: 6;
   --pond-rows: 4;

@@ -4,6 +4,7 @@ import type { LimitName } from '../../engine/scoring/points'
 import type { TileKind } from '../../engine/tiles/tile'
 import type { YakuId } from '../../engine/yaku/types'
 import { HANJA_NUMERALS, HONOR_HANJA, SUIT_HANJA } from './hanja'
+import { tutorial } from './tutorialKo'
 
 const yaku: Record<YakuId, string> = {
   riichi: '리치(立直)',
@@ -206,7 +207,7 @@ const matchEnd = {
 }
 
 const home = {
-  heading: '대국 설정',
+  heading: '자유 대국 — 대국 설정',
   length: '대국 길이',
   lengths: { single: '1국만', east: '동풍전(東風戦)', south: '반장전(半荘戦)' },
   redFives: '빨간 5(赤ドラ)',
@@ -214,6 +215,57 @@ const home = {
   on: '있음',
   off: '없음',
   start: '시작',
+  backToLevels: '단계 선택으로',
+}
+
+type LevelTextId = 1 | 2 | 3 | 4 | 5 | 6
+
+// 배우는 것은 설계 §5 문구 그대로다. 해 보는 것은 지금 실제로 할 수 있는 것만 적는다
+// (코치·AI 강도·시간 제한·문제집은 아직 없다).
+const levelItems: Record<LevelTextId, { name: string; learn: string; practice: string }> = {
+  1: {
+    name: '완전 초보',
+    learn: '패 34종 이름, 몸통(슌쯔·커쯔) 4개 + 머리 1개, 텐파이·화료, 쯔모·론',
+    practice: '튜토리얼: 짜인 패로 몸통 맞추기, 「어떤 패가 오면 완성?」',
+  },
+  2: {
+    name: '초급',
+    learn: '퐁·치·깡, 역이 하나는 있어야 화료, 기본 역(리치·멘젠쯔모·탕야오·핑후·역패·이페코 등), 후리텐',
+    practice: '1국 대국',
+  },
+  3: {
+    name: '중급',
+    learn: '부·판 점수 계산, 도라·아카도라, 패 효율(샹텐·유효패), 역 전체',
+    practice: '1국 대국',
+  },
+  4: {
+    name: '상급',
+    learn: '수비(현물·스지·벽·안전패), 리치에 맞설지 접을지',
+    practice: '동풍전(東風戦) 대국',
+  },
+  5: {
+    name: '최상급',
+    learn: '점수 상황 판단(마지막 국·순위), 상대 읽기',
+    practice: '반장전(半荘戦) 대국',
+  },
+  6: {
+    name: '대인전 연습',
+    learn: '실제 테이블 진행(자리·친 정하기, 점봉 주고받기, 선언 타이밍)',
+    practice: '반장전(半荘戦) 대국',
+  },
+}
+
+const levels = {
+  heading: '단계 선택',
+  intro: '어느 단계든 바로 들어갈 수 있어요. 처음이라면 1단계부터 시작해 보세요.',
+  levelLabel: (id: number) => `${id}단계`,
+  learn: '배우는 것',
+  practice: '해 보는 것',
+  startTutorial: '튜토리얼 시작',
+  startMatch: '대국 시작',
+  freeMatchHint: '대국 길이와 규칙을 직접 고르고 싶다면',
+  freeMatch: '자유 대국',
+  items: levelItems,
 }
 
 export const ko = {
@@ -222,6 +274,8 @@ export const ko = {
   result,
   matchEnd,
   home,
+  levels,
+  tutorial,
   yaku,
   tile,
   tileBack: '뒷면',
