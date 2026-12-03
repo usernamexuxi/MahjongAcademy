@@ -1,6 +1,6 @@
 import type { RoundAction } from '../../../engine/game/types'
 import type { PlayerView } from '../../../engine/game/view'
-import type { Tile, TileKind } from '../../../engine/tiles/tile'
+import type { Tile } from '../../../engine/tiles/tile'
 import { ko } from '../../../shared/i18n/ko'
 import { actionKey } from './actionKey'
 
@@ -31,14 +31,24 @@ function groupOf(action: RoundAction): ButtonGroup | null {
   }
 }
 
-function kindOfId(hand: readonly Tile[], id: number): TileKind {
+function tileOfId(hand: readonly Tile[], id: number): Tile {
   const tile = hand.find((candidate) => candidate.id === id)
-  if (tile === undefined) throw new Error(`손에 없는 패로 치할 수 없습니다: ${id}`)
-  return tile.kind
+  if (tile === undefined) throw new Error(`손에 없는 패로 울 수 없습니다: ${id}`)
+  return tile
+}
+
+/** 치·퐁이 손의 어느 패를 내는지. 빨간 5를 쓰는 쪽에만 표시를 붙여 같은 문구의 버튼이 둘 생기지 않게 한다. */
+function callDetail(view: PlayerView, tileIds: readonly number[], withNames: boolean): string {
+  const tiles = tileIds.map((id) => tileOfId(view.hand, id))
+  const names = withNames ? tiles.map((tile) => ko.tile(tile.kind)) : []
+  const red = tiles.some((tile) => tile.red) ? [ko.action.withRedFive] : []
+  return [...names, ...red].join(' ')
 }
 
 function detailOf(view: PlayerView, action: RoundAction): string {
-  if (action.type === 'chi') return action.tileIds.map((id) => ko.tile(kindOfId(view.hand, id))).join(' ')
+  if (action.type === 'chi') return callDetail(view, action.tileIds, true)
+  // 퐁은 같은 패 둘이라 패 이름 대신 빨간 5를 쓰는지만 가린다.
+  if (action.type === 'pon') return callDetail(view, action.tileIds, false)
   if (action.type === 'ankan' || action.type === 'kakan') return ko.tile(action.kind)
   return ''
 }

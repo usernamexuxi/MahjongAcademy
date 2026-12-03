@@ -7,6 +7,7 @@ import { toRuleSet } from '../../../src/features/home'
 import { TableScreen } from '../../../src/features/table'
 import { actionChoices } from '../../../src/features/table/model/actionChoices'
 import { ko } from '../../../src/shared/i18n/ko'
+import { STANDARD_RULES } from '../../../src/engine/rules/ruleset'
 import { act, discardKind, NO_RED_RULES, startRound } from '../../engine/game/roundHelpers'
 import type { Seat } from '../../../src/engine/game/types'
 
@@ -60,6 +61,26 @@ describe('actionChoices — 버튼 문구', () => {
   test('치할 수 있는 자리는 치와 넘기기', () => {
     const labels = actionChoices(toPlayerView(afterDiscard, 1)).map((choice) => choice.label)
     expect(labels).toEqual([ko.action.chi, ko.action.pass])
+  })
+
+  test('빨간 5를 쓰느냐로 퐁이 둘이면 빨강 포함 쪽에만 표시를 붙인다', () => {
+    const hands: Record<Seat, string> = { ...CALL_HANDS, 0: '5m379m147p147s123z', 1: '289m258p258s5677z', 2: '055m369p369s1145z' }
+    const state = discardKind(startRound({ hands, draws: '9s', rules: STANDARD_RULES }), '5m')
+    const labels = actionChoices(toPlayerView(state, 2)).map((choice) => choice.label)
+    expect(labels).toEqual([ko.action.pon, `${ko.action.pon} ${ko.action.withRedFive}`, ko.action.kan, ko.action.pass])
+  })
+
+  test('빨간 5를 쓰는 치와 일반 치도 문구로 가린다', () => {
+    const hands: Record<Seat, string> = {
+      0: '379m147p147s1234z',
+      1: '405m258p258s6777z',
+      2: '268m369p369s1155z',
+      3: '178m269p369s3456z',
+    }
+    const state = discardKind(startRound({ hands, draws: '9s', rules: STANDARD_RULES }), '3m')
+    const labels = actionChoices(toPlayerView(state, 1)).map((choice) => choice.label)
+    const chi = `${ko.action.chi} ${ko.tile(3)} ${ko.tile(4)}`
+    expect(labels).toEqual([chi, `${chi} ${ko.action.withRedFive}`, ko.action.pass])
   })
 
   test('버리기는 버튼이 아니라 손패로 고른다', () => {

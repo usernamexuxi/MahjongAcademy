@@ -16,7 +16,6 @@ const CHI_SHAPES: readonly (readonly [number, number])[] = [
   [1, 2],
 ]
 const SUJI_GAP = 3
-const PON_FROM_HAND = 2
 const KAN_FROM_HAND = 3
 const PRIORITY: readonly RoundAction['type'][][] = [['ron'], ['pon', 'daiminkan'], ['chi']]
 
@@ -64,20 +63,34 @@ function chiActions(player: PlayerState, seat: Seat, called: Tile): RoundAction[
     .map(([x, y]): RoundAction => ({ seat, type: 'chi', tileIds: [x.id, y.id] }))
 }
 
-/** 퐁·깡에 쓸 손패. 빨간 5 여부는 점수에 차이가 없어 id 순으로 고른다. */
+/** 대명깡에 쓸 손패. 같은 kind 를 전부 내므로 고를 것이 없다. */
 function sameKindTiles(hand: readonly Tile[], kind: TileKind): Tile[] {
   return hand.filter((tile) => tile.kind === kind).sort((a, b) => a.id - b.id)
 }
 
+/**
+ * 퐁에 낼 두 장의 조합. 빨간 5는 울음에 넣든 손에 남기든 결과가 달라지므로 일반 둘·빨강 섞음·빨강 둘을
+ * 각각 하나씩만 둔다. 같은 종류끼리는 어느 패를 내도 결과가 같다.
+ */
+function ponPairs(hand: readonly Tile[], kind: TileKind): [Tile, Tile][] {
+  const same = sameKindTiles(hand, kind)
+  const plain = same.filter((tile) => !tile.red)
+  const red = same.filter((tile) => tile.red)
+  const candidates: [Tile | undefined, Tile | undefined][] = [
+    [plain[0], plain[1]],
+    [plain[0], red[0]],
+    [red[0], red[1]],
+  ]
+  return candidates.filter((pair): pair is [Tile, Tile] => pair[0] !== undefined && pair[1] !== undefined)
+}
+
 function ponKanActions(state: RoundState, seat: Seat, called: Tile): RoundAction[] {
   const hand = state.players[seat].hand
-  const same = sameKindTiles(hand, called.kind)
-  const actions: RoundAction[] = []
-  if (same.length >= PON_FROM_HAND && leavesDiscard(hand, same.slice(0, PON_FROM_HAND), called)) {
-    actions.push({ seat, type: 'pon' })
-  }
-  if (same.length >= KAN_FROM_HAND && countKans(state) < MAX_KANS) actions.push({ seat, type: 'daiminkan' })
-  return actions
+  const pons: RoundAction[] = ponPairs(hand, called.kind)
+    .filter((pair) => leavesDiscard(hand, pair, called))
+    .map(([x, y]) => ({ seat, type: 'pon', tileIds: [x.id, y.id] }))
+  const canKan = sameKindTiles(hand, called.kind).length >= KAN_FROM_HAND && countKans(state) < MAX_KANS
+  return canKan ? [...pons, { seat, type: 'daiminkan' }] : pons
 }
 
 /**
@@ -136,9 +149,8 @@ export function resolveCalls(responses: Partial<Record<Seat, RoundAction>>, disc
 }
 
 function tilesFromHand(hand: readonly Tile[], action: CallAction, called: Tile): Tile[] {
-  if (action.type === 'chi') return hand.filter((tile) => action.tileIds.includes(tile.id))
-  const size = action.type === 'pon' ? PON_FROM_HAND : KAN_FROM_HAND
-  return sameKindTiles(hand, called.kind).slice(0, size)
+  if (action.type === 'daiminkan') return sameKindTiles(hand, called.kind).slice(0, KAN_FROM_HAND)
+  return hand.filter((tile) => action.tileIds.includes(tile.id))
 }
 
 /**

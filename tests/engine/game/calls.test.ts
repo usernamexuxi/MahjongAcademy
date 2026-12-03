@@ -106,7 +106,7 @@ const PON_HANDS: Record<Seat, string> = {
 describe('선언 우선순위', () => {
   test('resolveCalls: 론 > 퐁·깡 > 치, 론은 방총자 다음 자리부터 순서대로 전부', () => {
     const chi: RoundAction = { seat: 1, type: 'chi', tileIds: [12, 16] }
-    const pon: RoundAction = { seat: 2, type: 'pon' }
+    const pon: RoundAction = { seat: 2, type: 'pon', tileIds: [8, 9] }
     const kan: RoundAction = { seat: 3, type: 'daiminkan' }
     const ron = (seat: Seat): RoundAction => ({ seat, type: 'ron' })
     const pass = (seat: Seat): RoundAction => ({ seat, type: 'pass' })
@@ -217,7 +217,75 @@ describe('대기패를 울음이 이미 다 쓴 경우', () => {
 describe('합법 행동 검증', () => {
   test('선택지에 없는 울음은 IllegalActionError', () => {
     const state = afterDealerDiscards(CHI_HANDS)
-    expect(() => act(state, { seat: 1, type: 'pon' })).toThrow(IllegalActionError)
+    expect(() => act(state, { seat: 1, type: 'pon', tileIds: [0, 1] })).toThrow(IllegalActionError)
     expect(() => act(state, { ...firstAction(state, 1, 'chi'), seat: 2 })).toThrow(IllegalActionError)
+  })
+})
+
+/** 친이 첫 쯔모 9s 뒤 일반 5m 을 버린다. 2번 손의 5m 묶음(fives)만 바꿔 가며 퐁 선택지를 본다. */
+function ponFiveSpot(fives: string, discard = '5m'): RoundState {
+  const hands: Record<Seat, string> = {
+    0: `${discard}379m147p147s123z`,
+    1: '289m258p258s5677z',
+    // 2번 손이 13장이 되게 자패로 채운다.
+    2: `${fives}369p369s${'11457'.slice(0, 13 - 6 - (fives.length - 1))}z`,
+    3: '1246m269p369s346z',
+  }
+  return discardKind(startRound({ hands, draws: '9s', rules: STANDARD_RULES }), discard)
+}
+
+function ponIds(action: RoundAction): number[] {
+  if (action.type !== 'pon') throw new Error('퐁이 아닙니다')
+  return action.tileIds
+}
+
+function isRed(state: RoundState, seat: Seat, id: number): boolean {
+  return state.players[seat].hand.find((tile) => tile.id === id)?.red === true
+}
+
+describe('퐁(碰)과 빨간 5', () => {
+  test('빨간 5와 일반 5 둘이 있으면 "일반 둘" / "빨강 포함" 두 선택지', () => {
+    const state = ponFiveSpot('055m')
+    const pons = actionsOf(state, 2, 'pon')
+    expect(pons).toHaveLength(2)
+    expect(pons.map((action) => ponIds(action).some((id) => isRed(state, 2, id)))).toEqual([false, true])
+  })
+
+  test('일반 둘로 퐁하면 빨간 5는 손에 남는다', () => {
+    const state = ponFiveSpot('055m')
+    const plain = actionsOf(state, 2, 'pon').find((action) => !ponIds(action).some((id) => isRed(state, 2, id)))
+    if (plain === undefined) throw new Error('일반 퐁이 없습니다')
+    const after = passAll(act(state, plain))
+    const meld = after.players[2].melds[0]
+    expect(meld?.type).toBe('pon')
+    expect(meld?.tiles.some((tile) => tile.red)).toBe(false)
+    expect(after.players[2].hand.some((tile) => tile.kind === kindOf('5m') && tile.red)).toBe(true)
+  })
+
+  test('빨강 포함으로 퐁하면 울음에 빨간 5가 들어간다', () => {
+    const state = ponFiveSpot('055m')
+    const red = actionsOf(state, 2, 'pon').find((action) => ponIds(action).some((id) => isRed(state, 2, id)))
+    if (red === undefined) throw new Error('빨강 퐁이 없습니다')
+    const after = passAll(act(state, red))
+    expect(after.players[2].melds[0]?.tiles.filter((tile) => tile.red)).toHaveLength(1)
+    const fivesLeft = after.players[2].hand.filter((tile) => tile.kind === kindOf('5m'))
+    expect(fivesLeft.map((tile) => tile.red)).toEqual([false])
+  })
+
+  test('결과가 같으면 선택지는 하나: 빨강+일반 한 장씩, 일반만, 일반 셋', () => {
+    expect(actionsOf(ponFiveSpot('05m'), 2, 'pon')).toHaveLength(1)
+    expect(actionsOf(ponFiveSpot('55m'), 2, 'pon')).toHaveLength(1)
+    const three = ponFiveSpot('555m', '0m')
+    expect(actionsOf(three, 2, 'pon')).toHaveLength(1)
+    expect(actionsOf(three, 2, 'daiminkan')).toHaveLength(1)
+  })
+
+  test('선택지에 없는 패로 하는 퐁은 IllegalActionError', () => {
+    const state = ponFiveSpot('055m')
+    const other = state.players[2].hand.find((tile) => tile.kind !== kindOf('5m'))
+    const pon = actionsOf(state, 2, 'pon')[0]
+    if (other === undefined || pon === undefined) throw new Error('준비가 잘못됐습니다')
+    const [first] = ponIds(pon)
+    expect(() => act(state, { seat: 2, type: 'pon', tileIds: [first ?? -1, other.id] })).toThrow(IllegalActionError)
   })
 })

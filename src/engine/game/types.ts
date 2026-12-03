@@ -75,7 +75,8 @@ export type RoundAction = { seat: Seat } & (
   | { type: 'ron' }
   | { type: 'pass' }
   | { type: 'chi'; tileIds: [number, number] }
-  | { type: 'pon' }
+  /** 손에서 낼 두 장. 빨간 5를 울음에 넣을지 손에 남길지가 갈릴 때 선택지가 둘이 된다. */
+  | { type: 'pon'; tileIds: [number, number] }
   | { type: 'daiminkan' }
   | { type: 'ankan'; kind: TileKind }
   | { type: 'kakan'; kind: TileKind }

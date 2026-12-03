@@ -25,13 +25,21 @@ function callImproves(view: PlayerView, usedIds: readonly number[]): boolean {
   return after < shantenOf(view.hand, meldCount)
 }
 
+type Pon = Extract<RoundAction, { type: 'pon' }>
+
+/** 빨간 5를 손에 남기는 퐁을 먼저 본다(손에 있으면 나중에 버릴지 다시 고를 수 있다). 점수는 어느 쪽이든 같다. */
+function preferredPon(view: PlayerView): Pon | undefined {
+  const pons = view.legal.filter((action): action is Pon => action.type === 'pon')
+  const usesRed = (pon: Pon) => view.hand.some((tile) => tile.red && pon.tileIds.includes(tile.id))
+  return pons.find((pon) => !usesRed(pon)) ?? pons[0]
+}
+
 function ponAction(view: PlayerView, calledKind: TileKind): RoundAction | undefined {
-  const pon = view.legal.find((action) => action.type === 'pon')
+  const pon = preferredPon(view)
   if (pon === undefined) return undefined
   // 역패 퐁이거나 이미 역패를 울어 역이 확정된 손이 아니면, 울어서 역 없는 손이 될 수 있다.
   if (!yakuhaiKinds(view).has(calledKind) && !hasYakuhaiMeld(view)) return undefined
-  const used = view.hand.filter((tile) => tile.kind === calledKind).slice(0, 2)
-  return callImproves(view, used.map((tile) => tile.id)) ? pon : undefined
+  return callImproves(view, pon.tileIds) ? pon : undefined
 }
 
 function chiAction(view: PlayerView): RoundAction | undefined {

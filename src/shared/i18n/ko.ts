@@ -79,7 +79,8 @@ function suitedTileName(kind: TileKind): string | undefined {
 }
 
 // 깡·리치는 엔진 행동 종류가 아니라 버튼 묶음 이름이다(깡 3종을 한 버튼으로, 리치는 버리기의 선언).
-type ActionLabelKey = RoundAction['type'] | 'kan' | 'riichi'
+// withRedFive 는 같은 울음이 빨간 5를 쓰느냐로 갈릴 때 버튼 뒤에 붙인다.
+type ActionLabelKey = RoundAction['type'] | 'kan' | 'riichi' | 'withRedFive'
 
 const action: Record<ActionLabelKey, string> = {
   discard: '버리기',
@@ -94,6 +95,7 @@ const action: Record<ActionLabelKey, string> = {
   kakan: '가깡(加槓)',
   kyuushu: '구종구패(九種九牌)',
   riichi: '리치(立直)',
+  withRedFive: '빨간 5 포함',
 }
 
 /** 아래 나부터 반시계 방향(하가·대면·상가) 순서. 자리 번호 0~3 과 같다. */
