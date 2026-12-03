@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { registerServiceWorker } from '../../src/app/registerServiceWorker'
+import { isServedOverWeb, registerServiceWorker } from '../../src/app/registerServiceWorker'
 
 type Registrar = Parameters<typeof registerServiceWorker>[0]
 
@@ -27,5 +27,16 @@ describe('registerServiceWorker', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
     await registerServiceWorker(undefined, './')
     expect(error).not.toHaveBeenCalled()
+  })
+})
+
+describe('isServedOverWeb', () => {
+  it('웹 주소(https·http)에서만 참이다', () => {
+    expect(isServedOverWeb('https:')).toBe(true)
+    expect(isServedOverWeb('http:')).toBe(true)
+  })
+
+  it('PC 설치판이 여는 파일 주소에서는 거짓이다', () => {
+    expect(isServedOverWeb('file:')).toBe(false)
   })
 })

@@ -1,0 +1,21 @@
+appId: io.github.usernamexuxi.mahjongacademy
+productName: 리치 마작
+directories:
+  output: release
+  buildResources: build-resources
+# 설치판에는 빌드 결과와 Electron 진입점만 담는다. React 는 이미 dist 번들에 들어 있어
+# electron-builder 가 기본으로 넣는 dependencies(node_modules)도 뺀다.
+files:
+  - dist/**/*
+  - electron/**/*
+  - package.json
+  - "!node_modules/**/*"
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: public/icons/icon-512.png
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  artifactName: MahjongAcademy-Setup-${version}.exe
