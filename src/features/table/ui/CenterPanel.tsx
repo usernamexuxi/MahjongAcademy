@@ -2,6 +2,7 @@ import { seatWindOf } from '../../../engine/game/legal'
 import type { MatchState } from '../../../engine/game/match'
 import { SEATS } from '../../../engine/game/roundSetup'
 import type { PlayerView } from '../../../engine/game/view'
+import { doraOf } from '../../../engine/tiles/tile'
 import { ko } from '../../../shared/i18n/ko'
 import { withOccurrenceKeys } from '../../../shared/lib/occurrenceKeys'
 import { TileFace } from '../../../shared/ui/tile/TileFace'
@@ -12,6 +13,7 @@ interface CenterPanelProps {
   view: PlayerView
 }
 
+/** 표시패는 도라 자체가 아니라 그다음 패를 가리킨다. 초보가 헷갈리지 않게 실제 도라 이름을 함께 적는다. */
 export function CenterPanel({ match, view }: CenterPanelProps) {
   const round = match.round
   return (
@@ -32,6 +34,7 @@ export function CenterPanel({ match, view }: CenterPanelProps) {
             <TileFace key={key} kind={item} size="sm" />
           ))}
         </div>
+        <span className={styles.doraIs}>{ko.table.doraIs(view.doraIndicators.map((kind) => ko.tile(doraOf(kind))).join('·'))}</span>
       </div>
       <ul className={styles.scores}>
         {SEATS.map((seat) => (

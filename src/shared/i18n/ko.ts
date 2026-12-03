@@ -109,6 +109,7 @@ const table = {
   riichiSticks: '공탁(供託)',
   wallRemaining: '남은 패',
   doraIndicators: '도라 표시패(ドラ表示牌)',
+  doraIs: (names: string) => `도라: ${names}`,
   riichiMark: '리치 중',
   red: '빨강',
   chooseRiichiDiscard: '리치하고 버릴 패를 고르세요',

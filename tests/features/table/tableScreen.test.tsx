@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, test } from 'vitest'
 import { startMatch } from '../../../src/engine/game/match'
 import { toPlayerView } from '../../../src/engine/game/view'
+import { doraOf } from '../../../src/engine/tiles/tile'
 import type { MatchOptions } from '../../../src/features/home'
 import { toRuleSet } from '../../../src/features/home'
 import { TableScreen } from '../../../src/features/table'
@@ -42,6 +43,12 @@ describe('TableScreen 첫 화면', () => {
       const name = tile.red ? `${ko.tile(tile.kind)} ${ko.table.red}` : ko.tile(tile.kind)
       expect(html).toContain(`aria-label="${name}"`)
     }
+  })
+
+  test('도라 표시패 옆에 실제 도라 패 이름을 적는다', () => {
+    const dora = toPlayerView(match.round, 0).doraIndicators.map(doraOf)
+    expect(dora.length).toBeGreaterThan(0)
+    expect(html).toContain(ko.table.doraIs(dora.map((kind) => ko.tile(kind)).join('·')))
   })
 
   test('상대 손패는 뒷면으로만 그린다', () => {

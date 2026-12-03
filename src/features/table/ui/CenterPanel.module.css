@@ -42,6 +42,11 @@
   min-height: calc(var(--tile-height) * var(--tile-scale-sm));
 }
 
+.doraIs {
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
 .scores {
   display: grid;
   gap: var(--space-1);
