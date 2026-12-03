@@ -79,6 +79,8 @@ describe('문제의 정답 주장', () => {
         const waits = waitsOf(question.hand)
         expect(waits).toEqual(sortedKinds(question.claimWaits))
         for (const wait of waits) expect(kinds(question.choices)).toContain(wait)
+        // 보기 패는 kind 를 화면 key 로 쓰므로 겹치면 안 된다.
+        expect(new Set(kinds(question.choices)).size).toBe(kinds(question.choices).length)
         return
       }
       case 'winType': {
