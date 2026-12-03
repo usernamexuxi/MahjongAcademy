@@ -2,7 +2,7 @@
 .layer {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: var(--z-call-bubbles);
   pointer-events: none;
 }
 

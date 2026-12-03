@@ -4,21 +4,27 @@ import type { Seat } from '../../../engine/game/types'
 import { ko } from '../../../shared/i18n/ko'
 import { MeldRow } from '../../../shared/ui/meld/MeldRow'
 import { toRuleSet, type MatchOptions } from '../../home'
-import { DrawDialog, WinDialog, type RoundEndControls } from '../../result'
+import type { RoundEndControls } from '../../result'
 import { ReviewOverlay, roundIndexOf, type MatchRecord } from '../../review'
-import { TeachPanel, useTeachNotes } from '../../teach'
+import { TeachPanel } from '../../teach'
 import { actionChoices } from '../model/actionChoices'
 import { useCallBubbles } from '../model/callBubbles'
+import { dangerMarks } from '../model/handDangers'
 import { finishedMatch, roundEndStep } from '../model/roundEnd'
 import { useHandChoices } from '../model/useHandChoices'
 import { useMatch } from '../model/useMatch'
+import { useScoreQuiz } from '../model/useScoreQuiz'
+import { useTableTeach } from '../model/useTableTeach'
 import { ActionBar } from './ActionBar'
 import { AiStatusNotice } from './AiStatusNotice'
 import { CallBubbles } from './CallBubbles'
 import { CenterPanel } from './CenterPanel'
+import { DangerLegend } from './DangerLegend'
 import { HandView } from './HandView'
+import { HintButton } from './HintButton'
 import { OpponentSeat, type OpponentSeatNumber } from './OpponentSeat'
 import { Pond } from './Pond'
+import { RoundEndDialog } from './RoundEndDialog'
 import styles from './TableScreen.module.css'
 
 const OPPONENTS: readonly OpponentSeatNumber[] = [1, 2, 3]
@@ -42,12 +48,6 @@ interface TableScreenProps {
   onMatchEnd(standings: Standing[], record: MatchRecord): void
 }
 
-/** 국 결과 창. 화료와 유국은 보여 줄 것이 달라 창을 나눈다. */
-function RoundEndDialog({ match, controls, teach }: { match: MatchState; controls: RoundEndControls; teach: boolean }) {
-  if (match.round.result?.type === 'win') return <WinDialog match={match} controls={controls} teach={teach} />
-  return <DrawDialog match={match} controls={controls} teach={teach} />
-}
-
 export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
   const { match, view, act, proceed, chooseStop, aiStatus, retryAi, record } = useMatch(options)
   const [reviewing, setReviewing] = useState(false)
@@ -61,8 +61,10 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
   })
   const hand = useHandChoices(view, act)
   const rules = useMemo(() => toRuleSet(options), [options])
-  const teach = useTeachNotes(view, rules, options.teach)
+  const { teach, hint } = useTableTeach({ match, view, options, rules })
+  const quiz = useScoreQuiz(match, rules, options.hints)
   const bubbles = useCallBubbles(view)
+  const dangers = useMemo(() => (options.showDanger ? dangerMarks(view) : null), [options.showDanger, view])
   const round = match.round
   const highlightId = view.callTarget?.tile.id ?? null
 
@@ -94,17 +96,21 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
           enabledIds={hand.enabledIds}
           onDiscard={hand.discard}
           grouped={options.teach}
-          recommendedId={teach.recommendedId}
+          recommendedId={teach.recommendedId ?? hint.recommendedId}
+          dangers={dangers?.byKind}
         />
         <MeldRow melds={view.melds[view.seat]} size="md" />
       </section>
       <TeachPanel notes={teach.notes} />
+      <TeachPanel notes={hint.notes} heading={ko.hint.heading} />
       <CallBubbles bubbles={bubbles} />
       <footer className={styles.footer}>
+        {dangers !== null && <DangerLegend legend={dangers.legend} />}
+        <HintButton hint={hint} />
         <ActionBar choices={actionChoices(view)} hand={hand} onAct={act} />
         <AiStatusNotice status={aiStatus} onRetry={retryAi} />
       </footer>
-      {round.phase === 'ended' && <RoundEndDialog match={match} controls={endControls()} teach={options.teach} />}
+      {round.phase === 'ended' && <RoundEndDialog match={match} controls={endControls()} teach={options.teach} quiz={quiz} />}
       {reviewing && round.phase === 'ended' && (
         <ReviewOverlay record={record()} initialRound={roundIndexOf(match)} onClose={() => setReviewing(false)} />
       )}

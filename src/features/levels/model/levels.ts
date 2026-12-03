@@ -18,12 +18,21 @@ const matchOf = (length: MatchChoice['length']): MatchChoice => ({ ...DEFAULT_CH
 // 1·2단계는 처음 실제로 쳐 보는 사람이라 상대를 약하게 하고, 화료 못 하는 이유·버튼 뜻을 판 위에서 알려 준다.
 const beginnerMatch: MatchChoice = { ...matchOf('single'), aiLevel: 'weak', teach: true }
 
+// 3단계는 상대가 보통 AI 라 설명을 늘 띄우지 않고, 막힐 때만 힌트를 청하게 한다(설계 §5 「추천 버림패는 요청할 때만」).
+const intermediateMatch: MatchChoice = { ...matchOf('single'), hints: true }
+
+// 4단계는 수비를 배우는 단계라 상대가 리치에 접을 줄 아는 강한 AI 이고, 도움은 위험패 표시만 켠다(설계 §5).
+const advancedMatch: MatchChoice = { ...matchOf('east'), aiLevel: 'strong', showDanger: true }
+
+// 5단계는 점수 상황을 스스로 판단하는 단계라 최강 AI 에 도움을 모두 끈다.
+const expertMatch: MatchChoice = { ...matchOf('south'), aiLevel: 'strongest' }
+
 export const LEVELS: readonly Level[] = [
   { id: 1, tutorial: 1, drills: false, match: beginnerMatch },
   { id: 2, tutorial: null, drills: false, match: beginnerMatch },
-  { id: 3, tutorial: null, drills: true, match: matchOf('single') },
-  { id: 4, tutorial: null, drills: false, match: matchOf('east') },
-  { id: 5, tutorial: null, drills: false, match: matchOf('south') },
+  { id: 3, tutorial: null, drills: true, match: intermediateMatch },
+  { id: 4, tutorial: null, drills: false, match: advancedMatch },
+  { id: 5, tutorial: null, drills: false, match: expertMatch },
   { id: 6, tutorial: null, drills: false, match: matchOf('south') },
 ]
 

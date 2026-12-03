@@ -1,7 +1,7 @@
 import { STANDARD_RULES, type RuleSet } from '../../../engine/rules/ruleset'
 
-/** 상대 AI 강도. 약한 AI 는 초보 단계 대국에서만 쓴다. */
-export type AiLevel = 'weak' | 'normal'
+/** 상대 AI 강도. 약한 AI 는 초보 단계, 강한·최강 AI 는 4·5단계 대국에서 쓴다. */
+export type AiLevel = 'weak' | 'normal' | 'strong' | 'strongest'
 
 /** 대국 설정. 규칙은 길이·빨간 5·쿠이탕 세 값만 바꿀 수 있고 나머지는 STANDARD_RULES 그대로다. */
 export interface MatchOptions {
@@ -11,6 +11,10 @@ export interface MatchOptions {
   aiLevel: AiLevel
   /** 초보 단계 대국: 판 위에 「왜 화료 못 하나·이 버튼은 무엇인가」 설명을 띄운다. */
   teach: boolean
+  /** 중급 단계 대국: 요청하면 그 차례의 추천 버림패를 보여 주고, 화료하면 결과 전에 점수를 맞혀 보게 한다. */
+  hints: boolean
+  /** 상급 단계 대국: 리치·울음 셋인 상대가 있으면 내 손패마다 위험도와 근거를 보여 준다. */
+  showDanger: boolean
   seed: number
 }
 
@@ -27,6 +31,8 @@ export const DEFAULT_CHOICE: MatchChoice = {
   kuitan: STANDARD_RULES.kuitan,
   aiLevel: 'normal',
   teach: false,
+  hints: false,
+  showDanger: false,
 }
 
 const SEED_RANGE = 2 ** 32

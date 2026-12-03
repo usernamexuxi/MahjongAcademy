@@ -33,6 +33,11 @@ function ukeireCount(tiles: readonly Tile[], meldCount: number, visible: Counts)
   return ukeire(counts, meldCount, visible).reduce((sum, entry) => sum + entry.remaining, 0)
 }
 
+/** kind 한 장을 버린 뒤 남는 유효패 장수(보이는 패를 뺀). 텐파이면 대기패 장수다. */
+export function ukeireAfter(view: PlayerView, kind: TileKind): number {
+  return ukeireCount(withoutOneOf(view.hand, kind), view.melds[view.seat].length, visibleCounts(view))
+}
+
 /**
  * 후보 kind 중 버린 뒤 샹텐이 가장 낮고, 그중 유효패 장수가 가장 많은 kind 들(동점이면 여럿).
  * 유효패는 한 번에 수 ms 라 샹텐으로 먼저 거른 뒤에만 구한다.

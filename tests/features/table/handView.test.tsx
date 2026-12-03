@@ -31,3 +31,20 @@ describe('HandView 묶어 보이기', () => {
     expect(render(false)).not.toContain(`>${ko.teach.handGroups.set}<`)
   })
 })
+
+describe('HandView 위험패 표시', () => {
+  const mark = { tier: 'low' as const, text: `${ko.defense.tiers.low} — ${ko.defense.reasons.kabe()}` }
+  const html = renderToStaticMarkup(
+    <HandView hand={tiles} drawn={drawn} enabledIds={enabled} onDiscard={noop} dangers={new Map([[tiles[0]?.kind ?? -1, mark]])} />,
+  )
+
+  test('표지가 붙은 패는 단계 표지와 근거를 함께 갖고, 읽기 이름에도 근거가 들어간다', () => {
+    expect(html.split('data-tier="low"').length - 1).toBe(1)
+    expect(html).toContain(`>${ko.defense.badges.low}<`)
+    expect(html).toContain(`aria-label="${ko.defense.tileLabel(ko.tile(tiles[0]?.kind ?? -1), mark.text)}"`)
+  })
+
+  test('표지가 없으면 단계 표지를 그리지 않는다', () => {
+    expect(render(false)).not.toContain('data-tier')
+  })
+})

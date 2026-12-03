@@ -64,7 +64,7 @@ describe('텐파이 설명', () => {
 
 /** prev 의 어느 자리 버림패에 한 장을 더한 뷰. */
 function withDiscard(prev: PlayerView, seat: 0 | 1 | 2 | 3, notation: string): PlayerView {
-  const entry = { tile: looseTile(notation, 2), called: false, riichi: false }
+  const entry = { tile: looseTile(notation, 2), called: false, riichi: false, order: prev.ponds[seat].length }
   return { ...prev, ponds: { ...prev.ponds, [seat]: [...prev.ponds[seat], entry] } }
 }
 

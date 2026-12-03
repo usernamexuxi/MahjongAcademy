@@ -1,7 +1,8 @@
-import type { Tile } from '../../../engine/tiles/tile'
+import type { Tile, TileKind } from '../../../engine/tiles/tile'
 import { ko } from '../../../shared/i18n/ko'
 import { TileFace } from '../../../shared/ui/tile/TileFace'
 import { groupHand } from '../../../shared/lib/handGroups'
+import type { DangerMark } from '../model/handDangers'
 import styles from './HandView.module.css'
 
 interface HandViewProps {
@@ -14,6 +15,8 @@ interface HandViewProps {
   grouped?: boolean
   /** 코치가 권하는 버릴 패. */
   recommendedId?: number | null
+  /** 상급 단계: 패마다 위험도 표지를 달고, 올리거나 고르면 근거를 보여 준다. */
+  dangers?: ReadonlyMap<TileKind, DangerMark> | null
 }
 
 function byKind(a: Tile, b: Tile): number {
@@ -24,19 +27,31 @@ function tileLabel(tile: Tile): string {
   return tile.red ? `${ko.tile(tile.kind)} ${ko.table.red}` : ko.tile(tile.kind)
 }
 
-type TileButtonProps = Pick<HandViewProps, 'enabledIds' | 'onDiscard' | 'recommendedId'> & { tile: Tile }
+type TileButtonProps = Pick<HandViewProps, 'enabledIds' | 'onDiscard' | 'recommendedId' | 'dangers'> & { tile: Tile }
 
-function TileButton({ tile, enabledIds, onDiscard, recommendedId }: TileButtonProps) {
+function TileButton({ tile, enabledIds, onDiscard, recommendedId, dangers }: TileButtonProps) {
+  const danger = dangers?.get(tile.kind)
+  const label = danger === undefined ? tileLabel(tile) : ko.defense.tileLabel(tileLabel(tile), danger.text)
   return (
     <button
       type="button"
       className={styles.tileButton}
-      aria-label={tileLabel(tile)}
-      title={tileLabel(tile)}
+      aria-label={label}
+      title={label}
       disabled={!enabledIds.has(tile.id)}
       onClick={() => onDiscard(tile.id)}
     >
+      {danger !== undefined && (
+        <span className={styles.dangerBadge} data-tier={danger.tier} aria-hidden="true">
+          {ko.defense.badges[danger.tier]}
+        </span>
+      )}
       <TileFace kind={tile.kind} red={tile.red} size="lg" highlight={tile.id === recommendedId} />
+      {danger !== undefined && (
+        <span className={styles.dangerReason} aria-hidden="true">
+          {danger.text}
+        </span>
+      )}
     </button>
   )
 }

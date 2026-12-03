@@ -3,12 +3,12 @@ import type { PlayerView } from '../engine/game/view'
 import type { Tile, TileKind } from '../engine/tiles/tile'
 import { bestDiscardKinds, hasYakuhaiMeld, riichiOpponents, safestKinds, shantenOf, yakuhaiKinds } from './eval'
 
-type Discard = Extract<RoundAction, { type: 'discard' }>
+export type Discard = Extract<RoundAction, { type: 'discard' }>
 
 /** 이 샹텐 이상이면 리치에 맞서지 않고 현물로 오리한다. 1샹텐까지는 화료를 노리는 편이 낫다. */
 const FOLD_SHANTEN = 2
 
-function pick<T>(items: readonly T[], rng: () => number): T {
+export function pick<T>(items: readonly T[], rng: () => number): T {
   const item = items[Math.floor(rng() * items.length)]
   if (item === undefined) throw new Error('고를 후보가 없습니다')
   return item
@@ -48,16 +48,16 @@ function chiAction(view: PlayerView): RoundAction | undefined {
 }
 
 /** 남의 타패·깡에 대한 응답. 론 > 역이 확정되는 퐁·치 > 넘김. 대명깡은 하지 않는다. */
-function decideResponse(view: PlayerView): RoundAction {
+export function decideResponse(view: PlayerView, allowChi = true): RoundAction {
   const pass = view.legal.find((action) => action.type === 'pass')
   if (pass === undefined) throw new Error('응답 단계인데 넘김 선택지가 없습니다')
   const target = view.callTarget
   if (target === null) return pass
-  return ponAction(view, target.tile.kind) ?? chiAction(view) ?? pass
+  return ponAction(view, target.tile.kind) ?? (allowChi ? chiAction(view) : undefined) ?? pass
 }
 
 /** 샹텐을 늘리지 않는 안깡·가깡만 한다(깡으로 손이 나빠지면 영상패 한 장으로 메우기 어렵다). */
-function kanAction(view: PlayerView): RoundAction | undefined {
+export function kanAction(view: PlayerView): RoundAction | undefined {
   const meldCount = view.melds[view.seat].length
   const current = shantenOf(view.hand, meldCount)
   return view.legal.find((action) => {
@@ -71,14 +71,14 @@ function kanAction(view: PlayerView): RoundAction | undefined {
   })
 }
 
-function candidateKinds(view: PlayerView, discards: readonly Discard[]): TileKind[] {
+export function candidateKinds(view: PlayerView, discards: readonly Discard[]): TileKind[] {
   const ids = new Set(discards.map((action) => action.tileId))
   const kinds = new Set(view.hand.filter((tile) => ids.has(tile.id)).map((tile) => tile.kind))
   return [...kinds]
 }
 
 /** 같은 kind 면 적도라가 아닌 패를 버린다(적도라는 손에 남겨야 점수가 오른다). */
-function tileToDiscard(view: PlayerView, discards: readonly Discard[], kind: TileKind): Tile {
+export function tileToDiscard(view: PlayerView, discards: readonly Discard[], kind: TileKind): Tile {
   const ids = new Set(discards.map((action) => action.tileId))
   const tiles = view.hand.filter((tile) => tile.kind === kind && ids.has(tile.id))
   const tile = tiles.find((candidate) => !candidate.red) ?? tiles[0]

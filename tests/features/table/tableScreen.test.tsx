@@ -12,7 +12,7 @@ import { STANDARD_RULES } from '../../../src/engine/rules/ruleset'
 import { act, discardKind, NO_RED_RULES, startRound } from '../../engine/game/roundHelpers'
 import type { Seat } from '../../../src/engine/game/types'
 
-const OPTIONS: MatchOptions = { length: 'east', redFives: 3, kuitan: true, aiLevel: 'normal', teach: false, seed: 12345 }
+const OPTIONS: MatchOptions = { length: 'east', redFives: 3, kuitan: true, aiLevel: 'normal', teach: false, hints: false, showDanger: false, seed: 12345 }
 
 const CALL_HANDS: Record<Seat, string> = {
   0: '379m147p147s1234z',
@@ -64,6 +64,31 @@ describe('TableScreen 설명 칸', () => {
     expect(on).toContain(ko.teach.dora)
     const off = renderToStaticMarkup(<TableScreen options={OPTIONS} onMatchEnd={() => undefined} />)
     expect(off).not.toContain('data-testid="teach-panel"')
+  })
+})
+
+describe('TableScreen 힌트 버튼', () => {
+  const render = (options: MatchOptions) => renderToStaticMarkup(<TableScreen options={options} onMatchEnd={() => undefined} />)
+  const hintButton = `>${ko.hint.button}</button>`
+  // 이 시드는 내가 친이라 첫 화면이 내 버릴 차례다.
+  const MY_TURN: MatchOptions = { ...OPTIONS, seed: 7 }
+
+  test('힌트 켬·설명 끔이면 내 첫 버릴 차례에 힌트 버튼이 있고, 누르기 전엔 추천 칸이 없다', () => {
+    const html = render({ ...MY_TURN, hints: true })
+    expect(count(html, hintButton)).toBe(1)
+    expect(html).not.toContain('data-testid="teach-panel"')
+  })
+
+  test('내 차례가 아니면(첫 화면이 다른 자리 친) 버튼이 없다', () => {
+    expect(render({ ...OPTIONS, hints: true })).not.toContain(hintButton)
+  })
+
+  test('힌트 끔이면 버튼이 없다', () => {
+    expect(render(MY_TURN)).not.toContain(hintButton)
+  })
+
+  test('설명 켬(1·2단계)이면 추천이 늘 보이므로 힌트 버튼을 따로 두지 않는다', () => {
+    expect(render({ ...MY_TURN, hints: true, teach: true })).not.toContain(hintButton)
   })
 })
 

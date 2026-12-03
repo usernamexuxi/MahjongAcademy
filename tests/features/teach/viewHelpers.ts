@@ -42,7 +42,10 @@ export function makeView(spec: ViewSpec): PlayerView {
   const hand = take(spec.hand)
   const drawnTiles = take(spec.drawn ?? '')
   const melds: Meld[] = meldSpecs.map((meld) => ({ type: meld.type, tiles: take(meld.tiles), calledFrom: meld.from }))
-  const ponds = pondSpecs.map((notation) => take(notation).map((tile) => ({ tile, called: false, riichi: false })))
+  const ponds = pondSpecs.map((notation, seat) =>
+    // 차례대로 돌아가며 버렸다고 보고 순서를 매긴다.
+    take(notation).map((tile, turn) => ({ tile, called: false, riichi: false, order: turn * 4 + seat })),
+  )
   return {
     seat: 0,
     hand: [...hand, ...drawnTiles],
@@ -51,6 +54,7 @@ export function makeView(spec: ViewSpec): PlayerView {
     ponds: { 0: ponds[0] ?? [], 1: ponds[1] ?? [], 2: ponds[2] ?? [], 3: ponds[3] ?? [] },
     riichi: { 0: spec.riichi ?? 'none', 1: 'none', 2: 'none', 3: 'none' },
     doraIndicators: spec.doraIndicators === undefined ? [0] : parseTiles(spec.doraIndicators).map((tile) => tile.kind),
+    matchLength: 'single',
     wallRemaining: spec.wallRemaining ?? 40,
     scores: { 0: 25000, 1: 25000, 2: 25000, 3: 25000 },
     roundWind: 27,

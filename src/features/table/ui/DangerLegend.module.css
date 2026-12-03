@@ -1,0 +1,26 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-1);
+  color: var(--color-text);
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* 손패 표지(절대 위치)를 그대로 쓰되 범례에서는 글자 흐름 안에 놓는다. */
+.chip {
+  position: relative;
+  display: inline-flex;
+}
+
+.chip > span {
+  position: static;
+  transform: none;
+}
