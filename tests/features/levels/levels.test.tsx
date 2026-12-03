@@ -69,6 +69,6 @@ describe('LevelSelectScreen', () => {
 
   test('문제집 버튼은 문제집이 있는 단계(3단계)에만 있다', () => {
     expect(LEVELS.filter((level) => level.drills).map((level) => level.id)).toEqual([3])
-    expect(count(html, `>${ko.drills.heading}<`)).toBe(1)
+    expect(count(html, `>${ko.drills.levelButton}<`)).toBe(1)
   })
 })

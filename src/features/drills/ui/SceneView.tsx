@@ -48,7 +48,14 @@ export function SceneView({ scene, size = 'md' }: SceneViewProps) {
         {melds.length > 0 && (
           <div className={styles.labeled}>
             <span>{text.melds}</span>
-            <MeldRow melds={melds} size={size} />
+            {/* 공용 MeldRow 는 한 줄로만 놓여 좁은 화면에서 깡 넷이 잘린다. 울음마다 따로 그려 줄을 바꿀 수 있게 한다. */}
+            <ul className={styles.meldWrap}>
+              {melds.map((meld) => (
+                <li key={meld.tiles.map((tile) => tile.id).join('-')}>
+                  <MeldRow melds={[meld]} size={size} />
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </div>

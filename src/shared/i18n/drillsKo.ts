@@ -49,10 +49,13 @@ const yakuConditions: Record<YakuId, string> = {
 
 export const drills = {
   heading: '문제집(問題集)',
-  intro: '부담 없이 풀어 보세요. 점수는 이 화면을 떠나면 지워져요.',
+  /** 단계 카드 버튼은 폭이 좁아 한자를 뺀다. */
+  levelButton: '문제집',
+  intro: '부담 없이 풀어 보세요. 맞힌 수는 이 화면을 떠나면 지워져요.',
   backToLevels: '단계 선택으로',
   backToMenu: '문제집 목록으로',
   open: '풀기',
+  browse: '보기',
   menu: {
     efficiency: { name: '무엇을 버릴까', text: '14장에서 한 장을 버려 화료에 가장 가까워지는 패를 골라요.' },
     scoring: { name: '점수 계산', text: '화료한 손이 몇 점인지 보기 넷 가운데 골라요. 풀이에서 역·부·판을 하나씩 짚어 줘요.' },

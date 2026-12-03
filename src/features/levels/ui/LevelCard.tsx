@@ -37,7 +37,7 @@ export function LevelCard({ level, onTutorial, onDrills, onMatch }: LevelCardPro
         )}
         {level.drills && (
           <button type="button" className={`${buttons.button} ${buttons.primary}`} onClick={onDrills}>
-            {ko.drills.heading}
+            {ko.drills.levelButton}
           </button>
         )}
         {match !== null && (

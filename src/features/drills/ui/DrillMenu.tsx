@@ -26,7 +26,7 @@ export function DrillMenu({ score, onOpen }: DrillMenuProps) {
               {tally !== null && tally.solved > 0 && <span className={styles.score}>{ko.drills.score(tally.correct, tally.solved)}</span>}
             </span>
             <button type="button" className={`${buttons.button} ${buttons.primary}`} onClick={() => onOpen(kind)}>
-              {ko.drills.open}
+              {kind === 'yaku' ? ko.drills.browse : ko.drills.open}
             </button>
           </li>
         )
