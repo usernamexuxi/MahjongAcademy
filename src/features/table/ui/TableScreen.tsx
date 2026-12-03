@@ -5,13 +5,14 @@ import { ko } from '../../../shared/i18n/ko'
 import { MeldRow } from '../../../shared/ui/meld/MeldRow'
 import { toRuleSet, type MatchOptions } from '../../home'
 import type { RoundEndControls } from '../../result'
-import { TeachPanel, useHint, useTeachNotes } from '../../teach'
+import { TeachPanel } from '../../teach'
 import { actionChoices } from '../model/actionChoices'
 import { useCallBubbles } from '../model/callBubbles'
 import { finishedMatch, roundEndStep } from '../model/roundEnd'
 import { useHandChoices } from '../model/useHandChoices'
 import { useMatch } from '../model/useMatch'
 import { useScoreQuiz } from '../model/useScoreQuiz'
+import { useTableTeach } from '../model/useTableTeach'
 import { ActionBar } from './ActionBar'
 import { AiStatusNotice } from './AiStatusNotice'
 import { CallBubbles } from './CallBubbles'
@@ -55,9 +56,7 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
   })
   const hand = useHandChoices(view, act)
   const rules = useMemo(() => toRuleSet(options), [options])
-  const teach = useTeachNotes(view, rules, options.teach)
-  // 설명 켬(1·2단계)이면 추천이 늘 보이므로 힌트를 따로 두지 않는다.
-  const hint = useHint(view, options.hints && !options.teach)
+  const { teach, hint } = useTableTeach({ match, view, options, rules })
   const quiz = useScoreQuiz(match, rules, options.hints)
   const bubbles = useCallBubbles(view)
   const round = match.round

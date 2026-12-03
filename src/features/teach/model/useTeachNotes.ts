@@ -53,6 +53,8 @@ export function useTeachNotes(view: PlayerView, rules: RuleSet, enabled: boolean
     const next = stickyNotes({ prev: tracked.view, view, rules, current: tracked.sticky })
     setTracked({ view, sticky: next ?? tracked.sticky })
   }
+  // 꺼지면(국이 끝나면) 쌓인 설명을 비운다. 다시 켜졌을 때 지난 국의 설명이 되살아나지 않게.
+  if (!enabled && tracked.sticky.length > 0) setTracked({ view, sticky: [] })
   // 코치(유효패 계산)와 버튼 설명은 뷰가 바뀔 때 한 번만 구한다. 대기 중 다시 그려질 때마다 구하면 화면이 끊긴다.
   const live = useMemo(() => {
     if (!enabled) return null
