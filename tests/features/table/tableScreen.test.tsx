@@ -12,7 +12,7 @@ import { STANDARD_RULES } from '../../../src/engine/rules/ruleset'
 import { act, discardKind, NO_RED_RULES, startRound } from '../../engine/game/roundHelpers'
 import type { Seat } from '../../../src/engine/game/types'
 
-const OPTIONS: MatchOptions = { length: 'east', redFives: 3, kuitan: true, aiLevel: 'normal', teach: false, seed: 12345 }
+const OPTIONS: MatchOptions = { length: 'east', redFives: 3, kuitan: true, aiLevel: 'normal', teach: false, timeLimit: 0, seed: 12345 }
 
 const CALL_HANDS: Record<Seat, string> = {
   0: '379m147p147s1234z',

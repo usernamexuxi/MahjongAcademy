@@ -12,6 +12,7 @@ import { useCallBubbles } from '../model/callBubbles'
 import { finishedMatch, roundEndStep } from '../model/roundEnd'
 import { useHandChoices } from '../model/useHandChoices'
 import { useMatch } from '../model/useMatch'
+import { useTurnTimer } from '../model/useTurnTimer'
 import { ActionBar } from './ActionBar'
 import { AiStatusNotice } from './AiStatusNotice'
 import { CallBubbles } from './CallBubbles'
@@ -20,6 +21,7 @@ import { HandView } from './HandView'
 import { OpponentSeat, type OpponentSeatNumber } from './OpponentSeat'
 import { Pond } from './Pond'
 import styles from './TableScreen.module.css'
+import { TurnTimerBadge } from './TurnTimerBadge'
 
 const OPPONENTS: readonly OpponentSeatNumber[] = [1, 2, 3]
 
@@ -63,6 +65,7 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
   const rules = useMemo(() => toRuleSet(options), [options])
   const teach = useTeachNotes(view, rules, options.teach)
   const bubbles = useCallBubbles(view)
+  const secondsLeft = useTurnTimer(view, act, options.timeLimit)
   const round = match.round
   const highlightId = view.callTarget?.tile.id ?? null
 
@@ -101,6 +104,7 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
       <TeachPanel notes={teach.notes} />
       <CallBubbles bubbles={bubbles} />
       <footer className={styles.footer}>
+        <TurnTimerBadge seconds={secondsLeft} />
         <ActionBar choices={actionChoices(view)} hand={hand} onAct={act} />
         <AiStatusNotice status={aiStatus} onRetry={retryAi} />
       </footer>

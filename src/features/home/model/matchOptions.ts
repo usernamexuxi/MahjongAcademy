@@ -11,6 +11,8 @@ export interface MatchOptions {
   aiLevel: AiLevel
   /** 초보 단계 대국: 판 위에 「왜 화료 못 하나·이 버튼은 무엇인가」 설명을 띄운다. */
   teach: boolean
+  /** 내 선언·타패 하나에 주는 초. 0 이면 제한 없음. 다 되면 넘기기·쯔모기리를 대신 한다. */
+  timeLimit: number
   seed: number
 }
 
@@ -27,6 +29,7 @@ export const DEFAULT_CHOICE: MatchChoice = {
   kuitan: STANDARD_RULES.kuitan,
   aiLevel: 'normal',
   teach: false,
+  timeLimit: 0,
 }
 
 const SEED_RANGE = 2 ** 32
