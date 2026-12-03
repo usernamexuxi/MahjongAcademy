@@ -23,6 +23,14 @@ export function roundEndStep(match: MatchState): RoundEndStep {
   return 'nextRound'
 }
 
+export type RoundEndLayer = 'none' | 'result' | 'review'
+
+/** 국이 끝난 뒤 판 위에 띄울 것. 복기를 여는 동안 결과 창을 함께 그리면 결과 창이 복기를 덮어 조작할 수 없다. */
+export function roundEndLayer(match: MatchState, reviewing: boolean): RoundEndLayer {
+  if (match.round.phase !== 'ended') return 'none'
+  return reviewing ? 'review' : 'result'
+}
+
 /** 끝내기·계속. 결과 창은 국을 넘기기 전에 묻으므로 아직 넘기지 않았으면 넘긴 뒤 고른다. */
 export function stopOrContinue(match: MatchState, end: boolean): MatchState {
   return chooseAgariyame(match.awaitingAgariyame ? match : nextRound(match), end)

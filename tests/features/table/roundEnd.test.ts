@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { startMatch, type MatchState } from '../../../src/engine/game/match'
 import type { RoundResult, Seat } from '../../../src/engine/game/types'
 import type { ScoreResult } from '../../../src/engine/scoring/evaluate'
-import { finishedMatch, roundEndStep, stopOrContinue } from '../../../src/features/table/model/roundEnd'
+import { finishedMatch, roundEndLayer, roundEndStep, stopOrContinue } from '../../../src/features/table/model/roundEnd'
 import { NO_RED_RULES } from '../../engine/game/roundHelpers'
 
 const ZERO: Record<Seat, 0> = { 0: 0, 1: 0, 2: 0, 3: 0 }
@@ -95,5 +95,18 @@ describe('stopOrContinue · finishedMatch — 결과 창의 버튼이 대국을 
 
   test('대국이 끝나지 않는 국에서 최종 결과를 부르면 던진다', () => {
     expect(() => finishedMatch(firstRoundEnded())).toThrow()
+  })
+})
+
+describe('국이 끝난 뒤 위에 띄울 층', () => {
+  const ended = allLastEnded(0, 1)
+
+  test('복기를 여는 동안에는 결과 창을 그리지 않고 복기만 띄운다(결과 창이 복기를 덮지 않게)', () => {
+    expect(roundEndLayer(ended, true)).toBe('review')
+    expect(roundEndLayer(ended, false)).toBe('result')
+  })
+
+  test('국이 진행 중이면 아무것도 띄우지 않는다', () => {
+    expect(roundEndLayer(startMatch({ ...NO_RED_RULES, length: 'east' }, 3), true)).toBe('none')
   })
 })

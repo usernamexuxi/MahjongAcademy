@@ -60,11 +60,12 @@
   --content-max-width: 1000px;
   --lesson-max-width: 760px;
   --teach-panel-width: 320px;
-  /* 겹치는 층의 순서. 국 결과 창·점수 맞혀 보기는 판 위의 설명·힌트·울음 말풍선보다 늘 위에 온다. */
+  /* 겹치는 층의 순서. 국 결과 창·점수 맞혀 보기는 판 위의 설명·힌트·울음 말풍선보다, 결과 창에서 여는 복기는 그 창보다 늘 위에 온다. */
   --z-teach-panel: 1;
   --z-call-bubbles: 2;
   --z-danger-reason: 3;
   --z-dialog: 10;
+  --z-review: 20;
   --gap-drawn-tile: 12px;
   --pond-columns: 6;
   --pond-rows: 4;

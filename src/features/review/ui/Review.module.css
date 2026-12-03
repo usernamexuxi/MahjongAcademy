@@ -8,10 +8,11 @@
   padding: var(--space-4) var(--space-3);
 }
 
-/* 국 결과 창(고정 배치) 위에 겹친다. 창보다 나중에 그려지므로 같은 쌓임 맥락에서 위에 온다. */
+/* 국 결과 창(--z-dialog)보다 높은 층에 둔다. 그리는 순서만 믿으면 결과 창의 z-index 가 복기를 덮는다. */
 .overlay {
   position: fixed;
   inset: 0;
+  z-index: var(--z-review);
   overflow-y: auto;
   background: var(--color-table);
 }

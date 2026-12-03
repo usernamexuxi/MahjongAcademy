@@ -11,7 +11,7 @@ import { actionChoices } from '../model/actionChoices'
 import { seatPersonalityNames } from '../model/aiPlayers'
 import { useCallBubbles } from '../model/callBubbles'
 import { dangerMarks } from '../model/handDangers'
-import { finishedMatch, roundEndStep } from '../model/roundEnd'
+import { finishedMatch, roundEndLayer, roundEndStep } from '../model/roundEnd'
 import { useHandChoices } from '../model/useHandChoices'
 import { useMatch } from '../model/useMatch'
 import { useScoreQuiz } from '../model/useScoreQuiz'
@@ -72,6 +72,7 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
   const personalities = useMemo(() => seatPersonalityNames(options), [options])
   const round = match.round
   const highlightId = view.callTarget?.tile.id ?? null
+  const layer = roundEndLayer(match, reviewing)
 
   return (
     <main
@@ -122,8 +123,8 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
         <ActionBar choices={actionChoices(view)} hand={hand} onAct={act} />
         <AiStatusNotice status={aiStatus} onRetry={retryAi} />
       </footer>
-      {round.phase === 'ended' && <RoundEndDialog match={match} controls={endControls()} teach={options.teach} quiz={quiz} />}
-      {reviewing && round.phase === 'ended' && (
+      {layer === 'result' && <RoundEndDialog match={match} controls={endControls()} teach={options.teach} quiz={quiz} />}
+      {layer === 'review' && (
         <ReviewOverlay record={record()} initialRound={roundIndexOf(match)} onClose={() => setReviewing(false)} />
       )}
     </main>
