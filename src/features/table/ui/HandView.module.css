@@ -11,6 +11,7 @@
 }
 
 .tileButton {
+  position: relative;
   display: flex;
   align-items: end;
   justify-content: center;
@@ -62,4 +63,60 @@
   transform: translateX(-50%);
   font-size: var(--font-size-1);
   color: var(--color-accent);
+}
+
+/* 위험도 표지는 패 오른쪽 위 모서리에 얹어 손패 높이가 바뀌지 않게 한다(리치가 나와도 판이 흔들리지 않는다). */
+.dangerBadge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-1);
+  font-size: var(--font-size-1);
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.dangerBadge[data-tier='safe'] {
+  background: var(--color-danger-safe);
+  color: var(--color-danger-safe-ink);
+}
+
+.dangerBadge[data-tier='low'] {
+  background: var(--color-danger-low);
+  color: var(--color-danger-low-ink);
+}
+
+.dangerBadge[data-tier='mid'] {
+  background: var(--color-danger-mid);
+  color: var(--color-danger-mid-ink);
+}
+
+.dangerBadge[data-tier='high'] {
+  background: var(--color-danger-high);
+  color: var(--color-danger-high-ink);
+}
+
+/* 근거는 패 위로 띄워 올리거나 키보드로 고른 패에만 보인다. */
+.dangerReason {
+  display: none;
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  z-index: var(--z-danger-reason);
+  width: var(--danger-reason-width);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-panel-border);
+  border-radius: var(--radius-1);
+  background: var(--color-panel);
+  color: var(--color-text);
+  font-size: var(--font-size-1);
+  text-align: left;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.tileButton:hover .dangerReason,
+.tileButton:focus-visible .dangerReason {
+  display: block;
 }

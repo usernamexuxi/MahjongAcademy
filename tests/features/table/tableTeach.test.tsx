@@ -9,7 +9,7 @@ import { TeachPanel } from '../../../src/features/teach'
 import { ko } from '../../../src/shared/i18n/ko'
 import { act, ITTSU_WAIT_14P, NO_RED_RULES, NOTEN_B, NOTEN_C, NOTEN_D, startRound } from '../../engine/game/roundHelpers'
 
-const TEACH: MatchOptions = { length: 'single', redFives: 0, kuitan: true, aiLevel: 'weak', teach: true, hints: false, seed: 1 }
+const TEACH: MatchOptions = { length: 'single', redFives: 0, kuitan: true, aiLevel: 'weak', teach: true, hints: false, showDanger: false, seed: 1 }
 
 function matchWith(round: RoundState): MatchState {
   return { ...startMatch({ ...NO_RED_RULES, length: 'single' }, 1), dealer: round.dealer, round }

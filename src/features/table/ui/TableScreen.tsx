@@ -8,6 +8,7 @@ import type { RoundEndControls } from '../../result'
 import { TeachPanel } from '../../teach'
 import { actionChoices } from '../model/actionChoices'
 import { useCallBubbles } from '../model/callBubbles'
+import { dangerMarks } from '../model/handDangers'
 import { finishedMatch, roundEndStep } from '../model/roundEnd'
 import { useHandChoices } from '../model/useHandChoices'
 import { useMatch } from '../model/useMatch'
@@ -17,6 +18,7 @@ import { ActionBar } from './ActionBar'
 import { AiStatusNotice } from './AiStatusNotice'
 import { CallBubbles } from './CallBubbles'
 import { CenterPanel } from './CenterPanel'
+import { DangerLegend } from './DangerLegend'
 import { HandView } from './HandView'
 import { HintButton } from './HintButton'
 import { OpponentSeat, type OpponentSeatNumber } from './OpponentSeat'
@@ -59,6 +61,7 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
   const { teach, hint } = useTableTeach({ match, view, options, rules })
   const quiz = useScoreQuiz(match, rules, options.hints)
   const bubbles = useCallBubbles(view)
+  const dangers = useMemo(() => (options.showDanger ? dangerMarks(view) : null), [options.showDanger, view])
   const round = match.round
   const highlightId = view.callTarget?.tile.id ?? null
 
@@ -91,6 +94,7 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
           onDiscard={hand.discard}
           grouped={options.teach}
           recommendedId={teach.recommendedId ?? hint.recommendedId}
+          dangers={dangers?.byKind}
         />
         <MeldRow melds={view.melds[view.seat]} size="md" />
       </section>
@@ -98,6 +102,7 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
       <TeachPanel notes={hint.notes} heading={ko.hint.heading} />
       <CallBubbles bubbles={bubbles} />
       <footer className={styles.footer}>
+        {dangers !== null && <DangerLegend legend={dangers.legend} />}
         <HintButton hint={hint} />
         <ActionBar choices={actionChoices(view)} hand={hand} onAct={act} />
         <AiStatusNotice status={aiStatus} onRetry={retryAi} />

@@ -45,6 +45,16 @@
   --color-gain: #a8e6b4;
   --color-loss: #ffb4a9;
   --opacity-muted: 0.45;
+  /* 위험패 표지. 색만으로 구분하지 않도록 표지에 글자도 함께 쓴다. */
+  --color-danger-safe: #2e7d4f;
+  --color-danger-safe-ink: #f2f2ee;
+  --color-danger-low: #f0c419;
+  --color-danger-low-ink: #1b1b1b;
+  --color-danger-mid: #f08a24;
+  --color-danger-mid-ink: #1b1b1b;
+  --color-danger-high: #c62828;
+  --color-danger-high-ink: #f2f2ee;
+  --danger-reason-width: 260px;
   --radius-1: 6px;
   --touch-target: 44px;
   --content-max-width: 1000px;
@@ -53,6 +63,7 @@
   /* 겹치는 층의 순서. 국 결과 창·점수 맞혀 보기는 판 위의 설명·힌트·울음 말풍선보다 늘 위에 온다. */
   --z-teach-panel: 1;
   --z-call-bubbles: 2;
+  --z-danger-reason: 3;
   --z-dialog: 10;
   --gap-drawn-tile: 12px;
   --pond-columns: 6;
