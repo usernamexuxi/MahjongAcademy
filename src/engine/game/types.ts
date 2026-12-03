@@ -42,6 +42,11 @@ export interface PondEntry {
   /** 남이 울어 가져갔다. 패 자체는 그 사람의 울음에 있다. */
   called: boolean
   riichi: boolean
+  /**
+   * 이 국에서 몇 번째 타패인가(0부터, 네 자리 통틀어). 자리마다 버림패가 따로 있어 배열만으로는
+   * 「상대 리치 뒤에 나온 패(그 상대가 론하지 않고 넘긴 패)」를 가릴 수 없다.
+   */
+  order: number
 }
 
 export interface FuritenState {

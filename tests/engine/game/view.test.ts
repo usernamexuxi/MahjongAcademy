@@ -101,3 +101,21 @@ describe('toPlayerView', () => {
     expect(toPlayerView(start, 0).callTarget).toBeNull()
   })
 })
+
+describe('버림패 순서', () => {
+  test('네 자리 버림패의 order 를 모으면 0 부터 빠짐없이 한 번씩이다', () => {
+    for (const seed of SEEDS) {
+      const states = randomRoundStates(seed)
+      const last = states[states.length - 1]
+      if (last === undefined) throw new Error('국 상태가 없습니다')
+      const orders = SEATS.flatMap((seat) => last.players[seat].pond.map((entry) => entry.order)).sort((a, b) => a - b)
+      expect(orders).toEqual(orders.map((_, index) => index))
+    }
+  })
+
+  test('뷰는 대국 길이를 담는다', () => {
+    const first = randomRoundStates(1)[0]
+    if (first === undefined) throw new Error('국 상태가 없습니다')
+    expect(toPlayerView(first, 0).matchLength).toBe(STANDARD_RULES.length)
+  })
+})

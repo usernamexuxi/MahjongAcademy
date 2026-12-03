@@ -125,7 +125,7 @@ describe('decideNormal: 울기', () => {
 describe('decideNormal: 수비', () => {
   /** 2번 자리가 safeKind 를 버리고 리치했다고 놓은 뷰. 패 id 는 실제 패(0~135)와 겹치지 않게 둔다. */
   function withRiichiOpponent(view: PlayerView, safeKind: number): PlayerView {
-    const pond = [{ tile: { id: 1000, kind: safeKind, red: false }, called: false, riichi: true }]
+    const pond = [{ tile: { id: 1000, kind: safeKind, red: false }, called: false, riichi: true, order: 0 }]
     return { ...view, ponds: { ...view.ponds, 2: pond }, riichi: { ...view.riichi, 2: 'riichi' } }
   }
 

@@ -1,3 +1,4 @@
+import type { RuleSet } from '../rules/ruleset'
 import type { Tile, TileKind } from '../tiles/tile'
 import { doraIndicators } from './draw'
 import { legalActions, seatWindOf } from './legal'
@@ -22,6 +23,8 @@ export interface PlayerView {
   ponds: Record<Seat, PlayerState['pond']>
   riichi: Record<Seat, PlayerState['riichi']>
   doraIndicators: TileKind[]
+  /** 대국 길이(규칙). 마지막 국에 가까운지 판단하는 데 쓴다. 누구나 아는 정보다. */
+  matchLength: RuleSet['length']
   wallRemaining: number
   scores: Record<Seat, number>
   roundWind: TileKind
@@ -55,6 +58,7 @@ export function toPlayerView(state: RoundState, seat: Seat): PlayerView {
     ponds: perSeat((s) => state.players[s].pond.map((entry) => ({ ...entry }))),
     riichi: perSeat((s) => state.players[s].riichi),
     doraIndicators: doraIndicators(state.wall),
+    matchLength: state.rules.length,
     wallRemaining: state.wall.live.length,
     scores: { ...state.scores },
     roundWind: state.roundWind,

@@ -12,6 +12,7 @@ import type { LastDiscard, PendingCalls, RoundAction, RoundConfig, RoundState, S
 export { legalActions } from './legal'
 
 const TRIPLE_RON = 3
+const SEATS_IN_ORDER: readonly Seat[] = [0, 1, 2, 3]
 
 /** 합법 행동 목록에 없는 행동. 엔진 계약 위반이므로 조용히 무시하지 않고 던진다. */
 export class IllegalActionError extends Error {
@@ -57,6 +58,10 @@ function resolvePassedDiscard(state: RoundState, last: LastDiscard): RoundState 
   return drawFor(next, nextSeat(last.seat))
 }
 
+function discardCount(state: RoundState): number {
+  return SEATS_IN_ORDER.reduce<number>((sum, seat) => sum + state.players[seat].pond.length, 0)
+}
+
 function applyDiscard(state: RoundState, seat: Seat, tileId: number, riichi: boolean): RoundState {
   const player = state.players[seat]
   const tile = player.hand.find((candidate) => candidate.id === tileId)
@@ -65,7 +70,7 @@ function applyDiscard(state: RoundState, seat: Seat, tileId: number, riichi: boo
   const discarded = furitenAfterOwnDiscard({
     ...player,
     hand: player.hand.filter((candidate) => candidate.id !== tileId),
-    pond: [...player.pond, { tile, called: false, riichi }],
+    pond: [...player.pond, { tile, called: false, riichi, order: discardCount(state) }],
     // 이펫츠는 리치 후 자기 다음 타패까지다.
     ippatsu: false,
   })

@@ -62,7 +62,7 @@ describe('추천과 다르게 버리면', () => {
     const tile = view.hand.find((candidate) => candidate.kind === kindOf(notation))
     if (tile === undefined) throw new Error(`손에 ${notation} 가 없습니다`)
     const hand = view.hand.filter((candidate) => candidate.id !== tile.id)
-    const pond = [...view.ponds[0], { tile, called: false, riichi: false }]
+    const pond = [...view.ponds[0], { tile, called: false, riichi: false, order: view.ponds[0].length }]
     return { ...view, hand, drawn: null, legal: [], ponds: { ...view.ponds, 0: pond } }
   }
 
