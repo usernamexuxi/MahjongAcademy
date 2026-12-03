@@ -14,19 +14,23 @@ export function DangerTable({ analysis }: { analysis: DangerAnalysis }) {
     <table className={styles.table}>
       <thead>
         <tr>
-          <th scope="col">{text.columns.discard}</th>
-          <th scope="col">{text.columns.tier}</th>
+          <th scope="col" className={styles.fitColumn}>
+            {text.columns.discard}
+          </th>
+          <th scope="col" className={styles.fitColumn}>
+            {text.columns.tier}
+          </th>
           <th scope="col">{text.columns.reason}</th>
         </tr>
       </thead>
       <tbody>
         {analysis.options.map((option) => (
           <tr key={option.kind} className={safest.has(option.kind) ? styles.bestRow : undefined}>
-            <td>
+            <td className={styles.fitColumn}>
               <TileFace kind={option.kind} size="sm" />
               {safest.has(option.kind) && <span className={styles.bestMark}> {text.bestMark}</span>}
             </td>
-            <td>{ko.defense.tiers[option.tier]}</td>
+            <td className={styles.fitColumn}>{ko.defense.tiers[option.tier]}</td>
             <td>{option.reasons.map((reason) => ko.defense.reasons[reason](who)).join(' · ')}</td>
           </tr>
         ))}

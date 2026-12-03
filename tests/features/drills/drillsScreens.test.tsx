@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, test } from 'vitest'
 import { YAKU_REGISTRY } from '../../../src/engine/yaku/registry'
@@ -90,6 +91,15 @@ describe('풀이', () => {
     expect(html.split(t.danger.bestMark).length - 1).toBe(analysis.safest.length)
     for (const option of analysis.options) expect(html).toContain(ko.defense.tiers[option.tier])
     expect(html).toContain(ko.defense.reasons.genbutsu(ko.teach.subjects[2]))
+  })
+
+  test('위험패 풀이 표의 「버린 패」·위험도 칸은 줄바꿈하지 않고 근거 칸만 줄바꿈한다', () => {
+    const html = renderToStaticMarkup(<DangerTable analysis={analyzeDanger(dangerScene(first(DANGER_PROBLEMS)))} />)
+    const header = /<thead>.*<\/thead>/.exec(html)?.[0]
+    if (header === undefined) throw new Error('머리줄이 없습니다')
+    expect(header.split('fitColumn').length - 1).toBe(2)
+    const css = readFileSync(new URL('../../../src/features/drills/ui/Drills.module.css', import.meta.url), 'utf8')
+    expect(/\.fitColumn\s*\{[^}]*white-space:\s*nowrap/.test(css)).toBe(true)
   })
 
   test('점수 풀이는 역·부·점수 줄·지불 몫을 보여 준다', () => {

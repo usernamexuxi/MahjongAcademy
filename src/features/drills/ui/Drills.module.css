@@ -235,6 +235,12 @@
   vertical-align: middle;
 }
 
+/* 짧은 칸(버린 패·위험도)은 낱말 중간에서 꺾이지 않게 내용 폭에 맞추고, 남는 폭은 근거 칸이 줄바꿈하며 쓴다. */
+.fitColumn {
+  width: 1%;
+  white-space: nowrap;
+}
+
 .bestRow {
   background: var(--color-panel);
 }
