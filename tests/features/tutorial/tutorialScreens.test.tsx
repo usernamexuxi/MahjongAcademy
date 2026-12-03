@@ -4,7 +4,7 @@ import { parseKinds } from '../../../src/engine/tiles/notation'
 import { TutorialScreen } from '../../../src/features/tutorial'
 import { LESSONS } from '../../../src/features/tutorial/content/lessons'
 import type { Lesson, Question } from '../../../src/features/tutorial/content/types'
-import { canGoNext, nextProgress, START_PROGRESS } from '../../../src/features/tutorial/model/progress'
+import { canGoNext, canGoPrev, nextProgress, prevProgress, START_PROGRESS } from '../../../src/features/tutorial/model/progress'
 import { LessonView } from '../../../src/features/tutorial/ui/LessonView'
 import { PageView } from '../../../src/features/tutorial/ui/PageView'
 import {
@@ -48,8 +48,36 @@ describe('진행 규칙', () => {
   })
 
   test('다음 장으로 가면 답한 표시가 지워지고, 마지막 장 다음은 끝이다', () => {
-    expect(nextProgress({ index: 0, answered: true, finished: false }, total)).toEqual({ index: 1, answered: false, finished: false })
-    expect(nextProgress({ index: total - 1, answered: true, finished: false }, total).finished).toBe(true)
+    expect(nextProgress({ index: 0, reached: 0, answered: true, finished: false }, total)).toEqual({
+      index: 1,
+      reached: 1,
+      answered: false,
+      finished: false,
+    })
+    expect(nextProgress({ index: total - 1, reached: total - 1, answered: true, finished: false }, total).finished).toBe(true)
+  })
+
+  test('첫 장에서는 이전으로 갈 수 없다', () => {
+    expect(canGoPrev(START_PROGRESS)).toBe(false)
+    expect(prevProgress(START_PROGRESS)).toEqual(START_PROGRESS)
+  })
+
+  test('이전으로 돌아간 문제는 답하지 않은 새 화면이지만, 이미 지나간 장이라 다음은 열려 있다', () => {
+    const questionIndex = lesson.pages.findIndex((page) => page.kind !== 'explain')
+    const question = lesson.pages[questionIndex]
+    if (question === undefined) throw new Error('레슨에 문제가 있어야 합니다')
+    const atQuestion = { index: questionIndex, reached: questionIndex, answered: true, finished: false }
+    const back = prevProgress(nextProgress(atQuestion, total))
+    expect(back).toEqual({ index: questionIndex, reached: questionIndex + 1, answered: false, finished: false })
+    expect(canGoNext(back, question)).toBe(true)
+    expect(nextProgress(back, total).index).toBe(questionIndex + 1)
+  })
+
+  test('처음 온 문제는 여전히 답해야 넘어간다', () => {
+    const questionIndex = lesson.pages.findIndex((page) => page.kind !== 'explain')
+    const question = lesson.pages[questionIndex]
+    if (question === undefined) throw new Error('레슨에 문제가 있어야 합니다')
+    expect(canGoNext({ index: questionIndex, reached: questionIndex, answered: false, finished: false }, question)).toBe(false)
   })
 })
 
@@ -71,6 +99,7 @@ describe('LessonView 첫 장', () => {
     expect(html).toContain(lesson.title)
     expect(html).toContain(t.pageOf(1, lesson.pages.length))
     expect(html).toContain(`>${t.next}<`)
+    expect(html).toMatch(new RegExp(`<button[^>]*disabled=""[^>]*>${t.prev}</button>`))
     expect(html).toContain(`>${t.backToList}<`)
   })
 })

@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import type { Lesson, LessonPage } from '../content/types'
-import { canGoNext, nextProgress, START_PROGRESS, type LessonProgress } from './progress'
+import { canGoNext, canGoPrev, nextProgress, prevProgress, START_PROGRESS, type LessonProgress } from './progress'
 
 export interface LessonProgressControls {
   progress: LessonProgress
   page: LessonPage
   total: number
   canNext: boolean
+  canPrev: boolean
   next(): void
+  prev(): void
   markAnswered(): void
 }
 
@@ -22,7 +24,9 @@ export function useLessonProgress(lesson: Lesson): LessonProgressControls {
     page,
     total,
     canNext: canGoNext(progress, page),
+    canPrev: canGoPrev(progress),
     next: () => setProgress((current) => nextProgress(current, total)),
+    prev: () => setProgress(prevProgress),
     markAnswered: () => setProgress((current) => ({ ...current, answered: true })),
   }
 }

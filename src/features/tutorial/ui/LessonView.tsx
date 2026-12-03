@@ -14,7 +14,7 @@ interface LessonViewProps {
 }
 
 export function LessonView({ lesson, hasNextLesson, onNextLesson, onList }: LessonViewProps) {
-  const { progress, page, total, canNext, next, markAnswered } = useLessonProgress(lesson)
+  const { progress, page, total, canNext, canPrev, next, prev, markAnswered } = useLessonProgress(lesson)
   const headingId = useId()
   const t = ko.tutorial
 
@@ -54,9 +54,14 @@ export function LessonView({ lesson, hasNextLesson, onNextLesson, onList }: Less
         <button type="button" className={buttons.button} onClick={onList}>
           {t.backToList}
         </button>
-        <button type="button" className={`${buttons.button} ${buttons.primary}`} disabled={!canNext} onClick={next}>
-          {t.next}
-        </button>
+        <div className={styles.navStep}>
+          <button type="button" className={buttons.button} disabled={!canPrev} onClick={prev}>
+            {t.prev}
+          </button>
+          <button type="button" className={`${buttons.button} ${buttons.primary}`} disabled={!canNext} onClick={next}>
+            {t.next}
+          </button>
+        </div>
       </div>
     </section>
   )

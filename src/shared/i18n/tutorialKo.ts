@@ -61,6 +61,7 @@ export const tutorial = {
   lessonLabel: (number: number) => `레슨 ${number}`,
   start: '시작',
   next: '다음',
+  prev: '이전',
   check: '확인',
   retry: '다시 풀기',
   pageOf: (current: number, total: number) => `${current} / ${total}`,
