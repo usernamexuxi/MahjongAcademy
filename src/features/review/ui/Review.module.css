@@ -1,0 +1,204 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: var(--space-4) var(--space-3);
+}
+
+/* 국 결과 창(고정 배치) 위에 겹친다. 창보다 나중에 그려지므로 같은 쌓임 맥락에서 위에 온다. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  background: var(--color-table);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--lesson-max-width);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-4);
+}
+
+.intro {
+  margin: 0;
+  max-width: var(--lesson-max-width);
+  font-size: var(--font-size-2);
+  text-align: center;
+}
+
+.rounds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.round {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--lesson-max-width);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 2px solid var(--color-panel-border);
+  border-radius: var(--radius-1);
+  background: var(--color-panel);
+}
+
+.heading {
+  margin: 0;
+  color: var(--color-accent);
+  font-size: var(--font-size-3);
+}
+
+.minorHeading {
+  margin: 0;
+  font-size: var(--font-size-2);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-size-2);
+}
+
+.mistakes,
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  font-size: var(--font-size-2);
+  line-height: 1.5;
+}
+
+.mistakes {
+  color: var(--color-loss);
+}
+
+.stepper,
+.turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.stepControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.turnTitle {
+  font-size: var(--font-size-3);
+  font-weight: 700;
+}
+
+.jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jump {
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  border: 2px solid var(--color-panel-border);
+  border-radius: var(--radius-1);
+  background: var(--color-button);
+  color: var(--color-button-text);
+  font-size: var(--font-size-2);
+  cursor: pointer;
+}
+
+.jump[aria-current='step'] {
+  border-color: var(--color-tile-highlight);
+  font-weight: 700;
+}
+
+.jump:focus-visible {
+  outline: 3px solid var(--color-tile-highlight);
+  outline-offset: 2px;
+}
+
+/* 색만으로 구분하지 않도록 각 단추의 이름에 판정을 함께 적는다(aria-label). */
+.jumpSame {
+  background: var(--color-gain);
+}
+
+.jumpDifferent {
+  background: var(--color-loss);
+}
+
+.jumpUnjudged {
+  opacity: var(--opacity-muted);
+}
+
+.verdict {
+  margin: 0;
+  font-size: var(--font-size-3);
+  font-weight: 700;
+}
+
+.same {
+  color: var(--color-gain);
+}
+
+.different {
+  color: var(--color-loss);
+}
+
+.unjudged {
+  color: var(--color-text);
+}
+
+.hand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-2);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--font-size-1);
+}
+
+.tiles {
+  display: flex;
+}
+
+.target {
+  display: flex;
+}
