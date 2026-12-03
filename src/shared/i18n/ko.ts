@@ -221,17 +221,17 @@ const home = {
 type LevelTextId = 1 | 2 | 3 | 4 | 5 | 6
 
 // 배우는 것은 설계 §5 문구 그대로다. 해 보는 것은 지금 실제로 할 수 있는 것만 적는다
-// (코치·AI 강도·시간 제한·문제집은 아직 없다).
+// (코치·강한 AI·시간 제한·문제집은 아직 없다).
 const levelItems: Record<LevelTextId, { name: string; learn: string; practice: string }> = {
   1: {
     name: '완전 초보',
     learn: '패 34종 이름, 몸통(슌쯔·커쯔) 4개 + 머리 1개, 텐파이·화료, 쯔모·론',
-    practice: '튜토리얼: 짜인 패로 몸통 맞추기, 「어떤 패가 오면 완성?」',
+    practice: '튜토리얼: 짜인 패로 몸통 맞추기, 「어떤 패가 오면 완성?」 · 연습 대국: 1국, 상대는 약하고 화면이 이유를 설명해 줘요',
   },
   2: {
     name: '초급',
     learn: '퐁·치·깡, 역이 하나는 있어야 화료, 기본 역(리치·멘젠쯔모·탕야오·핑후·역패·이페코 등), 후리텐',
-    practice: '1국 대국',
+    practice: '1국 대국: 상대는 약하고 화면이 이유를 설명해 줘요',
   },
   3: {
     name: '중급',
@@ -263,6 +263,7 @@ const levels = {
   practice: '해 보는 것',
   startTutorial: '튜토리얼 시작',
   startMatch: '대국 시작',
+  practiceMatch: '연습 대국',
   freeMatchHint: '대국 길이와 규칙을 직접 고르고 싶다면',
   freeMatch: '자유 대국',
   items: levelItems,

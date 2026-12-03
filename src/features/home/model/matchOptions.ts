@@ -1,10 +1,16 @@
 import { STANDARD_RULES, type RuleSet } from '../../../engine/rules/ruleset'
 
-/** 홈에서 고르는 대국 설정. 규칙은 이 세 값만 바꿀 수 있고 나머지는 STANDARD_RULES 그대로다. */
+/** 상대 AI 강도. 약한 AI 는 초보 단계 대국에서만 쓴다. */
+export type AiLevel = 'weak' | 'normal'
+
+/** 대국 설정. 규칙은 길이·빨간 5·쿠이탕 세 값만 바꿀 수 있고 나머지는 STANDARD_RULES 그대로다. */
 export interface MatchOptions {
   length: RuleSet['length']
   redFives: 0 | 3
   kuitan: boolean
+  aiLevel: AiLevel
+  /** 초보 단계 대국: 판 위에 「왜 화료 못 하나·이 버튼은 무엇인가」 설명을 띄운다. */
+  teach: boolean
   seed: number
 }
 
@@ -19,6 +25,8 @@ export const DEFAULT_CHOICE: MatchChoice = {
   length: STANDARD_RULES.length,
   redFives: STANDARD_RULES.redFives,
   kuitan: STANDARD_RULES.kuitan,
+  aiLevel: 'normal',
+  teach: false,
 }
 
 const SEED_RANGE = 2 ** 32

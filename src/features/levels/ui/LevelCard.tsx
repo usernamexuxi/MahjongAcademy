@@ -5,6 +5,9 @@ import buttons from '../../../shared/ui/buttons.module.css'
 import type { Level } from '../model/levels'
 import styles from './LevelSelectScreen.module.css'
 
+/** 1단계 대국은 튜토리얼 다음에 맛보는 연습이라 버튼 이름을 달리한다. */
+const PRACTICE_LEVEL = 1
+
 interface LevelCardProps {
   level: Level
   onTutorial(level: TutorialLevel): void
@@ -33,7 +36,7 @@ export function LevelCard({ level, onTutorial, onMatch }: LevelCardProps) {
         )}
         {match !== null && (
           <button type="button" className={buttons.button} onClick={() => onMatch(match)}>
-            {ko.levels.startMatch}
+            {level.id === PRACTICE_LEVEL ? ko.levels.practiceMatch : ko.levels.startMatch}
           </button>
         )}
       </div>
