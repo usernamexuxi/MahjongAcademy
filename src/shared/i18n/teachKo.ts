@@ -64,5 +64,6 @@ export const teach = {
   },
   dora: '도라(ドラ)는 가진 장수만큼 점수(판)를 올려 주지만 역은 아니에요. 도라만으로는 화료할 수 없어요.',
   suits: { m: '만', p: '통', s: '삭' },
+  handGroups: { set: '몸통', pair: '머리' },
   result: teachResult,
 }

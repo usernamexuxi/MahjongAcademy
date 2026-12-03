@@ -83,7 +83,7 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
         </div>
       </section>
       <section className={styles.myHand}>
-        <HandView hand={view.hand} drawn={view.drawn} enabledIds={hand.enabledIds} onDiscard={hand.discard} />
+        <HandView hand={view.hand} drawn={view.drawn} enabledIds={hand.enabledIds} onDiscard={hand.discard} grouped={options.teach} />
         <MeldRow melds={view.melds[view.seat]} size="md" />
       </section>
       <TeachPanel notes={teachNotes} />
