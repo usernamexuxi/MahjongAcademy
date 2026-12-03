@@ -55,6 +55,7 @@ export function makeView(spec: ViewSpec): PlayerView {
     riichi: { 0: spec.riichi ?? 'none', 1: 'none', 2: 'none', 3: 'none' },
     doraIndicators: spec.doraIndicators === undefined ? [0] : parseTiles(spec.doraIndicators).map((tile) => tile.kind),
     matchLength: 'single',
+    kuitan: true,
     wallRemaining: spec.wallRemaining ?? 40,
     scores: { 0: 25000, 1: 25000, 2: 25000, 3: 25000 },
     roundWind: 27,

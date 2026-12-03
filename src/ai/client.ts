@@ -1,12 +1,13 @@
 import type { RoundAction } from '../engine/game/types'
 import type { PlayerView } from '../engine/game/view'
+import type { AiPlayer } from './players'
 import type { DecideRequest, DecideResponse } from './worker'
 
-export type AiLevel = DecideRequest['level']
+export type { AiLevel, AiPlayer } from './players'
 
 export interface AiClient {
   /** AI 의 행동. 워커가 실패하거나 dispose 되면 reject 된다. */
-  decide(view: PlayerView, level: AiLevel): Promise<RoundAction>
+  decide(view: PlayerView, player: AiPlayer): Promise<RoundAction>
   /** 워커를 끝내고 아직 답을 받지 못한 결정을 모두 reject 한다. */
   dispose(): void
 }
@@ -41,12 +42,12 @@ export function createAiClient(): AiClient {
   worker.addEventListener('messageerror', () => rejectAll(new Error('AI 워커 응답을 읽을 수 없습니다')))
 
   return {
-    decide(view, level) {
+    decide(view, player) {
       if (disposedError !== null) return Promise.reject(disposedError)
       const id = nextId++
       return new Promise<RoundAction>((resolve, reject) => {
         pending.set(id, { resolve, reject })
-        const request: DecideRequest = { id, view, level }
+        const request: DecideRequest = { id, view, player }
         try {
           worker.postMessage(request)
         } catch (error) {

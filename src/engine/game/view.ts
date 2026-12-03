@@ -25,6 +25,8 @@ export interface PlayerView {
   doraIndicators: TileKind[]
   /** 대국 길이(규칙). 마지막 국에 가까운지 판단하는 데 쓴다. 누구나 아는 정보다. */
   matchLength: RuleSet['length']
+  /** 쿠이탕(울어도 탕야오) 규칙. 울어서 탕야오를 노릴지 정하는 데 쓴다. 누구나 아는 정보다. */
+  kuitan: boolean
   wallRemaining: number
   scores: Record<Seat, number>
   roundWind: TileKind
@@ -59,6 +61,7 @@ export function toPlayerView(state: RoundState, seat: Seat): PlayerView {
     riichi: perSeat((s) => state.players[s].riichi),
     doraIndicators: doraIndicators(state.wall),
     matchLength: state.rules.length,
+    kuitan: state.rules.kuitan,
     wallRemaining: state.wall.live.length,
     scores: { ...state.scores },
     roundWind: state.roundWind,

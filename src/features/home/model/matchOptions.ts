@@ -1,7 +1,7 @@
 import { STANDARD_RULES, type RuleSet } from '../../../engine/rules/ruleset'
 
-/** 상대 AI 강도. 약한 AI 는 초보 단계, 강한·최강 AI 는 4·5단계 대국에서 쓴다. */
-export type AiLevel = 'weak' | 'normal' | 'strong' | 'strongest'
+/** 상대 AI 강도. 약한 AI 는 초보 단계, 강한·최강 AI 는 4·5단계, 사람다운 AI(자리마다 성격)는 6단계 대국에서 쓴다. */
+export type AiLevel = 'weak' | 'normal' | 'strong' | 'strongest' | 'human'
 
 /** 대국 설정. 규칙은 길이·빨간 5·쿠이탕 세 값만 바꿀 수 있고 나머지는 STANDARD_RULES 그대로다. */
 export interface MatchOptions {

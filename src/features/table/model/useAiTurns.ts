@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { createAiClient, type AiClient, type AiLevel } from '../../../ai/client'
+import { createAiClient, type AiClient, type AiPlayer } from '../../../ai/client'
 import type { RoundAction, RoundState, Seat } from '../../../engine/game/types'
 import { toPlayerView } from '../../../engine/game/view'
 import { isListed } from './actionKey'
@@ -18,7 +18,7 @@ export function useAiTurns(
   round: RoundState,
   humanSeat: Seat,
   onDecided: (from: RoundState, action: RoundAction) => void,
-  level: AiLevel,
+  players: Record<Seat, AiPlayer>,
 ): { aiStatus: AiStatus; retryAi: () => void } {
   const clientRef = useRef<AiClient | null>(null)
   // 실패한 국면을 기억한다. 국면이 바뀌거나 다시 시도하면 오류 상태가 풀린다.
@@ -50,7 +50,7 @@ export function useAiTurns(
       if (client === null) return fail(new Error('AI 워커가 준비되지 않았습니다'))
       const view = toPlayerView(round, aiSeat)
       client
-        .decide(view, level)
+        .decide(view, players[aiSeat])
         .then((action) => {
           if (cancelled) return
           if (!isListed(view.legal, action)) return fail(new Error(`AI 가 합법이 아닌 행동을 골랐습니다: ${JSON.stringify(action)}`))
@@ -62,7 +62,7 @@ export function useAiTurns(
       cancelled = true
       clearTimeout(timer)
     }
-  }, [round, aiSeat, failed, onDecided, level])
+  }, [round, aiSeat, failed, onDecided, players])
 
   const aiStatus: AiStatus = failed ? 'error' : aiSeat !== undefined ? 'thinking' : 'idle'
   return { aiStatus, retryAi: () => setFailedRound(null) }

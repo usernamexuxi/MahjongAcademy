@@ -13,7 +13,7 @@ const LAST_WIND: Record<PlayerView['matchLength'], number> = { single: EAST, eas
 /** 1위가 이만큼 앞서면 방총 한 번에 뒤집히지 않게 지키는 쪽으로 돈다(만관 직격이 8000). */
 const PROTECT_LEAD = 8000
 /** 텐파이 대기패가 이 장수 이하면 나쁜 대기로 본다(양면은 보통 6~8장 남는다). */
-const BAD_WAIT_TILES = 4
+export const BAD_WAIT_TILES = 4
 const TRIPLET = 3
 
 /** 지킬 때: 텐파이가 아니면 위협하는 상대가 있을 때 접는다. */
@@ -45,7 +45,7 @@ function defenseFor(situation: Situation): DefensePolicy {
 }
 
 /** 리치 없이도 론할 수 있는 역(멘젠 탕야오·역패 안커)이 tile 을 버린 손에 있다. */
-function hasYakuWithoutRiichi(view: PlayerView, tile: Tile): boolean {
+export function hasYakuWithoutRiichi(view: PlayerView, tile: Tile): boolean {
   const rest = view.hand.filter((candidate) => candidate.id !== tile.id)
   if (rest.every((candidate) => !isYaochu(candidate.kind))) return true
   return [...yakuhaiKinds(view)].some((kind) => rest.filter((candidate) => candidate.kind === kind).length >= TRIPLET)

@@ -19,7 +19,7 @@ function withoutIds(tiles: readonly Tile[], ids: readonly number[]): Tile[] {
 }
 
 /** 울어서 손에서 빠지는 패를 뺀 뒤 샹텐이 지금보다 줄어드는가(울음은 몸통 하나를 얻는 대신 손이 고정된다). */
-function callImproves(view: PlayerView, usedIds: readonly number[]): boolean {
+export function callImproves(view: PlayerView, usedIds: readonly number[]): boolean {
   const meldCount = view.melds[view.seat].length
   const after = shantenOf(withoutIds(view.hand, usedIds), meldCount + 1)
   return after < shantenOf(view.hand, meldCount)
@@ -28,7 +28,7 @@ function callImproves(view: PlayerView, usedIds: readonly number[]): boolean {
 type Pon = Extract<RoundAction, { type: 'pon' }>
 
 /** 빨간 5를 손에 남기는 퐁을 먼저 본다(손에 있으면 나중에 버릴지 다시 고를 수 있다). 점수는 어느 쪽이든 같다. */
-function preferredPon(view: PlayerView): Pon | undefined {
+export function preferredPon(view: PlayerView): Pon | undefined {
   const pons = view.legal.filter((action): action is Pon => action.type === 'pon')
   const usesRed = (pon: Pon) => view.hand.some((tile) => tile.red && pon.tileIds.includes(tile.id))
   return pons.find((pon) => !usesRed(pon)) ?? pons[0]

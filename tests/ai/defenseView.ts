@@ -55,6 +55,7 @@ export function defenseView(spec: DefenseSpec): PlayerView {
     riichi: { 0: riichi(0), 1: riichi(1), 2: riichi(2), 3: riichi(3) },
     doraIndicators: parseTiles(spec.doraIndicators ?? '').map((tile) => tile.kind),
     matchLength: spec.matchLength ?? 'south',
+    kuitan: true,
     wallRemaining: spec.wallRemaining ?? 40,
     scores: spec.scores ?? { 0: 25000, 1: 25000, 2: 25000, 3: 25000 },
     roundWind: spec.roundWind ?? 27,

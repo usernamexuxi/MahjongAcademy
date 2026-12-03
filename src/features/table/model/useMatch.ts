@@ -5,6 +5,7 @@ import type { RoundAction, RoundState } from '../../../engine/game/types'
 import { toPlayerView, type PlayerView } from '../../../engine/game/view'
 import { toRuleSet, type MatchOptions } from '../../home'
 import { useMatchRecorder, type MatchRecord } from '../../review'
+import { aiPlayers } from './aiPlayers'
 import { advanceMatch, HUMAN_SEAT, stopOrContinue } from './roundEnd'
 import { useAiTurns, type AiStatus } from './useAiTurns'
 import { useAutoDiscard } from './useAutoDiscard'
@@ -29,7 +30,8 @@ export function useMatch(options: MatchOptions): MatchControls {
   const applyFrom = useCallback((from: RoundState, action: RoundAction) => {
     setMatch((current) => (current.round === from ? { ...current, round: applyAction(from, action) } : current))
   }, [])
-  const { aiStatus, retryAi } = useAiTurns(match.round, HUMAN_SEAT, applyFrom, options.aiLevel)
+  const players = useMemo(() => aiPlayers({ aiLevel: options.aiLevel, seed: options.seed }), [options.aiLevel, options.seed])
+  const { aiStatus, retryAi } = useAiTurns(match.round, HUMAN_SEAT, applyFrom, players)
 
   const view = useMemo(() => toPlayerView(match.round, HUMAN_SEAT), [match.round])
   const recorder = useMatchRecorder()

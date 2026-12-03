@@ -10,6 +10,8 @@ export interface StrongJudgement {
   allowChi: boolean
   /** 고른 패로 리치할 수 있을 때 리치하는가. */
   riichi(view: PlayerView, tile: Tile): boolean
+  /** 남의 타패에 울지 정한다(접지 않을 때만 부른다). 없으면 역이 확정되는 울음만 한다. */
+  respond?(view: PlayerView): RoundAction
 }
 
 /** 2샹텐 이상이거나, 1샹텐인데 도라·역패가 하나도 없으면 접는다. */
@@ -46,8 +48,9 @@ export function decideWithJudgement(view: PlayerView, rng: () => number, judgeme
   const win = view.legal.find((action) => action.type === 'tsumo' || action.type === 'ron')
   if (win !== undefined) return win
   const pass = view.legal.find((action) => action.type === 'pass')
-  if (pass !== undefined) return shouldFold(view, judgement.defense) ? pass : decideResponse(view, judgement.allowChi)
-  return decideOwnTurn(view, rng, judgement)
+  if (pass === undefined) return decideOwnTurn(view, rng, judgement)
+  if (shouldFold(view, judgement.defense)) return pass
+  return judgement.respond?.(view) ?? decideResponse(view, judgement.allowChi)
 }
 
 /**
