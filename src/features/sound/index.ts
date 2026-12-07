@@ -1,2 +1,2 @@
-export { useTableSound, type TableSound } from './model/useTableSound'
+export { useSoundSetting, useTableSound, type SoundSetting } from './model/useTableSound'
 export { SoundToggle } from './ui/SoundToggle'

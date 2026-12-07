@@ -113,3 +113,23 @@ describe('소리 켜기/끄기 기억', () => {
     expect(loadSoundEnabled(null)).toBe(true)
   })
 })
+
+describe('소리 버튼 자리', () => {
+  test('단계 선택 화면에 글자 버튼, 대국 화면에는 오른쪽 위 아이콘(글자는 읽기용 이름으로만)', async () => {
+    const { renderToStaticMarkup } = await import('react-dom/server')
+    const { createElement } = await import('react')
+    const { LevelSelectScreen } = await import('../../../src/features/levels')
+    const { TableScreen } = await import('../../../src/features/table')
+    const { ko } = await import('../../../src/shared/i18n/ko')
+    const noop = () => undefined
+    const menu = renderToStaticMarkup(
+      createElement(LevelSelectScreen, { onTutorial: noop, onDrills: noop, onProcedure: noop, onMatch: noop, onFreeMatch: noop, onStats: noop }),
+    )
+    expect(menu).toContain(`${ko.sound.iconOn} ${ko.sound.on}`)
+    const options = { length: 'east', redFives: 3, kuitan: true, aiLevel: 'normal', teach: false, hints: false, showDanger: false, timeLimit: 0, seed: 1 } as const
+    const table = renderToStaticMarkup(createElement(TableScreen, { options, onMatchEnd: noop }))
+    expect(table).toContain(`aria-label="${ko.sound.on}"`)
+    expect(table).toContain(`>${ko.sound.iconOn}<`)
+    expect(table).not.toContain(`>${ko.sound.iconOn} ${ko.sound.on}<`)
+  })
+})

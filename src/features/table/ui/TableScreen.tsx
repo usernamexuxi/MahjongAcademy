@@ -118,8 +118,8 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
       <TeachPanel notes={teach.notes} />
       <TeachPanel notes={hint.notes} heading={ko.hint.heading} />
       <CallBubbles bubbles={bubbles} />
+      <SoundToggle sound={sound} variant="corner" />
       <footer className={styles.footer}>
-        <SoundToggle sound={sound} />
         {dangers !== null && <DangerLegend legend={dangers.legend} />}
         <HintButton hint={hint} />
         <TurnTimerBadge seconds={secondsLeft} />

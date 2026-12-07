@@ -1,0 +1,10 @@
+/* 대국 화면 오른쪽 위. 대면 손패는 가운데, 설명 칸은 왼쪽 위라 이 자리는 비어 있다. */
+.corner {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-3);
+  z-index: var(--z-call-bubbles);
+  padding: var(--space-1);
+  font-size: var(--font-size-3);
+  line-height: 1;
+}
