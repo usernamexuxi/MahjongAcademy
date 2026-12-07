@@ -1,7 +1,7 @@
 // 이 파일은 빌드 때 vite.config.ts 의 서비스 워커 플러그인이 자리표시를 채워 dist/sw.js 로 낸다.
 const CACHE_PREFIX = "riichi-mahjong-";
-const CACHE_NAME = "riichi-mahjong-fc8830d6fd62";
-const PRECACHE_URLS = ["./assets/index-Bw01iHLz.js","./assets/index-LgtDUK9u.css","./assets/worker-CnYkoySM.js","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/icon.svg","./index.html","./manifest.webmanifest"];
+const CACHE_NAME = "riichi-mahjong-a4eb4da6f9ec";
+const PRECACHE_URLS = ["./assets/index-Cmv8fXvW.js","./assets/index-LgtDUK9u.css","./assets/worker-CnYkoySM.js","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/icon.svg","./index.html","./manifest.webmanifest"];
 
 // 상대 주소는 서비스 워커 위치 기준이라 저장소 이름(배포 경로)과 무관하게 맞는다.
 const toAbsolute = (path) => new URL(path, self.location.href).href;
