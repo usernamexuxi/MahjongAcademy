@@ -11,6 +11,7 @@ import { hint } from './hintKo'
 import { personality } from './personalityKo'
 import { practice } from './practiceKo'
 import { review } from './reviewKo'
+import { sound } from './soundKo'
 import { stats } from './statsKo'
 import { teach } from './teachKo'
 import { tutorial } from './tutorialKo'
@@ -294,6 +295,7 @@ export const ko = {
   drills,
   review,
   stats,
+  sound,
   hint,
   defense,
   personality,

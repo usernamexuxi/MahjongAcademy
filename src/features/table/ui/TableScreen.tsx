@@ -6,6 +6,7 @@ import { MeldRow } from '../../../shared/ui/meld/MeldRow'
 import { toRuleSet, type MatchOptions } from '../../home'
 import type { RoundEndControls } from '../../result'
 import { ReviewOverlay, roundIndexOf, type MatchRecord } from '../../review'
+import { SoundToggle, useTableSound } from '../../sound'
 import { TeachPanel } from '../../teach'
 import { actionChoices } from '../model/actionChoices'
 import { seatPersonalityNames } from '../model/aiPlayers'
@@ -67,6 +68,7 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
   const { teach, hint } = useTableTeach({ match, view, options, rules })
   const quiz = useScoreQuiz(match, rules, options.hints)
   const bubbles = useCallBubbles(view)
+  const sound = useTableSound({ view, result: match.round.result })
   const dangers = useMemo(() => (options.showDanger ? dangerMarks(view) : null), [options.showDanger, view])
   const secondsLeft = useTurnTimer(view, actOnTimeout, options.timeLimit)
   const personalities = useMemo(() => seatPersonalityNames(options), [options])
@@ -117,6 +119,7 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
       <TeachPanel notes={hint.notes} heading={ko.hint.heading} />
       <CallBubbles bubbles={bubbles} />
       <footer className={styles.footer}>
+        <SoundToggle sound={sound} />
         {dangers !== null && <DangerLegend legend={dangers.legend} />}
         <HintButton hint={hint} />
         <TurnTimerBadge seconds={secondsLeft} />

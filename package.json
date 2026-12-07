@@ -1,7 +1,7 @@
 {
   "name": "mahjong",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "리치 마작을 처음 배우는 사람을 위한 연습 게임",
   "author": "usernamexuxi",
   "type": "module",
