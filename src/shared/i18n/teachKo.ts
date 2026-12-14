@@ -6,6 +6,9 @@ import { teachResult } from './teachResultKo'
  */
 export const teach = {
   heading: '설명',
+  /** 폰처럼 화면이 낮으면 설명 칸이 판을 가려 접을 수 있게 한다. */
+  fold: '접기',
+  unfold: (count: number) => `펼치기 (${count})`,
   noYaku: {
     tsumo: (tile: string) => `뽑은 패(${tile})로 모양은 완성이지만, 역(役)이 없어서 쯔모할 수 없어요.`,
     ron: (tile: string) => `이 패(${tile})로 모양은 완성되지만, 역(役)이 없어서 론할 수 없어요.`,

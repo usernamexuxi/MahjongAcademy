@@ -27,6 +27,7 @@ import { HandView } from './HandView'
 import { HintButton } from './HintButton'
 import { OpponentSeat, type OpponentSeatNumber } from './OpponentSeat'
 import { Pond } from './Pond'
+import { RotateHint } from './RotateHint'
 import { RoundEndDialog } from './RoundEndDialog'
 import styles from './TableScreen.module.css'
 import { TurnTimerBadge } from './TurnTimerBadge'
@@ -119,6 +120,7 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
       <TeachPanel notes={hint.notes} heading={ko.hint.heading} />
       <CallBubbles bubbles={bubbles} />
       <SoundToggle sound={sound} variant="corner" />
+      <RotateHint />
       <footer className={styles.footer}>
         {dangers !== null && <DangerLegend legend={dangers.legend} />}
         <HintButton hint={hint} />

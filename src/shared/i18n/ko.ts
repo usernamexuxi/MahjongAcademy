@@ -114,6 +114,7 @@ const seatNames = ['나', '하가(下家)', '대면(対面)', '상가(上家)'] 
 
 const table = {
   seatNames,
+  rotate: { title: '폰을 가로로 돌려 주세요', text: '대국 화면은 탁자가 가로로 넓어서 폰을 가로로 들어야 패가 다 보여요.' },
   round: (windKind: TileKind, number: number) => `${tile(windKind)} ${number}국(局)`,
   honba: '본장(本場)',
   riichiSticks: '공탁(供託)',

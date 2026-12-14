@@ -72,3 +72,25 @@
   align-items: center;
   gap: var(--space-3);
 }
+
+/*
+ * 폰 가로(높이 520px 이하)에서는 판 전체가 한 화면에 들어오도록 크기 토큰을 줄인다. 패·간격·글자가 모두
+ * 이 토큰에서 나오므로 여기서 한 번 바꾸면 판 안이 같이 줄어든다. 손패 버튼은 --touch-target 이 지켜 준다.
+ */
+@media (max-height: 520px) {
+  .table {
+    --tile-width: 22px;
+    --tile-height: 30px;
+    --space-1: 2px;
+    --space-2: 4px;
+    --space-3: 8px;
+    --space-4: 12px;
+    --font-size-1: 10px;
+    --font-size-2: 11px;
+    --font-size-3: 14px;
+    --font-size-4: 18px;
+    --teach-panel-width: 240px;
+    --gap-drawn-tile: 8px;
+    padding: var(--space-1) var(--space-3);
+  }
+}

@@ -19,6 +19,39 @@
   font-size: var(--font-size-2);
 }
 
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* 손가락으로 누를 수 있게 높이는 지키되, 설명 칸 머리줄에 맞게 글자는 작게 둔다. */
+.fold {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-2);
+  border: none;
+  border-radius: var(--radius-1);
+  background: transparent;
+  color: var(--color-accent);
+  font-size: var(--font-size-2);
+  cursor: pointer;
+}
+
+.fold:focus-visible {
+  outline: 3px solid var(--color-tile-highlight);
+  outline-offset: 2px;
+}
+
+.panel[data-folded='true'] {
+  width: auto;
+}
+
+/* .notes 의 display: flex 가 hidden 속성을 덮어쓰므로 접힘을 따로 지킨다. */
+.notes[hidden] {
+  display: none;
+}
+
 .heading {
   margin: 0 0 var(--space-1);
   font-size: var(--font-size-2);
