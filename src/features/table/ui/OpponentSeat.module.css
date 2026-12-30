@@ -41,3 +41,26 @@
   color: var(--color-accent);
   white-space: nowrap;
 }
+
+.count {
+  display: none;
+  margin: 0;
+  font-size: var(--font-size-1);
+  white-space: nowrap;
+}
+
+/*
+ * 폰 가로처럼 낮은 화면에서는 좌우 자리의 뒷면 13장 세로줄이 화면 높이보다 길어 판·손패와 겹친다.
+ * 그때는 장수만 글자로 적는다(울음은 그대로 보인다).
+ */
+@media (max-height: 520px) {
+  .left .hidden,
+  .right .hidden {
+    display: none;
+  }
+
+  .left .count,
+  .right .count {
+    display: block;
+  }
+}

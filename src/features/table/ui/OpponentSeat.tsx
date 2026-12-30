@@ -31,6 +31,7 @@ export function OpponentSeat({ seat, view, handIds, personality }: OpponentSeatP
   return (
     <section className={`${styles.seat} ${POSITION_CLASS[seat]}`} aria-label={ko.table.seatNames[seat]}>
       {personality !== null && <p className={styles.personality}>{ko.personality.label(ko.personality.names[personality])}</p>}
+      <p className={styles.count}>{ko.table.handCount(handIds.length)}</p>
       <div className={styles.hidden}>
         {handIds.map((id) => (
           <TileFace key={id} kind={FACEDOWN_KIND} size="sm" facedown rotated={side} />

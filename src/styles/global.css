@@ -1,3 +1,9 @@
+/* 폰 브라우저가 글자를 제멋대로 키우면 칸보다 글자가 커져 겹친다(안드로이드 글꼴 부풀리기). */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
   background: var(--color-table);

@@ -14,6 +14,7 @@ import { useCallBubbles } from '../model/callBubbles'
 import { dangerMarks } from '../model/handDangers'
 import { finishedMatch, roundEndLayer, roundEndStep } from '../model/roundEnd'
 import { useHandChoices } from '../model/useHandChoices'
+import { useFitScale } from '../model/useFitScale'
 import { useMatch } from '../model/useMatch'
 import { useScoreQuiz } from '../model/useScoreQuiz'
 import { useTableTeach } from '../model/useTableTeach'
@@ -69,6 +70,7 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
   const { teach, hint } = useTableTeach({ match, view, options, rules })
   const quiz = useScoreQuiz(match, rules, options.hints)
   const bubbles = useCallBubbles(view)
+  const { boxRef: boardBoxRef, contentRef: boardRef } = useFitScale<HTMLDivElement, HTMLElement>()
   const sound = useTableSound({ view, result: match.round.result })
   const dangers = useMemo(() => (options.showDanger ? dangerMarks(view) : null), [options.showDanger, view])
   const secondsLeft = useTurnTimer(view, actOnTimeout, options.timeLimit)
@@ -94,7 +96,8 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
           personality={personalities?.[seat] ?? null}
         />
       ))}
-      <section className={styles.board}>
+      <div ref={boardBoxRef} className={styles.boardFit}>
+      <section ref={boardRef} className={styles.board}>
         {BOARD_PONDS.map(({ seat, area }) => (
           <div key={seat} className={area}>
             <Pond entries={view.ponds[seat]} highlightId={highlightId} />
@@ -104,6 +107,7 @@ export function TableScreen({ options, onMatchEnd }: TableScreenProps) {
           <CenterPanel match={match} view={view} />
         </div>
       </section>
+      </div>
       <section className={styles.myHand}>
         <HandView
           hand={view.hand}

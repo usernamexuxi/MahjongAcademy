@@ -4,7 +4,7 @@
  */
 .table {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-rows: auto minmax(0, 1fr) auto auto;
   grid-template-areas:
     'top top top'
@@ -20,10 +20,27 @@
   padding: var(--space-2) var(--space-3);
 }
 
-/* 버림패 넷을 가운데 정보판 둘레에 둔다. 버림패 칸은 4줄을 미리 잡아 두어 국 후반에도 판 크기가 변하지 않는다. */
-.board {
+/* 판이 들어갈 칸. 판이 칸보다 크면 useFitScale 이 --fit 으로 줄여 칸 안에 맞춘다(넘쳐서 옆 칸과 겹치지 않게). */
+.boardFit {
   grid-area: board;
   position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/*
+ * 버림패 넷을 가운데 정보판 둘레에 둔다. 버림패 칸은 4줄을 미리 잡아 두어 국 후반에도 판 크기가 변하지 않는다.
+ * 칸 한가운데 띄워 놓고 줄인다 — 그리드 가운데 맞춤은 내용이 칸보다 크면 위쪽에 붙어 버려 아래가 손패와 겹쳤다.
+ */
+.board {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  /* 띄우면 칸 폭의 절반까지만 넓어지려 해 줄바꿈된다. 제 크기를 지키게 한다. */
+  width: max-content;
+  transform: translate(-50%, -50%) scale(var(--fit, 1));
+  transform-origin: center;
   display: grid;
   grid-template-columns: auto auto auto;
   grid-template-rows: auto auto auto;
@@ -32,7 +49,6 @@
     'lpond center rpond'
     '. mpond .';
   gap: var(--space-2);
-  align-self: center;
   align-items: center;
   justify-items: center;
 }
@@ -92,5 +108,23 @@
     --teach-panel-width: 240px;
     --gap-drawn-tile: 8px;
     padding: var(--space-1) var(--space-3);
+  }
+}
+
+/* 낮은 화면: 위·아래 버림패를 12장 2줄로 눕혀 판 높이를 줄인다(한 사람 버림패는 보통 20장 안쪽). */
+@media (max-height: 520px) {
+  .topPond,
+  .myPond {
+    --pond-columns: 12;
+    --pond-rows: 2;
+  }
+}
+
+/* 아이폰 가로의 노치·홈 막대 밑으로 판이 들어가지 않게 안전 여백만큼 띄운다. */
+@supports (padding: max(0px)) {
+  .table {
+    padding-left: max(var(--space-3), env(safe-area-inset-left));
+    padding-right: max(var(--space-3), env(safe-area-inset-right));
+    padding-bottom: max(var(--space-2), env(safe-area-inset-bottom));
   }
 }
